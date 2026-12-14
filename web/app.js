@@ -429,7 +429,7 @@
   // The badges Savant hands out with the game report: one for each thing somebody stood out in.
   const ICONS = {
     crown: "M3 8l5 4 4-7 4 7 5-4-2 11H5z",
-    sword: "M14 4h6v6L9 21l-6-6zM6 12l6 6M3 21l3-3",
+    sword: "M20 4v3.5L10.5 17 7 13.5 16.500 4zM4.500 12l7.500 7.500M8.500 15.500L4 20",
     wand: "M4 20L15 9M17 3v4M15 5h4M20 11v3M18.5 12.5h3M9 3v3M7.500 4.5h3",
     heart: "M12 20S3 14.500 3 8.500A4.5 4.500 0 0 1 12 6a4.500 4.500 0 0 1 9 2.500C21 14.500 12 20 12 20z",
     shield: "M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z",
