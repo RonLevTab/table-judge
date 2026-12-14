@@ -51,7 +51,8 @@ tonight: what happened tonight, in order, one short sentence each (at most 8);
 players: each player character, with "name", "highlight" (their best or most memorable moment, from tonight if \
 they had one and otherwise from earlier play, one vivid sentence), "did" (what they did tonight, one sentence), \
 "spent" (one short entry for every single use of something that runs out, since it was last restored, in log order: \
-a thing used three times is three entries) and "left" (what remains after everything in "spent": spell slots, \
+a thing used three times is three entries; first find the latest rest or refill that gives it back, and list nothing \
+from before it) and "left" (what remains after everything in "spent": spell slots, \
 features, items and conditions as they stand now, one or two sentences);
 stars: three awards, with winners you pick among the player characters: "Star of the night", "Boldest move" and \
 "Best line". Each has "award", "who", "why" (one sentence) and "quote" (words that winner said, copied exactly \
@@ -82,7 +83,9 @@ This time it is not a ruling. The log above is getting too long to carry. Write 
 that every later question can still be answered from your notes and the lines that follow them.
 
 Answer with JSON:
-lines: one self-contained note each:
+lines: one self-contained note each, saying how things stand after the last line above. The game goes on after that \
+line, so do not call it the end. Never mention line numbers, which will change. Leave out what no later question could \
+depend on, such as uses that a rest has since restored:
 - every house rule the table agreed, with the words that agreed it copied exactly;
 - for each player character, every use of something that runs out, since it was last restored, counted out one by \
 one, and what is left;

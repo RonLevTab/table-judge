@@ -464,7 +464,7 @@
         const got = player.earned.includes(kind.id), cell = el("td"), mark = el("span", undefined, got ? "badge got" : "badge");
         mark.title = `${player.name}: ${kind.name}, ${got ? "collected" : "not yet"}`;
         mark.append(icon(kind.id), el("span", got ? "Collected" : "Not yet", "unseen"));
-        cell.append(mark);
+        cell.append(mark, el("small", kind.name));
         return cell;
       }));
       return tr;

@@ -348,10 +348,10 @@ dialog > label.btn { text-align: center; }
 
 /* Badges: one row for each player, one column for each badge */
 .zone-badges { background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 16%, var(--bg)), var(--bg)); padding-block: 40px 44px; }
-.shelf { position: relative; overflow-x: auto; margin-top: 22px; }  /* holds the hidden words too */
-#collection { width: 100%; min-width: 640px; border-collapse: collapse; table-layout: fixed; }
+.shelf { margin-top: 22px; }
+#collection { width: 100%; border-collapse: collapse; table-layout: fixed; }
 #collection th, #collection td { padding: 10px 6px; border-bottom: 1px solid var(--line); text-align: center; vertical-align: middle; }
-#collection tr:first-child th { vertical-align: bottom; }
+#collection tr:first-child th { vertical-align: baseline; overflow-wrap: break-word; }  /* names on one line */
 #collection th:first-child { width: 120px; text-align: left; }
 #collection th b { display: block; font: 400 17px/1.15 var(--display); text-transform: uppercase; }
 #collection th small { display: block; margin-top: 4px; font-size: 11.5px; font-weight: 400; line-height: 1.3; color: var(--text-3); }
@@ -360,6 +360,15 @@ dialog > label.btn { text-align: center; }
 .badge { display: inline-grid; place-items: center; width: 46px; height: 46px; border: 1.5px dashed var(--line-2); border-radius: var(--round); color: var(--line-2); }
 .badge svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .badge.got { border: 0; color: #0c0e1f; background: linear-gradient(135deg, #ffe08a, var(--gold) 55%, #ffab4c); animation: rise .5s var(--arrive); }
+#collection td small { display: none; }
+@media (max-width: 720px) {  /* too narrow for columns: each player's badges in a block, each with its name */
+  #collection { display: block; }
+  #collection tr:first-child { display: none; }
+  #collection tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 12px 0; border-bottom: 1px solid var(--line); }
+  #collection th, #collection td { padding: 8px 2px; border: 0; }
+  #collection th[scope="row"] { grid-column: 1 / -1; width: auto; }
+  #collection td small { display: block; margin-top: 6px; font-size: 12px; line-height: 1.3; color: var(--text-2); }
+}
 
 /* For people who ask for less motion, everything appears where it ends up. */
 @media (prefers-reduced-motion: reduce) {
