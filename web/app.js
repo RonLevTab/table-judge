@@ -320,24 +320,23 @@
         words.title = "Correct who this voice is";
         words.onclick = () => rename(speaker, name);
       }
-      li.append(face, words);
+      const heard = el("em", speaker === undefined ? "no voice yet" : "\u2713 voice", speaker === undefined ? "" : "on");
+      const off = el(remove ? "button" : "span", remove ? "\u00d7" : "", "off-list");
       if (remove) {
-        const off = el("button", "\u00d7", "off-list");
         off.type = "button";
         off.setAttribute("aria-label", `Take ${name} off the list`);
         off.onclick = remove;
-        li.append(off);
       }
+      li.append(face, words, heard, off);
       return li;
     };
     const taken = new Set();
     const seats = state.roster.map((p) => {
       const voice = state.players.find((v) => v.name.toLowerCase() === p.name.toLowerCase());
       if (voice) taken.add(voice.speaker);
-      const under = [p.role, voice ? "voice learnt" : "not heard yet"].filter(Boolean).join(" \u00b7 ");
-      return tag(p.name, under, voice && voice.speaker, () => post("/player", { remove: p.name }));
+      return tag(p.name, p.role || "player", voice && voice.speaker, () => post("/player", { remove: p.name }));
     });
-    for (const v of state.players) if (!taken.has(v.speaker)) seats.push(tag(v.name, v.name === "DM" ? "runs the game" : "heard, not on the list", v.speaker));
+    for (const v of state.players) if (!taken.has(v.speaker)) seats.push(tag(v.name, v.name === "DM" ? "runs the game" : "not on the list", v.speaker));
     $("players").replaceChildren(...seats);
     $("noplayers").hidden = seats.length > 0;
   }
