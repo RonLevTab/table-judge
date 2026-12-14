@@ -51,9 +51,9 @@ def introduced(text: str) -> str | None:
 CREDITS = (f"{rules.ATTRIBUTION}\n\nSpeech recognition and speaker identification: Moonshine Voice by Moonshine AI "
            "(MIT licence).\nNot affiliated with or endorsed by Wizards of the Coast, Moonshine AI or Subquadratic.\n")
 RULE = "Table rule"  # who a rule written down by hand is from, in the log
-CHARS_PER_TOKEN = 3.73  # measured on the demonstration's requests
+CHARS_PER_TOKEN = 3.73  # measured on the demonstration's requests, from 0.5M to 3.5M tokens
 WINDOW = 4_000_000  # tokens SubQ Savant reads in one request (docs.subq.ai, models)
-FULL = 0.8  # past this share of the window, older sessions are summarized before the next question
+FULL = 0.9  # past this share of the window, older sessions are summarized before the next question
 KEPT_NIGHTS = 2  # the latest game nights are never summarized
 HISTORY_LIMIT = 3 * rules.LIMIT  # characters of earlier sessions that can be added to one game
 CHUNK = 2 * rules.LIMIT  # characters summarized in one request, so that rules and lines fit the window
@@ -268,8 +268,12 @@ class Session:
         """About how many tokens of the next question each part takes."""
         s = self.summary
         old = self.history[s["covers"]:] if s else self.history
-        characters = {"rules": len(self.book.text), "summary": sum(map(len, s["lines"])) if s else 0,
-                      "earlier": sum(map(len, old)), "tonight": sum(len(x["text"]) for x in list(self.live))}
+        live = list(self.live)
+        number = len(str(len(self.history) + len(live))) + 2  # every line is sent with its number: "123456. "
+        characters = {"rules": len(self.book.text),
+                      "summary": sum(map(len, s["lines"])) + number * len(s["lines"]) if s else 0,
+                      "earlier": sum(map(len, old)) + number * len(old),
+                      "tonight": sum(len(x["text"]) for x in live) + number * len(live)}
         return {part: round(n / CHARS_PER_TOKEN) for part, n in characters.items()}
 
     def earlier(self) -> tuple[Counter, int, tuple[int, int], list[dict]]:
@@ -323,7 +327,8 @@ class Session:
     def shorten(self, undo: bool = False) -> None:
         """Summarize the older sessions when asked to, or go back to sending the whole log."""
         if undo:
-            if (sum(map(len, self.history)) + len(self.book.text)) / CHARS_PER_TOKEN > FULL * WINDOW:
+            whole = sum(map(len, self.history)) + 8 * len(self.history) + len(self.book.text)
+            if whole / CHARS_PER_TOKEN > FULL * WINDOW:
                 raise ValueError("The whole log no longer fits.")
             self.summary = None
             return
