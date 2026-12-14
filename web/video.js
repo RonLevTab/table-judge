@@ -102,7 +102,7 @@
     g.fillRect(0, 0, SIZE, SIZE);
     const past = events.filter((e) => e.at <= t);
     const scene = past[past.length - 1];
-    write("Rules Lawyer", 32, 46, { px: 34, weight: 800 });
+    write("Table Judge", 32, 46, { px: 34, weight: 800 });
     write("a judge that listens to your D&D game", SIZE - 32, 52, { px: 26, color: C.faint, align: "right" });
     if (scene.type === "story") {
       write(scene.small, SIZE / 2, 330, { px: 46, color: C.quiet, align: "center", max: 880, alpha: fade(t, scene.at) });
@@ -111,7 +111,7 @@
     } else if (scene.type === "title") {
       write("Say", SIZE / 2, 300, { px: 56, align: "center", color: C.quiet });
       write("“Judge, was that legal?”", SIZE / 2, 390, { px: 74, weight: 800, align: "center", color: C.accent });
-      write("Rules Lawyer listens to your game, and answers from the whole rulebook and everything said so far.", SIZE / 2, 560,
+      write("Table Judge listens to your game, and answers from the whole rulebook and everything said so far.", SIZE / 2, 560,
         { px: 40, align: "center", max: 860, alpha: fade(t, scene.at + 1.4) });
     } else if (scene.type === "earlier") {
       write("Before tonight's scene, it has already heard", SIZE / 2, 300, { px: 40, align: "center", color: C.quiet });
@@ -124,10 +124,11 @@
     } else if (scene.type === "ruling") {
       ruling(t, scene);
     } else if (scene.type === "end") {
-      write("Rules Lawyer", SIZE / 2, 340, { px: 120, weight: 800, align: "center" });
+      write("Table Judge", SIZE / 2, 340, { px: 120, weight: 800, align: "center" });
       write("It was listening.", SIZE / 2, 520, { px: 50, align: "center", color: C.accent });
-      write("Free D&D rules (SRD 5.2.1, CC BY 4.0). Moonshine listens on your computer. SubQ Savant judges.", SIZE / 2, 660,
+      write("D&D is built in, or bring your own game's rulebook. Moonshine listens on your computer. SubQ Savant judges. D&D rules: SRD 5.2.1, CC BY 4.0.", SIZE / 2, 640,
         { px: 30, align: "center", color: C.quiet, max: 860 });
+      if (scene.credit) write(scene.credit, SIZE / 2, 860, { px: 26, align: "center", color: C.faint, max: 860 });
     } else {
       talk(t, scene.type === "thinking" ? 700 : 900);
       if (scene.type === "thinking") {

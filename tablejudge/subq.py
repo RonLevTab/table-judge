@@ -19,9 +19,9 @@ BASE_URL = os.environ.get("SUBQ_BASE_URL", "https://api.subq.ai/v1")
 MODEL = "subq-savant-1.4"
 PRICE_PER_M = {"fresh": 0.10, "cached": 0.01, "output": 0.50}  # dollars, list price
 PAID_FROM = dt.datetime(2026, 12, 14, 7, 59, tzinfo=dt.timezone.utc)  # end of the free period
-BUDGET = float(os.environ.get("LAWYER_BUDGET", "1.90"))
+BUDGET = float(os.environ.get("TABLEJUDGE_BUDGET", "1.90"))
 LEDGER = Path("runs/ledger.jsonl")
-TRACE = os.environ.get("LAWYER_TRACE") == "1"
+TRACE = os.environ.get("TABLEJUDGE_TRACE") == "1"
 RETRY_STATUS = {408, 409, 425, 429}
 _ledger_lock = threading.Lock()
 
@@ -101,7 +101,7 @@ class SubQ:
 
     def _stream(self, body: dict, started: float) -> dict:
         timeout = httpx.Timeout(self.idle_s, connect=30.0, write=180.0)
-        headers = {"Authorization": f"Bearer {self.key}", "User-Agent": "rules-lawyer/0.1"}
+        headers = {"Authorization": f"Bearer {self.key}", "User-Agent": "table-judge/0.1"}
         content: list[str] = []
         calls: dict[int, dict] = {}
         finish, usage, blank = None, {}, 0

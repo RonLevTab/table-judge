@@ -34,3 +34,14 @@ input { flex: 1; min-width: 0; font: inherit; padding: 9px 12px; border: 1px sol
 .btn { font: inherit; font-weight: 600; padding: 9px 16px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); cursor: pointer; }
 .btn.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
 footer { max-width: 1120px; margin: 0 auto; padding: 0 24px 32px; font-size: 12px; color: var(--text-3); }
+.setup { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 24px; margin-top: 20px; }
+.setup p { margin: 0 0 10px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; }
+.row .btn { display: inline-block; text-decoration: none; color: var(--text); }
+.btn:focus-within { outline: 2px solid var(--accent); }
+.unseen { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.setup form { margin-top: 10px; }
+.small { font-size: 13px; margin-top: 10px !important; }
+.note { grid-column: 1 / -1; margin: 0; font-weight: 600; }
+.note:empty { display: none; }
+@media (max-width: 760px) { .setup { grid-template-columns: 1fr; } }

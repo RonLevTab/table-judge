@@ -1,6 +1,6 @@
 """Cut the recorded demo down to the scene itself, for the replay website.
 
-    python -m lawyer.replay     # web/timeline.js and runs/audio/video.wav -> site/data.js and site/replay.mp3
+    python -m tablejudge.replay     # web/timeline.js and runs/audio/video.wav -> site/data.js and site/replay.mp3
 """
 
 from __future__ import annotations
@@ -31,12 +31,14 @@ def main() -> None:
             if e["type"] == "ruling":
                 moved["question"] = next(asked)["question"]
             kept.append(moved)
-    data = {"duration": round(end - start, 2), "earlier": earlier["lines"], "tokens": earlier["tokens"], "events": kept}
+    credit = next(e for e in events if e["type"] == "end").get("credit", "")
+    data = {"duration": round(end - start, 2), "earlier": earlier["lines"], "tokens": earlier["tokens"], "credit": credit,
+            "events": kept}
     (SITE / "data.js").write_text("window.REPLAY = " + json.dumps(data) + ";\n", encoding="utf-8", newline="\n")
     subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-ss", str(start), "-t", str(end - start),
                     "-i", str(ROOT / "runs" / "audio" / "video.wav"), "-af", "loudnorm=I=-16:TP=-1.5:LRA=11",
                     "-ar", "44100", "-b:a", "96k", str(SITE / "replay.mp3")], check=True)
-    shutil.copy(ROOT / "web" / "media" / "rules-lawyer.mp4", SITE / "rules-lawyer.mp4")
+    shutil.copy(ROOT / "web" / "media" / "table-judge.mp4", SITE / "table-judge.mp4")
     print(f"{data['duration']:.0f} seconds, {len(kept)} events")
 
 

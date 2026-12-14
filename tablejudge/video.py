@@ -1,6 +1,6 @@
 """Lay out the demonstration video: what is shown when, and the sound that goes with it.
 
-    python -m lawyer.video plan   # data/demo.json -> web/timeline.js and runs/audio/video.wav
+    python -m tablejudge.video plan   # data/demo.json -> web/timeline.js and runs/audio/video.wav
 """
 
 from __future__ import annotations
@@ -11,20 +11,18 @@ import wave
 
 import numpy as np
 
-from .demo import AUDIO, OUT, VOICES, write
+from . import voices
+from .demo import AUDIO, OUT, write
 
-RATE = 24000
-JUDGE_VOICE = "kokoro_af_bella"
-NARRATOR_VOICE = "kokoro_am_fenrir"
+RATE = voices.RATE
 
 
 def plan() -> None:
-    from moonshine_voice import TextToSpeech
     data = json.loads(OUT.read_text(encoding="utf-8"))
     with wave.open(str(AUDIO / "scene.wav"), "rb") as w:
         scene = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32767
-    judge = TextToSpeech().language("en_us").voice(JUDGE_VOICE)
-    judge.load()
+    provider = data.get("voices", "kokoro")
+    judge, narrator = voices.load(provider, "Judge"), voices.load(provider, "Narrator")
     sound: list[np.ndarray] = []
     events: list[dict] = []
 
@@ -34,17 +32,12 @@ def plan() -> None:
     def quiet(seconds: float) -> None:
         sound.append(np.zeros(int(RATE * seconds), np.float32))
 
-    narrator = TextToSpeech().language("en_us").voice(NARRATOR_VOICE)
-    narrator.load()
-
     def card(event: dict, spoken: str, at_least: float) -> None:
         """A title card, read aloud, and held long enough to read twice."""
         events.append({"at": now(), **event})
         start = now()
         quiet(0.5)
-        samples, rate = narrator.synthesize(spoken)
-        assert rate == RATE
-        sound.append(np.asarray(samples, np.float32))
+        sound.append(narrator(spoken))
         quiet(max(0.8, at_least - (now() - start)))
 
     card({"type": "story", "small": "Game night. The eighth session of your adventure.",
@@ -52,7 +45,7 @@ def plan() -> None:
          "Game night. The eighth session. Wait. Can you even do that?", 5)
     card({"type": "story", "small": "Did they already use that spell? Was there a house rule?", "big": "Nobody remembers."},
          "Did they already use that spell? Was there a house rule? Nobody remembers.", 5)
-    card({"type": "title"}, "So just ask. Judge, was that legal? Rules Lawyer has been listening to your game.", 5)
+    card({"type": "title"}, "So just ask. Judge, was that legal? Table Judge has been listening to your game.", 5)
     card({"type": "earlier", "lines": data["history"], "tokens": data["rulings"][0]["tokens"]},
          "It already heard your earlier sessions. All of it, and the whole rulebook, goes into every question.", 6)
 
@@ -67,13 +60,12 @@ def plan() -> None:
             events.append({"at": now(), "type": "thinking", "took": ruling["seconds"]})
             quiet(2.2)
             word = {"yes": "Yes.", "no": "No.", "unclear": "I can't tell."}[ruling["verdict"]]
-            spoken, rate = judge.synthesize(f"{word} {ruling['why']}")
-            assert rate == RATE
+            spoken = judge(f"{word} {ruling['why']}")
             events.append({"at": now(), "type": "ruling", **{k: ruling[k] for k in
                            ("verdict", "why", "quote", "page", "quoted", "said_at", "evidence", "seconds")}})
-            sound.append(np.asarray(spoken, np.float32))
+            sound.append(spoken)
             quiet(3.5)
-    card({"type": "end"}, "Rules Lawyer. It was listening.", 5)
+    card({"type": "end", "credit": voices.CREDIT.get(provider, "")}, "Table Judge. It was listening.", 5)
     track = np.concatenate(sound)
     write(AUDIO / "video.wav", track, RATE)
     (OUT.parent.parent / "web" / "timeline.js").write_text(

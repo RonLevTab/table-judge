@@ -1,14 +1,26 @@
-# Rules Lawyer
+# Table Judge
 
 **A judge for your tabletop game that listens. Say "Judge, was that legal?"**
 
 Halfway through a session someone casts a spell, and nobody can remember whether they still had a slot left, or what
-house rule you agreed on weeks ago. Rules Lawyer has been listening. It answers **Yes**, **No** or **Can't tell**,
+house rule you agreed on weeks ago. Table Judge has been listening. It answers **Yes**, **No** or **Can't tell**,
 says why, quotes the rule with its page number, and points to the moments in your own game that decide it.
 
-**[Watch the two-minute demo](web/media/rules-lawyer.mp4)** (sound on; every voice in it is AI-generated).
+**[Watch the two-minute demo](web/media/table-judge.mp4)** (sound on; every voice in it is AI-generated).
 
 Built for the SubQ Contextmaxxing contest. Plays with Dungeons & Dragons' free rules (SRD 5.2.1).
+
+## Other games, and your earlier sessions
+
+D&D's free rules are built in. In the app you can also:
+
+- **Use another game's rulebook:** choose a PDF or text file, or paste a link to a web page. Only that one page is
+  read, not the pages it links to. Scanned books cannot be read. Each game keeps its own log, and "Back to D&D" brings
+  yours back. PDFs need `pdftotext` (part of Poppler; Git for Windows includes it).
+- **Add an earlier session:** a text file with one `Name: words` line for each thing said. **Save the log** after a game
+  and add it next time. The log is kept only while the app is running, so save it before you close.
+
+The test results below are for D&D only. Other games have not been measured.
 
 ## How it works
 
@@ -49,6 +61,9 @@ talk. Spells are named without "I cast", players mention spells they are not usi
 put in other words. The questions about concentration now say to leave time limits aside, and the only change to
 either method's instructions was how the judge words its explanation.
 
+Two limits. The test's spellcasters are level 5, which its log never states, so both methods had to assume it to
+answer the spell slot questions. And both were measured before a later change to which sentence the judge quotes.
+
 **The whole difference is one house rule**, asked about at three different moments. The table agreed that "if you want
 to knock back a vial of anything, that is your whole action gone". Asked whether a healing potion is a bonus action,
 the judge said no all three times. Search said yes all three times: the rulebook says bonus action, and nothing in the
@@ -67,29 +82,31 @@ Both logs are machine-written games, not recordings of real tables. Every answer
 python -m venv .venv
 .venv/Scripts/pip install -r requirements.txt        # .venv/bin/pip on macOS and Linux
 cp .env.example .env                                  # then put your own SubQ key in .env
-.venv/Scripts/python -m lawyer.app --history data/demo-history.txt
+.venv/Scripts/python -m tablejudge.app --history data/demo-history.txt
 ```
 
 Open http://127.0.0.1:8770. The first run downloads Moonshine's English models. `--no-mic` lets you type questions
 without a microphone. Leave out `--history` to start a new campaign.
 
 Your key is read on your own computer and sent only to SubQ. Git ignores `.env`, so it cannot be published by
-accident. The app stops after $1.90 of use; set `LAWYER_BUDGET` to change that.
+accident. The app stops after $1.90 of use; set `TABLEJUDGE_BUDGET` to change that.
 
 - Test the code: `pip install pytest`, then `python -m pytest tests`
-- Repeat the measurement: `python -m lawyer.run judge`, `python -m lawyer.run search`, then the same with `talk`
-- Rebuild the demo: `python -m lawyer.demo speak`, `python -m lawyer.demo rule`, `python -m lawyer.video plan`.
+- Repeat the measurement: `python -m tablejudge.run judge`, `python -m tablejudge.run search`, then the same with `talk`
+- Rebuild the demo: `python -m tablejudge.demo speak`, `python -m tablejudge.demo rule`, `python -m tablejudge.video plan`.
   The frames are then drawn in a browser by `web/video.html`, collected by `tools/frames_in.py` and joined with
-  ffmpeg.
+  ffmpeg. The voices are free Kokoro ones unless you set `TABLEJUDGE_VOICES=elevenlabs` and `ELEVENLABS_API_KEY`.
 
 ## Know before you use it
 
 - **Tell your table it is listening**, and get everyone's agreement. When you ask a question, the written log goes to
   SubQ, which may keep requests for up to 60 days.
+- **A rulebook you load goes to SubQ too,** with every question. Use only books you are allowed to share this way.
 - **Rulings are written by AI and can be wrong.** Your game master decides.
 - **It is not instant.** A ruling usually takes half a minute to a minute, sometimes longer.
 - **Hearing is not perfect.** Words get misheard and two similar voices can be taken for one.
-- The demo video's players are **AI-generated voices** (Kokoro voices through Moonshine). No person was recorded.
+- Every voice in the demo video is **AI-generated**; no person was recorded. The video and replay use ElevenLabs
+  voices (elevenlabs.io). The app itself speaks with a free Kokoro voice through Moonshine.
 
 ## Credits
 

@@ -35,7 +35,7 @@
     box.append(el("p", r.why));
     if (r.quote) {
       const quote = el("blockquote", r.quote);
-      quote.append(el("cite", r.quoted ? `Rulebook page ${r.page}. Found there word for word.`
+      quote.append(el("cite", r.quoted ? (r.page ? `Rulebook page ${r.page}. Found there word for word.` : "Found word for word in the rulebook.")
         : r.said_at ? `Not from the rulebook: said at your table, line ${r.said_at.toLocaleString("en-US")}.`
         : "Not found word for word in the rulebook or in your game."));
       box.append(quote);
@@ -59,14 +59,53 @@
     const now = JSON.stringify(state);
     if (now === seen) return;
     seen = now;
+    $("book").textContent = state.book.builtin ? "Dungeons & Dragons, the free rules. Built in." : state.book.title;
+    $("builtin").hidden = state.book.builtin;
+    $("past").textContent = state.history ? `${state.history.toLocaleString("en-US")} lines from earlier sessions.` : "No earlier sessions yet.";
     $("earlier").hidden = !state.history;
     $("earlier").textContent = `${state.history.toLocaleString("en-US")} lines from earlier sessions, then:`;
     $("lines").replaceChildren(...state.lines.map(line));
     $("lines").scrollTop = $("lines").scrollHeight;
     $("quiet").hidden = state.lines.length > 0;
-    if (state.rulings.length) $("ruling").replaceChildren(ruling(state.rulings[state.rulings.length - 1]));
+    $("ruling").replaceChildren(state.rulings.length ? ruling(state.rulings[state.rulings.length - 1])
+      : el("p", "No question yet.", "muted"));
   }
 
+  // Load rules or a session, and say in words how it went.
+  async function change(path, body, busy) {
+    $("note").textContent = busy;
+    try {
+      const answer = await (await post(path, body)).json();
+      $("note").textContent = answer.error || answer.done;
+    } catch {
+      $("note").textContent = "That did not work. Is the app still running?";
+    }
+  }
+  const read = (file, how) => new Promise((done) => {
+    const reader = new FileReader();
+    reader.onload = () => done(reader.result);
+    reader[how](file);
+  });
+  $("rulesfile").onchange = async (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+    const data = (await read(file, "readAsDataURL")).split(",")[1] || "";
+    event.target.value = "";
+    change("/rules", { name: file.name, data }, `Reading ${file.name}…`);
+  };
+  $("sessionfile").onchange = async (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+    const text = await read(file, "readAsText");
+    event.target.value = "";
+    change("/session", { text }, `Adding ${file.name}…`);
+  };
+  $("link").onsubmit = (event) => {
+    event.preventDefault();
+    if ($("url").value) change("/rules", { url: $("url").value }, "Reading that page…");
+    $("url").value = "";
+  };
+  $("builtin").onclick = () => change("/rules", { builtin: true }, "");
   $("ask").onsubmit = (event) => {
     event.preventDefault();
     post("/ask", { question: $("question").value });

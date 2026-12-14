@@ -3,18 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rules Lawyer: a judge that listens to your D&amp;D game</title>
+<title>Table Judge: a judge that listens to your D&amp;D game</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='13' font-size='13'>&#x2696;</text></svg>">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="strip">
-  <span class="brand">Rules Lawyer</span>
+  <span class="brand">Table Judge</span>
   <span class="end">Ears: Moonshine, on this computer. Judge: subq-savant-1.4.</span>
 </header>
 <main>
   <h1>Say <q>Judge, was that legal?</q></h1>
   <p class="lead" id="lead">It listens to your game, then answers from the whole rulebook and everything said so far.</p>
+  <section class="card setup">
+    <div>
+      <h2>Game rules</h2>
+      <p id="book">Dungeons &amp; Dragons, the free rules. Built in.</p>
+      <div class="row">
+        <label class="btn">Use another game&rsquo;s rulebook<input class="unseen" type="file" id="rulesfile" accept=".pdf,.txt,.md,.html,.htm"></label>
+        <button class="btn" id="builtin" type="button" hidden>Back to D&amp;D</button>
+      </div>
+      <form id="link">
+        <input id="url" type="url" placeholder="Or paste a link to the rules" aria-label="Link to the rules">
+        <button class="btn">Load</button>
+      </form>
+    </div>
+    <div>
+      <h2>Your game so far</h2>
+      <p id="past">No earlier sessions yet.</p>
+      <div class="row">
+        <label class="btn">Add an earlier session<input class="unseen" type="file" id="sessionfile" accept=".txt,.md"></label>
+        <a class="btn" href="/log" download="table-judge-log.txt">Save the log</a>
+      </div>
+      <p class="muted small">A session is a text file with one &ldquo;Name: words&rdquo; line for each thing said. Save the log after a game, add it next time.</p>
+    </div>
+    <p class="note" id="note" role="status"></p>
+  </section>
   <div class="columns">
     <section class="card">
       <h2>What was said</h2>

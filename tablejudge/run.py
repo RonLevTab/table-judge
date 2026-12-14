@@ -1,10 +1,10 @@
 """Ask every test question both ways and count who is right.
 
-    python -m lawyer.run judge   # the whole rulebook and log in one request
-    python -m lawyer.run search  # the same model with a search box
-    python -m lawyer.run score
+    python -m tablejudge.run judge   # the whole rulebook and log in one request
+    python -m tablejudge.run search  # the same model with a search box
+    python -m tablejudge.run score
 
-Add "talk" for the second test, where the table talks naturally: python -m lawyer.run judge talk
+Add "talk" for the second test, where the table talks naturally: python -m tablejudge.run judge talk
 """
 
 from __future__ import annotations

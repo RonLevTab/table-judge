@@ -1,7 +1,8 @@
 """The table: what has been said, who said it, and what the judge ruled.
 
-    python -m lawyer.app                              # listen on the microphone
-    python -m lawyer.app --history data/campaign.txt  # with earlier sessions already known
+    python -m tablejudge.app                              # listen on the microphone
+    python -m tablejudge.app --history data/campaign.txt  # with earlier sessions already known
+    python -m tablejudge.app --rules mygame.pdf           # another game: a PDF, text file or web link
 
 Open http://127.0.0.1:8770. The key stays in this program; the page never sees it.
 """
@@ -9,6 +10,7 @@ Open http://127.0.0.1:8770. The key stays in this program; the page never sees i
 from __future__ import annotations
 
 import argparse
+import base64
 import difflib
 import json
 import re
@@ -42,16 +44,42 @@ def introduced(text: str) -> str | None:
     return None
 
 
+def speakers_in(lines: list[str]) -> set[str]:
+    return {line.split(":", 1)[0] for line in lines if ":" in line}
+
+
 class Session:
-    def __init__(self, history: list[str]):
+    def __init__(self, history: list[str], book: rules.Book | None = None):
+        self.book = book or rules.dnd()
         self.history = history
         # Players already named in earlier sessions, to catch a misheard name ("Bran" for Bram).
-        self.known = {line.split(":", 1)[0] for line in history if ":" in line}
+        self.known = speakers_in(history)
         self.live: list[dict] = []  # {id, speaker, text}
         self.names: dict[int, str] = {}  # names typed in by hand
         self.rulings: list[dict] = []
+        self.shelf: dict[str, tuple] = {}  # the games put away, so that switching back loses nothing
         self.lock = threading.Lock()
         self.client = None
+
+    def use(self, book: rules.Book) -> None:
+        """Change games. Each game keeps its own log; a game not seen before starts with an empty one."""
+        with self.lock:
+            self.shelf[self.book.title] = (self.history, self.live, self.names, self.rulings, self.known)
+            self.book = book
+            self.history, self.live, self.names, self.rulings, self.known = self.shelf.pop(
+                book.title, ([], [], {}, [], set()))
+
+    def add_session(self, text: str) -> int:
+        """Lines of an earlier session, one 'Name: words' each, placed before what has been said today."""
+        lines = [line.strip() for line in text.splitlines() if line.strip()]
+        if not lines:
+            raise ValueError("That file has no lines in it.")
+        with self.lock:
+            if sum(map(len, self.history)) + sum(map(len, lines)) > rules.LIMIT:
+                raise ValueError("That is more than can be read in one question.")
+            self.history = self.history + lines
+            self.known = self.known | speakers_in(lines)
+        return len(lines)
 
     def name(self, speaker: int | None) -> str:
         if speaker is None:
@@ -70,6 +98,8 @@ class Session:
 
     def heard(self, line_id: int, speaker: int | None, text: str) -> None:
         with self.lock:
+            if any(x["id"] == line_id for game in self.shelf.values() for x in game[1]):
+                return  # a late correction to a line of a game that has been put away
             for x in self.live:
                 if x["id"] == line_id:
                     x["speaker"], x["text"] = speaker, text
@@ -80,7 +110,7 @@ class Session:
             self.ask(f"{self.name(speaker)} asks: {said or 'Was that last move legal?'}")
 
     def ask(self, question: str) -> None:
-        log = self.log()
+        log, book = self.log(), self.book
         ruling = {"question": question, "waiting": True, "after": len(log)}
         with self.lock:
             self.rulings.append(ruling)
@@ -89,7 +119,7 @@ class Session:
             try:
                 self.client = self.client or SubQ(idle_s=180, total_s=600)
                 asked = ("Judge the question below. If it asks whether a move was allowed, 'yes' means allowed.\n" + question)
-                result = judge.ask(self.client, log, asked)
+                result = judge.ask(self.client, log, asked, book=book)
                 result["tokens"] = result.pop("usage", {}).get("prompt_tokens")
                 result["evidence"] = [{"n": n, "text": log[n - 1]} for n in result["lines"]]
                 ruling.update(result, waiting=False)
@@ -102,13 +132,36 @@ class Session:
         with self.lock:
             live = [{"n": len(self.history) + i + 1, "speaker": x["speaker"], "who": self.name(x["speaker"]),
                      "text": x["text"]} for i, x in enumerate(self.live)]
-        return {"history": len(self.history), "lines": live, "rulings": self.rulings,
-                "characters": len(rules.text()) + sum(map(len, self.history))}
+        return {"book": {"title": self.book.title, "builtin": self.book.builtin}, "history": len(self.history),
+                "lines": live, "rulings": self.rulings,
+                "characters": len(self.book.text) + sum(map(len, self.history))}
 
 
 def local(host: str, origin: str | None) -> bool:
     """Is this our own page talking? Refuses other sites reaching the server through the visitor's browser."""
     return host.rsplit(":", 1)[0] in ("127.0.0.1", "localhost") and (not origin or origin == f"http://{host}")
+
+
+def change(session: Session, path: str, body: dict) -> str:
+    """Carry out one request from the page, and say what happened."""
+    if path == "/ask":
+        session.ask(str(body.get("question") or "Was that last move legal?")[:500])
+        return ""
+    if path == "/name":
+        session.names[int(body["speaker"])] = str(body["name"])[:30]
+        return ""
+    if path == "/session":
+        return f"Added {session.add_session(str(body.get('text', ''))):,} lines from that session."
+    if path == "/rules":
+        if body.get("builtin"):
+            book = rules.dnd()
+        elif body.get("url"):
+            book = rules.fetch(str(body["url"]).strip())
+        else:
+            book = rules.load(str(body.get("name", "rules")), base64.b64decode(body.get("data", ""), validate=True))
+        session.use(book)
+        return f"Now judging by the rules of {book.title}."
+    raise LookupError(path)
 
 
 def serve(session: Session, port: int) -> None:
@@ -124,43 +177,56 @@ def serve(session: Session, port: int) -> None:
                 return self.send_error(403)
             if self.path == "/state":
                 return self._send(session.state())
+            if self.path == "/log":
+                return self._reply(200, "text/plain; charset=utf-8", ("\n".join(session.log()) + "\n").encode("utf-8"),
+                                   {"Content-Disposition": 'attachment; filename="table-judge-log.txt"'})
             return super().do_GET()
 
         def do_POST(self):
             if not self._local() or self.headers.get_content_type() != "application/json":
                 return self.send_error(403)
-            body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
-            if self.path == "/ask":
-                session.ask(str(body.get("question") or "Was that last move legal?")[:500])
-            elif self.path == "/name":
-                session.names[int(body["speaker"])] = str(body["name"])[:30]
-            else:
+            length = int(self.headers.get("Content-Length", 0))
+            if length > rules.MOST_BYTES * 4 // 3 + 10_000:
+                return self.send_error(413)
+            try:
+                done = change(session, self.path, json.loads(self.rfile.read(length) or b"{}"))
+            except LookupError:
                 return self.send_error(404)
-            return self._send({"ok": True})
+            except ValueError as exc:  # a file or link that could not be used: say why
+                return self._send({"error": str(exc)}, 400)
+            return self._send({"done": done})
 
-        def _send(self, value):
-            data = json.dumps(value).encode("utf-8")
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json")
+        def _send(self, value, status: int = 200):
+            self._reply(status, "application/json", json.dumps(value).encode("utf-8"))
+
+        def _reply(self, status: int, kind: str, data: bytes, headers: dict | None = None):
+            self.send_response(status)
+            self.send_header("Content-Type", kind)
             self.send_header("Content-Length", str(len(data)))
+            for name, value in (headers or {}).items():
+                self.send_header(name, value)
             self.end_headers()
             self.wfile.write(data)
 
         def log_message(self, *args):
             pass
 
-    print(f"Rules Lawyer is on http://127.0.0.1:{port}", flush=True)
+    print(f"Table Judge is on http://127.0.0.1:{port}", flush=True)
     ThreadingHTTPServer(("127.0.0.1", port), Handler).serve_forever()
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--history", help="a text file of earlier sessions, one 'Name: words' line each")
+    parser.add_argument("--rules", help="another game's rulebook: a PDF, text file or web link (D&D is built in)")
     parser.add_argument("--port", type=int, default=8770)
     parser.add_argument("--no-mic", action="store_true", help="type questions only")
     args = parser.parse_args()
     history = Path(args.history).read_text(encoding="utf-8").splitlines() if args.history else []
-    session = Session(history)
+    book = None
+    if args.rules:
+        book = rules.fetch(args.rules) if "://" in args.rules else rules.load(args.rules, Path(args.rules).read_bytes())
+    session = Session(history, book)
     if not args.no_mic:
         from . import listen
         listen.microphone(session.heard)

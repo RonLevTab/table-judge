@@ -1,6 +1,6 @@
 """The test game is the same every run, and both ways of talking describe the same kind of game."""
 
-from lawyer import campaign, search
+from tablejudge import campaign, search
 
 
 def test_the_tidy_test_is_repeatable():

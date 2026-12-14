@@ -2,8 +2,8 @@
 
 import pytest
 
-from lawyer import judge, rules, subq
-from lawyer.app import CALL, Session, introduced, local
+from tablejudge import judge, rules, subq
+from tablejudge.app import CALL, Session, introduced, local
 
 
 def test_names_are_learned_from_introductions_only():
@@ -68,3 +68,61 @@ def test_the_key_comes_from_env_and_an_empty_one_is_reported(tmp_path, monkeypat
         subq.load_key()
     env.write_text("SUBQ_API_KEY=not-a-real-key\n", encoding="utf-8")
     assert subq.load_key() == "not-a-real-key"
+
+
+PAGE = b"""<!doctype html><html><head><title>Lantern Run rules</title><script>var hidden = "script words";</script></head>
+<body><nav>Menu Shop Login</nav><h1>Lantern Run</h1>
+<p>Each player starts with three lanterns. A player may light only one lantern on their turn.</p>
+<p>A lantern that has been lit stays lit until the storm card is drawn. The storm puts every lantern out.</p>
+<footer>Copyright notice</footer></body></html>"""
+
+
+def test_a_web_page_becomes_a_rulebook_without_its_menus():
+    book = rules.load("lantern-run.html", PAGE, "text/html")
+    assert book.title == "Lantern Run rules" and not book.builtin
+    assert "Menu" not in book.text and "script words" not in book.text and "Copyright" not in book.text
+    assert book.find("A player may light only one lantern on their turn.") == (True, None)
+    assert book.find("A player may light two lanterns on their turn.") == (False, None)
+
+
+def test_only_readable_rulebooks_and_web_links_are_taken():
+    with pytest.raises(ValueError, match="Hardly any text"):
+        rules.load("empty.txt", b"Too short.")
+    with pytest.raises(ValueError, match="http"):
+        rules.fetch("file:///C:/Windows/win.ini")
+
+
+def test_other_games_get_a_judge_without_dnd_words():
+    book = rules.load("lantern-run.html", PAGE, "text/html")
+    other = judge.messages(["Ann: hello."], "May I?", book)[0]["content"]
+    assert "Dungeons" not in judge.ANY_GAME and "spell slot" not in judge.ANY_GAME and "Lantern Run" in other
+    built_in = judge.messages(["Ann: hello."], "May I?", rules.dnd())[0]["content"]
+    assert built_in.startswith(judge.SYSTEM) and "playing Dungeons & Dragons" in built_in
+
+
+def test_each_game_keeps_its_own_log():
+    session = Session(["DM: earlier."])
+    session.heard(1, 0, "I am Theo the wizard.")
+    session.use(rules.load("lantern-run.html", PAGE, "text/html"))
+    assert session.log() == [] and not session.state()["book"]["builtin"]
+    session.heard(1, 0, "A late correction from the other game.")
+    assert session.log() == []
+    session.use(rules.dnd())
+    assert session.log() == ["DM: earlier.", "Theo: I am Theo the wizard."]
+
+
+def test_an_earlier_session_goes_before_today():
+    session = Session([])
+    session.heard(1, 0, "This is Bran the fighter.")
+    assert session.add_session("Bram: I attack.\n\nDM: You miss.\n") == 2
+    assert session.log() == ["Bram: I attack.", "DM: You miss.", "Bram: This is Bran the fighter."]
+    with pytest.raises(ValueError):
+        session.add_session("  \n")
+
+
+def test_the_dnd_pdf_reads_like_the_built_in_text():
+    pdf = rules.TEXT.parent / "SRD_CC_v5.2.1.pdf"
+    if not pdf.exists():
+        pytest.skip("the PDF is not part of the repository")
+    book = rules.load(pdf.name, pdf.read_bytes())
+    assert book.find("On a turn, you can expend only one spell slot to cast a spell.") == (True, 105)

@@ -1,9 +1,9 @@
 """The recorded demonstration: earlier sessions, then a short scene spoken by AI voices.
 
-    python -m lawyer.demo speak   # voices -> runs/audio/, then Moonshine writes it down
-    python -m lawyer.demo rule    # the judge answers the questions in the scene
+    python -m tablejudge.demo speak   # voices -> runs/audio/, then Moonshine writes it down
+    python -m tablejudge.demo rule    # the judge answers the questions in the scene
 
-Every voice is generated (Kokoro voices through Moonshine). Nobody is recorded.
+Every voice is generated (see tablejudge/voices.py). Nobody is recorded.
 """
 
 from __future__ import annotations
@@ -20,7 +20,6 @@ from . import campaign
 AUDIO = Path("runs/audio")
 HISTORY = Path("data/demo-history.txt")
 OUT = Path("data/demo.json")
-VOICES = {"DM": "kokoro_am_michael", "Mira": "kokoro_af_heart", "Theo": "kokoro_am_puck", "Bram": "kokoro_am_onyx"}
 SCENE = [
     ("DM", "Quick roll call before we go on. I am the Dungeon Master."),
     ("Mira", "Mira here. I am playing the cleric tonight."),
@@ -39,6 +38,7 @@ def history() -> list[str]:
     """Play the campaign until a wizard has nothing left of third level, late in a long day."""
     table = campaign.Table(seed=7)
     table.say("DM", campaign.HOUSE_RULE)
+    table.say("DM", "And remember, you are all level five.")  # a real table knows this; slot counts depend on it
     for session in range(1, 13):
         table.say("DM", f"Right, everyone, session {session}. Where were we?")
         for fight in range(1, 8):
@@ -58,20 +58,16 @@ def history() -> list[str]:
 
 
 def speak() -> None:
-    from moonshine_voice import TextToSpeech
-
-    from . import listen
+    from . import listen, voices
     from .app import Session
     AUDIO.mkdir(parents=True, exist_ok=True)
     HISTORY.parent.mkdir(exist_ok=True)
     HISTORY.write_text("\n".join(history()) + "\n", encoding="utf-8", newline="\n")
-    voices, clips, rate, marks, at = {}, [], 24000, [], 0.0
+    provider, people, clips, rate, marks, at = voices.chosen(), {}, [], voices.RATE, [], 0.0
     for who, text in SCENE:
-        if who not in voices:
-            voices[who] = TextToSpeech().language("en_us").voice(VOICES[who])
-            voices[who].load()
-        samples, rate = voices[who].synthesize(text)
-        clip = np.asarray(samples, dtype=np.float32)
+        if who not in people:
+            people[who] = voices.load(provider, who)
+        clip = people[who](text)
         pause = np.zeros(int(rate * 0.9), np.float32)
         marks.append({"who": who, "said": text, "from": round(at, 2), "to": round(at + len(clip) / rate, 2)})
         at += (len(clip) + len(pause)) / rate
@@ -86,7 +82,7 @@ def speak() -> None:
         print(f"  {mark['who']:5s} heard as {line['who']:10s} {line['text']}")
     if len(heard) != len(marks):
         raise SystemExit(f"{len(marks)} lines spoken but {len(heard)} heard")
-    save(marks=marks, heard=heard)
+    save(marks=marks, heard=heard, voices=provider)
 
 
 def write(path: Path, samples, rate: int) -> None:

@@ -1,7 +1,7 @@
 "use strict";
 // Everything on screen follows the recording's clock, so pausing and dragging just work.
 (() => {
-  const { duration, earlier, tokens, events } = window.REPLAY;
+  const { duration, earlier, tokens, credit, events } = window.REPLAY;
   const $ = (id) => document.getElementById(id);
   const audio = $("audio"), seek = $("seek"), play = $("play");
   const COLOURS = { DM: "var(--fall)", Mira: "var(--history)", Theo: "var(--accent)", Bram: "var(--directory)" };
@@ -90,5 +90,6 @@
   $("skip").onclick = () => { audio.pause(); render(duration); };
   $("earlier").textContent = earlier.toLocaleString("en-US");
   $("tokens").textContent = `about ${Math.round(tokens / 1000).toLocaleString("en-US")},000`;
+  $("credit").textContent = credit;
   render(0);
 })();
