@@ -225,7 +225,7 @@
     if (now === seen) return;
     seen = now;
     $("book").textContent = state.book.builtin ? "Dungeons & Dragons, the free rules. Built in." : state.book.title;
-    $("game").textContent = state.book.builtin ? "D&D" : state.book.title;
+    $("game").textContent = state.book.builtin ? "Dungeons & Dragons" : state.book.title;
     $("builtin").hidden = state.book.builtin;
     $("past").textContent = state.history ? `${state.history.toLocaleString("en-US")} lines from earlier sessions.` : "No earlier sessions yet.";
     $("earlier").hidden = !state.history;
