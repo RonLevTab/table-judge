@@ -24,12 +24,13 @@ from . import judge, pdf, rules
 from .subq import SubQ
 
 WEB = Path(__file__).resolve().parent.parent / "web"
+DEMO = WEB.parent / "data"  # the demonstration game and the answers saved with it
 # Moonshine often corrects who spoke about a second after a line ends, so a spoken question waits this long.
 SETTLE = 1.5
 CALL = re.compile(r"^\W*(?:hey |okay |ok |so )?judge\b[\s,.:!?-]*(.*)$", re.IGNORECASE)
 
 # How a player introduces themselves at the start: "Mira here", "I am Theo, the wizard", "I am the Dungeon Master".
-CLASSES = "barbarian|bard|cleric|druid|fighter|monk|paladin|ranger|rogue|sorcerer|warlock|wizard"
+CLASSES = "barbarian|bard|cleric|druid|fighter|monk|paladin|ranger|rogue|sorcerer|warlock|warrior|wizard"
 INTRODUCTIONS = [
     re.compile(rf"^(?:and )?(?:i am|i'm|this is) (\w+),? (?:the |your )?(?:{CLASSES})\b", re.IGNORECASE),
     re.compile(r"^(\w+) here\b", re.IGNORECASE),
@@ -143,6 +144,9 @@ class Session:
         self.books = {b.title: b for b in (rules.dnd(), self.book)}  # every game loaded, for the menu
         self.mic = None  # Moonshine's microphone, once it has been turned on
         self.starting, self.mic_error = False, ""
+        self.enrolling, self.enrolled = None, 0  # the player whose voice is being learnt
+        self.warm_done, self.warmed_at = threading.Event(), float("-inf")  # reading ahead for the next question
+        self.warm_done.set()
         self.written = 0  # rules written by hand, to number them
         self.counted: tuple = (None,)  # what has been counted in the earlier sessions, see earlier()
         self.summary: dict | None = None  # {lines, covers}: notes sent in place of the oldest lines
@@ -164,6 +168,50 @@ class Session:
             self.book = book
             (self.history, self.live, self.names, self.rulings, self.known, self.when, self.report,
              self.roster, self.summary) = self.shelf.pop(book.title, ([], [], {}, [], set(), [], None, [], None))
+            self.enrolling, self.warmed_at = None, float("-inf")
+        if self.listening:
+            self.warm()
+
+    def clear(self) -> None:
+        """Forget the game being played: what was said, the rulings, the report and the players. Other games stay."""
+        with self.lock:
+            self.history, self.when, self.live, self.names, self.rulings = [], [], [], {}, []
+            self.known, self.report, self.roster, self.summary = set(), None, [], None
+            self.enrolling, self.warmed_at, self.written = None, float("-inf"), 0
+
+    def load_demo(self) -> None:
+        """Put the demonstration game in memory: a made-up campaign, one recorded scene, and what SubQ Savant
+        answered about them earlier, all from data/. Nothing is sent, and no key is needed to look."""
+        history = (DEMO / "demo-history.txt").read_text(encoding="utf-8")
+        scene = json.loads((DEMO / "demo.json").read_text(encoding="utf-8"))
+        report = json.loads((DEMO / "demo-report.json").read_text(encoding="utf-8"))
+        if self.book.title != rules.dnd().title:
+            self.use(rules.dnd())
+        self.clear()
+        self.add_session(history)
+        for name, role in (("Theo", "wizard"), ("Bram", "fighter"), ("Mira", "cleric")):
+            self.add_player(name, role)
+        start = time.time() - 20 * len(scene["heard"])
+        stamp = lambda t: time.strftime("%Y-%m-%d %H:%M", time.localtime(t))
+        earlier = len(self.history)
+        with self.lock:
+            # One example house rule, written down before the scene. Negative numbers cannot clash with the microphone's.
+            self.written = 1
+            self.live = [{"id": -1, "speaker": None, "who": RULE, "when": stamp(start - 60),
+                          "text": "Flanking an enemy gives you advantage on melee attacks."}]
+            self.live += [{"id": -100 - i, "speaker": x["speaker"], "text": x["text"], "when": stamp(start + 20 * i)}
+                          for i, x in enumerate(scene["heard"])]
+        times = self.times()
+        moved = lambda n: n + (n > earlier)  # the rule put the scene's lines one further down
+        for r in scene["rulings"]:
+            evidence = [e | {"n": moved(e["n"]), "when": times[moved(e["n"]) - 1]} for e in r["evidence"]]
+            shown = r | {"after": r["after"] + 1, "lines": [moved(n) for n in r["lines"]], "evidence": evidence}
+            if r.get("said_at"):
+                shown["said_when"] = times[r["said_at"] - 1]
+            self.rulings.append(shown)
+        self.report = report
+        if self.listening:
+            self.warm()
 
     def add_session(self, text: str) -> int:
         """Lines of an earlier session, one 'Name: words' each, placed before what has been said today."""
@@ -201,12 +249,65 @@ class Session:
                 else:
                     self.mic.resume()
                 self.listening = True
+                self.warm()
             except Exception as exc:
                 self.mic_error = f"The microphone could not be started: {exc}"[:200]
             finally:
                 self.starting = False
 
         threading.Thread(target=work, daemon=True).start()
+
+    def warm(self) -> None:
+        """Have SubQ read the rules and the log before anyone asks, so that the first answer is quick.
+
+        It is the reading the first question would have done and paid for; after it, that part is in SubQ's cache."""
+        with self.lock:
+            if not self.warm_done.is_set() or time.monotonic() - self.warmed_at < 300:
+                return
+            self.warm_done.clear()
+        book = self.book
+
+        def work() -> None:
+            try:
+                self.client = self.client or SubQ(idle_s=180, total_s=600)
+                kept = self.sent(self.log(), self.times())[0]
+                judge.ask(self.client, kept + self.table_note(), "Nothing is asked yet. Answer 'unclear'.", book=book, tag="warm")
+                self.warmed_at = time.monotonic()
+            except Exception:
+                pass  # the first question does the reading instead, and says what is wrong
+            finally:
+                self.warm_done.set()
+
+        threading.Thread(target=work, daemon=True).start()
+
+    def enroll(self, name: str) -> int:
+        """Learn a listed player's voice: the next full sentence heard is theirs. An empty name stops waiting."""
+        name = " ".join(name.split()).replace(",", "")[:30]
+        with self.lock:
+            if not name:
+                if self.enrolling and not self.enrolling["done"]:
+                    self.enrolling = None
+                return 0
+            player = next((p for p in self.roster if p["name"].casefold() == name.casefold()), None)
+            if not player:
+                raise ValueError("Add the player first.")
+            self.enrolled += 1
+            self.enrolling = {"id": self.enrolled, "name": player["name"], "before": {x["id"] for x in self.live},
+                              "line": None, "voice": None, "heard": "", "done": False}
+        if not self.listening:
+            self.switch_mic(True)
+        return self.enrolled
+
+    def learn(self, line_id: int, speaker: int | None, text: str) -> None:
+        """While a voice is being learnt, the first full sentence said gives that voice the player's name."""
+        lesson = self.enrolling
+        if (not lesson or speaker is None or line_id in lesson["before"] or lesson["line"] not in (None, line_id)
+                or len(text.split()) < 3):
+            return
+        if lesson["voice"] not in (None, speaker) and self.names.get(lesson["voice"]) == lesson["name"]:
+            del self.names[lesson["voice"]]  # who spoke was corrected a moment after the sentence ended
+        self.names[speaker] = lesson["name"]
+        lesson.update(line=line_id, voice=speaker, heard=text, done=True)
 
     def players(self) -> list[dict]:
         """Whose voices have been heard tonight."""
@@ -410,11 +511,14 @@ class Session:
         with self.lock:
             if any(x["id"] == line_id for game in self.shelf.values() for x in game[1]):
                 return  # a late correction to a line of a game that has been put away
-            for x in self.live:
-                if x["id"] == line_id:
-                    x["speaker"], x["text"] = speaker, text
-                    return
-            self.live.append({"id": line_id, "speaker": speaker, "text": text, "when": now()})
+            line = next((x for x in self.live if x["id"] == line_id), None)
+            if line:
+                line["speaker"], line["text"] = speaker, text
+            else:
+                self.live.append({"id": line_id, "speaker": speaker, "text": text, "when": now()})
+            self.learn(line_id, speaker, text)
+            if line:
+                return
         if called := CALL.match(text):  # "Judge, was that legal?"
             said = re.sub(r"^'s\b", "Is", called.group(1))  # "Judge's Bram allowed" is "Judge, is Bram allowed"
             self.ask(said or "Was that last move legal?", line_id)
@@ -434,6 +538,7 @@ class Session:
 
         def work() -> None:
             try:
+                self.warm_done.wait(150)  # the rules are being read already: asking alongside would read them twice
                 heard_log, times = log, when
                 if line_id is not None:
                     time.sleep(SETTLE)
@@ -551,6 +656,8 @@ class Session:
                 "games": list(self.books), "rules": self.rules_written(), "stats": self.stats(),
                 "roster": list(self.roster), "news": self.news(), "memory": self.memory(),
                 "starting": self.starting, "mic_error": self.mic_error, "players": self.players(),
+                "warming": not self.warm_done.is_set(),
+                "enrolling": self.enrolling and {k: self.enrolling[k] for k in ("id", "name", "heard", "done")},
                 "report": self.report.copy() if self.report else None}
 
 
@@ -563,7 +670,9 @@ def basis(ruling: dict, house: list[str]) -> str:
     words = lambda text: set(re.findall(r"[a-z0-9]+", text.lower())) - {"a", "an", "the", "you", "your", "at", "this", "table"}
     quote = words(ruling.get("quote", ""))
     # A rule is recognised in what was said even when the report words it a little differently.
-    ruled = "house rule" in ruling.get("quote", "").lower()
+    # "One house rule" is often said just before the words quoted, so the whole line they came from counts too.
+    around = [ruling.get("quote", "")] + [x["text"] for x in ruling.get("evidence", []) if quote <= words(x["text"])]
+    ruled = any("house rule" in text.lower() for text in around)
     if ruled or any(len(words(h) & quote) >= 0.8 * len(words(h)) for h in house if words(h)):
         return "A house rule"
     return "Said at your table"
@@ -591,6 +700,14 @@ def change(session: Session, path: str, body: dict) -> str:
     if path == "/summarize":
         session.shorten(undo=bool(body.get("undo")))
         return "Sending the whole log again." if body.get("undo") else ""
+    if path == "/demo":
+        session.load_demo()
+        return "Demo game loaded: a made-up campaign. Its rulings, badges and report are answers SubQ Savant gave earlier."
+    if path == "/clear":
+        session.clear()
+        return "Memory cleared. Other games are kept."
+    if path == "/enroll":
+        return str(session.enroll(str(body.get("name") or "")))
     if path == "/mic":
         session.switch_mic(bool(body.get("on")))
         return ""
@@ -690,16 +807,20 @@ def main() -> None:
     parser.add_argument("--rules", help="another game's rulebook: a PDF, text file or web link (D&D is built in)")
     parser.add_argument("--port", type=int, default=8770)
     parser.add_argument("--no-mic", action="store_true", help="type questions only")
+    parser.add_argument("--demo", action="store_true", help="start with the demonstration game and its saved answers")
     args = parser.parse_args()
     history = Path(args.history).read_text(encoding="utf-8").splitlines() if args.history else []
     book = None
     if args.rules:
         book = rules.fetch(args.rules) if "://" in args.rules else rules.load(args.rules, Path(args.rules).read_bytes())
     session = Session(history, book)
+    if args.demo:
+        session.load_demo()
     if not args.no_mic:
         from . import listen
         session.mic = listen.microphone(session.heard, saying=session.hearing, level=session.loud)
         session.listening = True
+        session.warm()
         print("Listening. Say 'Judge, ...' to ask.", flush=True)
     serve(session, args.port)
 

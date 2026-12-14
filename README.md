@@ -29,7 +29,7 @@ The pictures show the demonstration game: a made-up campaign, spoken by computer
 
 | Part of the page | What SubQ Savant does there |
 | --- | --- |
-| Game and players | Nothing yet: what you choose here is what gets sent with each question |
+| Game and players | No question yet: what you choose here is what gets sent with each one |
 | At the table | Reads the rulebook and the whole log, and rules on your question |
 | Rules for tonight | Reads written and spoken house rules, and lists those it finds in the log |
 | Latest | Nothing: built from the log and the rulings already made |
@@ -42,10 +42,11 @@ The pictures show the demonstration game: a made-up campaign, spoken by computer
 ![The game's name, a Change game button, and the players at the table](docs/images/setup.png)
 
 **Change game** switches between your games and adds another from its rulebook. Here you also bring in earlier sessions,
-and add each player and their character. When a player says who they are ("I am Theo, the wizard"), their voice is matched to that name.
+and add each player and their character. Adding a player then asks them to say one sentence, and the voice that says it
+takes their name. A player who says who they are during play ("I am Theo, the wizard") is matched the same way.
 
-**SubQ:** nothing is sent from here. The chosen rulebook goes into every later request, and the player list is put
-after the log, so the judge knows who plays what.
+**SubQ:** no question is asked from here. The chosen rulebook goes into every later request, and the player list is put
+after the log, so the judge knows who plays what. With the microphone on, changing game has the new one read ahead.
 
 ### At the table
 
@@ -57,8 +58,10 @@ Press the microphone, and Moonshine writes down who said what, on your computer.
 **SubQ:** one request to `subq-savant-1.4`, holding the whole rulebook, every line of the log with its number, and the
 question. It answers in a fixed JSON shape: `verdict`, `why`, `quote` and `lines`. The code then checks that the quote
 is really in the rulebook, or was really said at the table, before the page highlights it. The rulebook and log come
-first in the request, so after the first question they are read from SubQ's cache: on the demonstration game about
-508K tokens, usually under a minute and under 1 US cent. Audio never leaves your computer.
+first in the request, so SubQ reads them once and then takes them from its cache. That first reading is the slow one
+(about 80 seconds and 5 US cents for the 508K tokens of the demonstration game), so the app has it done as soon as the
+microphone goes on. Questions on a game already read took us 8 to 46 seconds and under 1 cent. Audio never leaves your
+computer.
 
 ### Rules for tonight
 
@@ -92,6 +95,9 @@ those words in the log. The badges are Savant's opinion: code does not check the
 ### The game in numbers, and game memory
 
 ![Game nights, hours, lines written down, who talked, how the judge ruled, and a meter of what Savant reads](docs/images/numbers.png)
+
+**Load the demo game** puts the made-up campaign back in memory, with the answers SubQ Savant gave about it, and
+**Clear memory** empties the game being played. Both ask first when there is something to lose.
 
 Under the ruling counts, each question of the night is listed with what decided it: the rulebook (with its page), a house
 rule, or something else said at your table. Below that, **Game memory** shows how much of Savant's 4M-token window the
@@ -195,11 +201,15 @@ Both logs are machine-written games, not recordings of real tables. Every answer
 python -m venv .venv
 .venv/Scripts/pip install -r requirements.txt        # .venv/bin/pip on macOS and Linux
 cp .env.example .env                                  # then put your own SubQ key in .env
-.venv/Scripts/python -m tablejudge.app --history data/demo-history.txt
+.venv/Scripts/python -m tablejudge.app --demo
 ```
 
-Open http://127.0.0.1:8770. The first run downloads Moonshine's English models. `--no-mic` lets you type questions
-without a microphone. Leave out `--history` to start a new campaign.
+Open http://127.0.0.1:8770. The first run downloads Moonshine's English models. `--demo` starts with the
+demonstration game, and `--history yourfile.txt` with your own earlier sessions; leave both out to start a new campaign.
+
+**Only looking?** `python -m tablejudge.app --demo --no-mic` needs no key and no microphone, and sends nothing: the
+rulings, badges and report on the page are answers SubQ Savant gave about the demonstration game earlier. Asking
+something new needs your own key.
 
 Your key is read on your own computer and sent only to SubQ. Git ignores `.env`, so it cannot be published by
 accident. The app stops after $1.90 of use; set `TABLEJUDGE_BUDGET` to change that.
@@ -212,8 +222,9 @@ accident. The app stops after $1.90 of use; set `TABLEJUDGE_BUDGET` to change th
 
 ## Know before you use it
 
-- **Tell your table it is listening**, and get everyone's agreement. When you ask a question, the written log goes to
-  SubQ, which may keep requests for up to 60 days.
+- **Tell your table it is listening**, and get everyone's agreement. The written log goes to SubQ when you ask a
+  question, and already when you turn the microphone on, so it can be read ahead. SubQ may keep requests for up to
+  60 days.
 - **A rulebook you load goes to SubQ too,** with every question. Use only books you are allowed to share this way.
 - **Rulings are written by AI and can be wrong.** Your game master decides.
 - **It is not instant.** A ruling usually takes half a minute to a minute, sometimes longer. With years of play in the log, expect about five minutes.

@@ -49,7 +49,7 @@
         </div>
         <ul id="players"></ul>
         <p class="muted" id="noplayers">No players added yet.</p>
-        <p class="hint">Each player says once: &ldquo;I am Theo, the wizard.&rdquo;</p>
+        <p class="hint">Add each player and let them say one sentence, so their voice is learnt.</p>
       </div>
       <p class="note" id="note" role="status"></p>
       <p class="note" id="full" role="status"></p>
@@ -142,6 +142,8 @@
         <div class="row">
           <button class="btn small" id="summarize" type="button">Summarize older sessions now</button>
           <button class="btn small" id="whole" type="button" hidden>Send the whole log again</button>
+          <button class="btn small" id="loaddemo" type="button">Load the demo game</button>
+          <button class="btn small" id="clear" type="button">Clear memory</button>
         </div>
       </figure>
     </div>
@@ -174,6 +176,21 @@
     <button class="btn">Add game</button>
   </form>
   <button class="btn close" type="button">Close</button>
+</dialog>
+
+<dialog id="suredialog" aria-labelledby="suretitle">
+  <h3 id="suretitle">Clear this game?</h3>
+  <p id="suretext"></p>
+  <button class="btn primary" id="sure" type="button">Clear</button>
+  <button class="btn close" type="button">Keep it</button>
+</dialog>
+
+<dialog id="voicestep" aria-labelledby="lessontitle">
+  <h3 id="lessontitle">Say something</h3>
+  <p id="lessonhint"></p>
+  <div class="wave" id="lessonwave" aria-hidden="true"></div>
+  <p id="lessonstate" role="status"></p>
+  <button class="btn close" id="lessonclose" type="button">Skip</button>
 </dialog>
 
 <dialog id="playerdialog" aria-labelledby="playertitle">

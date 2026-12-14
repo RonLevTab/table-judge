@@ -275,12 +275,72 @@ def test_the_report_file_keeps_its_cost_as_a_property_and_escapes_what_was_said(
     assert int(kept.rsplit(b"startxref\n", 1)[1].split()[0]) == kept.rindex(b"\nxref\n") + 1
 
 
+def test_a_listed_player_gets_the_voice_that_says_the_next_full_sentence():
+    session = Session([])
+    session.listening = True
+    with pytest.raises(ValueError):
+        session.enroll("Ron")
+    session.add_player("Ron", "warrior")
+    session.heard(1, 0, "We are setting the table now.")  # said before the lesson
+    number = session.enroll(" ron ")
+    session.heard(1, 0, "We are setting the table now.")
+    session.heard(2, 1, "Okay then.")  # too short to tell a voice by
+    assert not session.enrolling["done"]
+    session.heard(3, 1, "I am ready to roll the dice.")
+    assert session.enrolling["done"] and session.enrolling["id"] == number and session.name(1) == "Ron"
+    session.heard(3, 2, "I am ready to roll the dice.")  # who spoke is corrected: the name follows
+    assert session.name(2) == "Ron" and session.name(1) != "Ron"
+    session.enroll("")
+    session.heard(4, 3, "Somebody else is talking now.")
+    assert session.name(3) != "Ron"
+
+
+def test_reading_ahead_happens_once_and_a_question_waits_for_it():
+    asked = []
+
+    class Client:
+        def chat(self, messages, **how):
+            if how["tag"] == "warm":
+                time.sleep(0.3)
+            asked.append(how["tag"])
+            return {"content": json.dumps({"verdict": "unclear", "why": "", "quote": "", "lines": []}), "seconds": 1.0, "usage": {}}
+
+    session = Session(["DM: A night."])
+    session.client = Client()
+    session.warm()
+    session.warm()  # already reading
+    session.ask("Was that legal?")
+    for _ in range(200):
+        if session.rulings and not session.rulings[0]["waiting"]:
+            break
+        time.sleep(0.02)
+    session.warm()  # read a moment ago
+    time.sleep(0.05)
+    assert asked == ["warm", "judge"]
+
+
+def test_the_demo_game_loads_with_its_saved_answers_and_can_be_cleared():
+    session = Session([])
+    session.add_player("Ron")
+    session.load_demo()  # nothing is sent: there is no client
+    state = session.state()
+    assert [p["name"] for p in session.roster] == ["Theo", "Bram", "Mira"] and len(state["report"]["badges"]) == 7
+    assert [r["basis"] for r in state["rulings"]] == ["Rulebook, page 32", "A house rule"]
+    log = session.log()
+    assert all(log[e["n"] - 1] == e["text"] for r in state["rulings"] for e in r["evidence"])  # proof still points right
+    session.clear()
+    assert session.log() == [] and session.rulings == [] and session.report is None and session.roster == []
+    assert session.client is None
+
+
 def test_a_ruling_says_what_decided_it():
     house = ["Drinking a potion takes your whole action, not a bonus action."]
     assert basis({"quoted": True, "page": 12}, house) == "Rulebook, page 12"
     assert basis({"said_at": 3, "quote": "At this table drinking a potion takes your whole action, not a bonus action."}, house) == "A house rule"
     assert basis({"said_at": 3, "quote": "I cast Fireball on all of them."}, house) == "Said at your table"
     assert basis({"quote": "Made up."}, house) == "No matching sentence"
+    heard = [{"text": "DM: One house rule. A vial takes your action."}]
+    assert basis({"said_at": 1, "quote": "A vial takes your action.", "evidence": heard}, []) == "A house rule"
 
 
 def test_players_are_listed_beside_the_log_and_saved_with_it():
@@ -390,6 +450,8 @@ def test_the_microphone_can_be_turned_off_and_on(monkeypatch):
     monkeypatch.setitem(sys.modules, "tablejudge.listen", fake)
     monkeypatch.setattr(tablejudge, "listen", fake, raising=False)
     session = Session([])
+    reads = []
+    monkeypatch.setattr(session, "warm", lambda: reads.append("read ahead"))  # no request is made here
 
     def switch(on):
         session.switch_mic(on)

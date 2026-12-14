@@ -26,12 +26,14 @@
   let seen = "", game = "", drawn = "";
 
   const BARS = 40;
-  const bars = Array.from({ length: BARS }, (_, i) => {
-    const bar = $("wave").appendChild(el("i"));
+  // The voice bars, under the microphone and again in the window where a voice is learnt.
+  const bars = Array.from({ length: BARS }, (_, i) => ["wave", "lessonwave"].map((id) => {
+    const bar = $(id).appendChild(el("i"));
     bar.style.setProperty("--p", `${Math.round((i / (BARS - 1)) * 100)}%`);
     return bar;
-  });
+  }));
   let listening = null, target = 0, level = 0, words = "";  // null until the app has said
+  let warming = false, lesson = 0, taught = null;  // "lesson": which voice is being learnt in the open window
   let starting = false, micError = "", stats = null, voices = "", reported = "", told = "", roster = [], collected = "";
   // "508K" or "3.5M"
   const amount = (n) => n >= 1e6 ? `${+(n / 1e6).toFixed(1)}M` : n >= 1000 ? `${Math.round(n / 1000)}K` : `${n}`;
@@ -40,8 +42,10 @@
     if (listening === null) return;
     const now = micError ? micError : starting ? "Starting the microphone. The first time can take a minute."
       : !listening ? "Microphone off. Press the mic, or type your question."
-      : words ? `“${words}”` : target > 0.3 ? "Hearing you…" : "Listening. Say “Judge, …” to ask.";
+      : words ? `“${words}”` : target > 0.3 ? "Hearing you…"
+      : warming ? "Listening. SubQ is reading the rulebook and log ahead, so the first answer is quicker." : "Listening. Say “Judge, …” to ask.";
     if ($("saying").textContent !== now) $("saying").textContent = now;
+    showLesson();
   }
 
   // Ask many times a second how loud it is and what is being said.
@@ -64,10 +68,10 @@
   function move(time) {
     level += (target - level) * (target > level ? 0.45 : 0.14);  // quick to rise, slow to fall
     $("ears").style.setProperty("--level", level.toFixed(3));
-    bars.forEach((bar, i) => {
+    bars.forEach((pair, i) => {
       const middle = 1 - Math.abs(i - (BARS - 1) / 2) / (BARS / 2);
       const ripple = still.matches ? 1 : 0.65 + 0.35 * Math.sin(time / 110 + i * 1.7) * Math.sin(time / 260 + i * 0.6);
-      bar.style.transform = `scaleY(${(0.09 + level * (0.3 + 0.61 * middle) * ripple).toFixed(3)})`;
+      for (const bar of pair) bar.style.transform = `scaleY(${(0.09 + level * (0.3 + 0.61 * middle) * ripple).toFixed(3)})`;
     });
     requestAnimationFrame(move);
   }
@@ -260,7 +264,7 @@
     seen = now;
     const last = state.lines[state.lines.length - 1];
     tonight = last && last.when ? last.when.split(" ")[0] : new Date().toLocaleDateString("sv-SE");  // "sv-SE" writes 2026-12-14
-    ({ listening, starting, mic_error: micError, stats } = state);
+    ({ listening, starting, warming, mic_error: micError, stats } = state);
     $("ears").classList.toggle("off", !listening);
     $("mic").disabled = starting;
     const mic = starting ? "Starting the microphone" : listening ? "Turn off microphone" : "Turn on microphone";
@@ -273,6 +277,7 @@
     drawSetup(state);
     drawLines(state);
     drawPlayers(state);
+    drawLesson(state);
     drawRuling(state);
     drawRules(state);
     drawNews(state);
@@ -315,7 +320,14 @@
         words.title = "Correct who this voice is";
         words.onclick = () => rename(speaker, name);
       }
-      const heard = el("em", speaker === undefined ? "no voice yet" : "\u2713 voice", speaker === undefined ? "" : "on");
+      const heard = speaker === undefined ? el("button", undefined, "record") : el("em", "\u2713 voice", "on");
+      if (speaker === undefined) {  // a small microphone: the card has no room for words
+        heard.type = "button";
+        heard.title = `Record ${name}'s voice`;
+        heard.setAttribute("aria-label", heard.title);
+        heard.append($("mic").querySelector("svg").cloneNode(true));
+        heard.onclick = () => learn(name);
+      }
       const off = el(remove ? "button" : "span", remove ? "\u00d7" : "", "off-list");
       if (remove) {
         off.type = "button";
@@ -327,13 +339,45 @@
     };
     const taken = new Set();
     const seats = state.roster.map((p) => {
-      const voice = state.players.find((v) => v.name.toLowerCase() === p.name.toLowerCase());
-      if (voice) taken.add(voice.speaker);
+      const mine = state.players.filter((v) => v.name.toLowerCase() === p.name.toLowerCase());
+      mine.forEach((v) => taken.add(v.speaker));  // one person is sometimes heard as two voices
+      const voice = mine[0];
       return tag(p.name, p.role || "player", voice && voice.speaker, () => post("/player", { remove: p.name }));
     });
     for (const v of state.players) if (!taken.has(v.speaker)) seats.push(tag(v.name, v.name === "DM" ? "runs the game" : "not on the list", v.speaker));
     $("players").replaceChildren(...seats);
     $("noplayers").hidden = seats.length > 0;
+  }
+
+  // Learning a voice: the player says a sentence, and the voice that says it takes their name.
+  async function learn(name) {
+    $("lessontitle").textContent = `${name}, say something`;
+    $("lessonhint").textContent = `One full sentence, with only ${name} speaking. For example: “I am ${name}, and I am ready to roll the dice.”`;
+    $("lessonstate").textContent = "Getting ready…";
+    $("lessonclose").textContent = "Skip";
+    lesson = -1;
+    $("voicestep").showModal();
+    try {
+      const answer = await (await post("/enroll", { name })).json();
+      if (answer.error) $("lessonstate").textContent = answer.error;
+      else lesson = Number(answer.done);
+    } catch {
+      $("lessonstate").textContent = "That did not work. Is the app still running?";
+    }
+  }
+  function drawLesson(state) {
+    taught = state.enrolling;
+    showLesson();
+  }
+  // Drawn as often as the sound is, so that the words show as they are said.
+  function showLesson() {
+    const e = taught;
+    if (!$("voicestep").open || !e || e.id !== lesson) return;
+    const now = e.done ? `\u2713 Got it. That voice is ${e.name} now.` : micError ? micError
+      : starting ? "Starting the microphone. The first time can take a minute."
+      : words ? `“${words}”` : "Listening…";
+    if ($("lessonstate").textContent !== now) $("lessonstate").textContent = now;
+    $("lessonclose").textContent = e.done ? "Done" : "Skip";
   }
 
   // The house rules written here, then any the report found being said at the table.
@@ -562,12 +606,39 @@
   };
   $("addplayer").onclick = () => $("playerdialog").showModal();
   for (const button of document.querySelectorAll("dialog .close")) button.onclick = () => button.closest("dialog").close();
-  $("player").onsubmit = (event) => {
+  $("player").onsubmit = async (event) => {
     event.preventDefault();
-    change("/player", { name: $("playername").value, role: $("playerrole").value }, "");
+    const name = $("playername").value.trim(), role = $("playerrole").value;
     $("player").reset();
     $("playerdialog").close();
+    await change("/player", { name, role }, "");
+    if (name) learn(name);  // then their voice
   };
+  $("voicestep").onclose = () => post("/enroll", { name: "" });
+
+  // Loading the demo or clearing replaces what is in memory, so ask first when there is something to lose.
+  async function replace(path) {
+    try {
+      const answer = await (await post(path, {})).json();
+      sessionStorage.setItem("note", answer.error || answer.done);
+      location.href = "/";  // draw the page afresh, from the top
+    } catch {
+      $("note").textContent = "That did not work. Is the app still running?";
+    }
+  }
+  function ask(path, title, words_, yes) {
+    if (!(stats && stats.lines) && !roster.length) return replace(path);
+    $("suretitle").textContent = title;
+    $("suretext").textContent = `${words_} Use “Save the log” first to keep what was said.`;
+    $("sure").textContent = yes;
+    $("sure").onclick = () => replace(path);
+    $("suredialog").showModal();
+  }
+  $("loaddemo").onclick = () => ask("/demo", "Load the demo game?", "It replaces what is in memory for Dungeons & Dragons.", "Load it");
+  $("clear").onclick = () => ask("/clear", "Clear this game?",
+    "What was said, the rulings, the report and the players of this game are removed from memory.", "Clear");
+  $("note").textContent = sessionStorage.getItem("note") || "";
+  sessionStorage.removeItem("note");
   $("voicename").onsubmit = (event) => {
     event.preventDefault();
     heardAs($("voicetext").value);
