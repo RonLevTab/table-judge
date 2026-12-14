@@ -5,6 +5,14 @@
   // The opening words the app listens for, so that a question stands out among the lines.
   const CALL = /^\W*(?:hey |okay |ok |so )?judge\b/i;
   const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  let tonight = "";  // the day of the game being played
+  // When a line was said ("2026-09-03 19:00"): the time alone tonight, the date as well for another day.
+  function at(when) {
+    if (!when) return "earlier";
+    const [day, time] = when.split(" ");
+    return day === tonight ? time : `${Number(day.slice(8))} ${MONTHS[day.slice(5, 7) - 1]}, ${time}`;
+  }
   const el = (tag, text, cls) => {
     const node = document.createElement(tag);
     if (text !== undefined) node.textContent = text;
@@ -164,7 +172,7 @@
       // The highlighter goes only on words that were found where they are said to come from.
       quote.append(el(r.quoted || r.said_at ? "mark" : "span", r.quote));
       quote.append(el("cite", r.quoted ? (r.page ? `Rulebook page ${r.page}. Found there word for word.` : "Found word for word in the rulebook.")
-        : r.said_at ? `Not from the rulebook: said at your table, line ${r.said_at.toLocaleString("en-US")}.`
+        : r.said_at ? `Not from the rulebook: said at your table, ${r.said_when ? at(r.said_when) : "in an earlier session"}.`
         : "Not found word for word in the rulebook or in your game."));
       parts.push(quote);
     }
@@ -175,7 +183,7 @@
         li.style.setProperty("--i", i);
         const inView = rows.has(e.n);
         const words = el(inView ? "button" : "div");
-        words.append(el("b", `line ${e.n.toLocaleString("en-US")}`), el("span", e.text));
+        words.append(el("b", at(e.when)), el("span", e.text));
         if (inView) {
           words.type = "button";
           words.title = "Show this line";
@@ -230,6 +238,8 @@
     $("past").textContent = state.history ? `${state.history.toLocaleString("en-US")} lines from earlier sessions.` : "No earlier sessions yet.";
     $("earlier").hidden = !state.history;
     $("earlier").textContent = `${state.history.toLocaleString("en-US")} lines from earlier sessions, then:`;
+    const last = state.lines[state.lines.length - 1];
+    tonight = last && last.when ? last.when.split(" ")[0] : new Date().toLocaleDateString("sv-SE");  // "sv-SE" writes 2026-12-14
     listening = state.listening;
     $("ears").classList.toggle("off", !listening);
     say();

@@ -18,7 +18,8 @@ D&D's free rules are built in. In the app you can also:
   read, not the pages it links to. Scanned books cannot be read. Each game keeps its own log, and "Back to D&D" brings
   yours back. PDFs need `pdftotext` (part of Poppler; Git for Windows includes it).
 - **Add an earlier session:** a text file with one `Name: words` line for each thing said. **Save the log** after a game
-  and add it next time. The log is kept only while the app is running, so save it before you close.
+  and add it next time.
+  The saved log keeps the time each line was said, so a ruling can show when its proof happened. The log is kept only while the app is running, so save it before you close.
 
 The test results below are for D&D only. Other games have not been measured.
 

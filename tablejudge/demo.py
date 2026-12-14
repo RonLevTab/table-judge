@@ -62,7 +62,7 @@ def speak() -> None:
     from .app import Session
     AUDIO.mkdir(parents=True, exist_ok=True)
     HISTORY.parent.mkdir(exist_ok=True)
-    HISTORY.write_text("\n".join(history()) + "\n", encoding="utf-8", newline="\n")
+    HISTORY.write_text("\n".join(campaign.stamped(history())) + "\n", encoding="utf-8", newline="\n")
     provider, people, clips, rate, marks, at = voices.chosen(), {}, [], voices.RATE, [], 0.0
     for who, text in SCENE:
         if who not in people:

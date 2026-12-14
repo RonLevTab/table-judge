@@ -1,7 +1,7 @@
 "use strict";
 // Everything on screen follows the recording's clock, so pausing and dragging just work.
 (() => {
-  const { duration, earlier, tokens, credit, events } = window.REPLAY;
+  const { duration, earlier, tokens, credit, tonight, events } = window.REPLAY;
   const $ = (id) => document.getElementById(id);
   const audio = $("audio"), seek = $("seek"), play = $("play");
   const COLOURS = { DM: "var(--fall)", Mira: "var(--history)", Theo: "var(--accent)", Bram: "var(--directory)" };
@@ -12,6 +12,12 @@
     return node;
   };
   const lines = events.filter((e) => e.type === "line");
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  // When a line was said: the time alone for tonight's game, the date as well for another day.
+  function at(when) {
+    const [day, time] = when.split(" ");
+    return day === tonight ? time : `${Number(day.slice(8))} ${MONTHS[day.slice(5, 7) - 1]}, ${time}`;
+  }
   let shown = "";
 
   function ruling(r) {
@@ -20,7 +26,7 @@
     if (r.quote) {
       const quote = el("blockquote", r.quote);
       quote.append(el("cite", r.quoted ? `Rulebook page ${r.page}, checked word for word.`
-        : r.said_at ? `Not from the rulebook: said at this table, line ${r.said_at.toLocaleString("en-US")}.`
+        : r.said_at ? `Not from the rulebook: said at this table, ${at(r.said_when)}.`
         : "Not found word for word."));
       box.append(quote);
     }
@@ -28,7 +34,7 @@
     const list = el("ul", undefined, "evidence");
     for (const e of r.evidence) {
       const li = el("li");
-      li.append(el("b", `line ${e.n.toLocaleString("en-US")}`), el("span", e.text));
+      li.append(el("b", at(e.when)), el("span", e.text));
       list.append(li);
     }
     box.append(list);

@@ -51,13 +51,28 @@ def speakers_in(lines: list[str]) -> set[str]:
     return {line.split(":", 1)[0] for line in lines if ":" in line}
 
 
+# A saved log keeps when each line was said, in front of it: "[2026-12-14 20:14] Theo: I cast Web."
+STAMP = re.compile(r"^\[(\d{4}-\d\d-\d\d \d\d:\d\d)\]\s*")
+
+
+def unstamped(lines: list[str]) -> tuple[list[str], list[str | None]]:
+    """What was said, and when (None for a line without a time). The judge is sent only what was said."""
+    found = [STAMP.match(line) for line in lines]
+    return ([line[m.end():] if m else line for line, m in zip(lines, found)],
+            [m.group(1) if m else None for m in found])
+
+
+def now() -> str:
+    return time.strftime("%Y-%m-%d %H:%M")
+
+
 class Session:
     def __init__(self, history: list[str], book: rules.Book | None = None):
         self.book = book or rules.dnd()
-        self.history = history
+        self.history, self.when = unstamped(history)
         # Players already named in earlier sessions, to catch a misheard name ("Bran" for Bram).
-        self.known = speakers_in(history)
-        self.live: list[dict] = []  # {id, speaker, text}
+        self.known = speakers_in(self.history)
+        self.live: list[dict] = []  # {id, speaker, text, when}
         self.names: dict[int, str] = {}  # names typed in by hand
         self.rulings: list[dict] = []
         self.shelf: dict[str, tuple] = {}  # the games put away, so that switching back loses nothing
@@ -70,21 +85,23 @@ class Session:
     def use(self, book: rules.Book) -> None:
         """Change games. Each game keeps its own log; a game not seen before starts with an empty one."""
         with self.lock:
-            self.shelf[self.book.title] = (self.history, self.live, self.names, self.rulings, self.known)
+            self.shelf[self.book.title] = (self.history, self.live, self.names, self.rulings, self.known, self.when)
             self.book = book
-            self.history, self.live, self.names, self.rulings, self.known = self.shelf.pop(
-                book.title, ([], [], {}, [], set()))
+            self.history, self.live, self.names, self.rulings, self.known, self.when = self.shelf.pop(
+                book.title, ([], [], {}, [], set(), []))
 
     def add_session(self, text: str) -> int:
         """Lines of an earlier session, one 'Name: words' each, placed before what has been said today."""
         lines = [line.strip() for line in text.splitlines() if line.strip()]
         if not lines:
             raise ValueError("That file has no lines in it.")
+        said, when = unstamped(lines)
         with self.lock:
-            if sum(map(len, self.history)) + sum(map(len, lines)) > rules.LIMIT:
+            if sum(map(len, self.history)) + sum(map(len, said)) > rules.LIMIT:
                 raise ValueError("That is more than can be read in one question.")
-            self.history = self.history + lines
-            self.known = self.known | speakers_in(lines)
+            self.history = self.history + said
+            self.when = self.when + when
+            self.known = self.known | speakers_in(said)
         return len(lines)
 
     def name(self, speaker: int | None) -> str:
@@ -101,6 +118,15 @@ class Session:
     def log(self) -> list[str]:
         with self.lock:
             return self.history + [f"{self.name(x['speaker'])}: {x['text']}" for x in self.live]
+
+    def times(self) -> list[str | None]:
+        """When each line of the log was said, where that is known."""
+        with self.lock:
+            return self.when + [x["when"] for x in self.live]
+
+    def saved(self) -> list[str]:
+        """The log as it goes into a file, each line with its time."""
+        return [f"[{when}] {line}" if when else line for line, when in zip(self.log(), self.times())]
 
     def loud(self, level: float) -> None:
         self.level = level
@@ -120,7 +146,7 @@ class Session:
                 if x["id"] == line_id:
                     x["speaker"], x["text"] = speaker, text
                     return
-            self.live.append({"id": line_id, "speaker": speaker, "text": text})
+            self.live.append({"id": line_id, "speaker": speaker, "text": text, "when": now()})
         if called := CALL.match(text):  # "Judge, was that legal?"
             said = re.sub(r"^'s\b", "Is", called.group(1))  # "Judge's Bram allowed" is "Judge, is Bram allowed"
             self.ask(said or "Was that last move legal?", line_id)
@@ -131,7 +157,7 @@ class Session:
 
     def ask(self, question: str, line_id: int | None = None) -> None:
         """Put a question to the judge. A spoken one also names the line that asked it."""
-        log, book = self.log(), self.book
+        log, when, book = self.log(), self.times(), self.book
         ruling = {"question": question, "waiting": True, "after": len(log)}
         if line_id is not None:
             ruling.update(question=self.worded(line_id, question), line=line_id, said=question)
@@ -140,18 +166,20 @@ class Session:
 
         def work() -> None:
             try:
-                heard_log = log
+                heard_log, times = log, when
                 if line_id is not None:
                     time.sleep(SETTLE)
                     if self.book is book:  # still the same game: take the names as they are now
-                        heard_log = self.log()[:len(log)]
+                        heard_log, times = self.log()[:len(log)], self.times()[:len(log)]
                         ruling["question"] = self.worded(line_id, question)
                 self.client = self.client or SubQ(idle_s=180, total_s=600)
                 asked = ("Judge the question below. If it asks whether a move was allowed, 'yes' means allowed.\n"
                          + ruling["question"])
                 result = judge.ask(self.client, heard_log, asked, book=book)
                 result["tokens"] = result.pop("usage", {}).get("prompt_tokens")
-                result["evidence"] = [{"n": n, "text": heard_log[n - 1]} for n in result["lines"]]
+                result["evidence"] = [{"n": n, "text": heard_log[n - 1], "when": times[n - 1]} for n in result["lines"]]
+                if said_at := result.get("said_at"):
+                    result["said_when"] = times[said_at - 1]
                 ruling.update(result, waiting=False)
             except Exception as exc:
                 ruling.update(waiting=False, verdict="unclear", why=f"The judge could not be reached: {exc}"[:200])
@@ -161,7 +189,7 @@ class Session:
     def state(self) -> dict:
         with self.lock:
             live = [{"n": len(self.history) + i + 1, "speaker": x["speaker"], "who": self.name(x["speaker"]),
-                     "text": x["text"]} for i, x in enumerate(self.live)]
+                     "text": x["text"], "when": x["when"]} for i, x in enumerate(self.live)]
             spoken = {x["id"] for x in self.live}
             rulings = [r | {"question": self.worded(r["line"], r["said"])} if r.get("line") in spoken else r
                        for r in self.rulings]
@@ -213,7 +241,7 @@ def serve(session: Session, port: int) -> None:
             if self.path == "/ears":
                 return self._send(session.ears())
             if self.path == "/log":
-                return self._reply(200, "text/plain; charset=utf-8", ("\n".join(session.log()) + "\n").encode("utf-8"),
+                return self._reply(200, "text/plain; charset=utf-8", ("\n".join(session.saved()) + "\n").encode("utf-8"),
                                    {"Content-Disposition": 'attachment; filename="table-judge-log.txt"'})
             return super().do_GET()
 

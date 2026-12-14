@@ -11,6 +11,7 @@ words. Both are the same game underneath.
 from __future__ import annotations
 
 import random
+from datetime import datetime, timedelta
 
 from . import rules
 
@@ -178,6 +179,20 @@ class Table:
         ask("house", "Can Bram drink a healing potion as a bonus action?", False)
         ask("attune", "Can Bram attune to one more magic item without giving one up?", len(self.attuned) < 3)
         return out
+
+
+def stamped(log: list[str], first: datetime = datetime(2026, 9, 3, 19, 0)) -> list[str]:
+    """The log with made-up times, as the app would save it: one game night a week, a line every few seconds."""
+    out, night, at, begun = [], first, first, False
+    for line in log:
+        if "Right, everyone, session" in line:
+            if begun:
+                night += timedelta(days=7)
+                at = night
+            begun = True
+        out.append(f"[{at:%Y-%m-%d %H:%M}] {line}")
+        at += timedelta(seconds=14)
+    return out
 
 
 def build(seed: int = 7, sessions: int = 10, fights: int = 7, chatter: int = 150, per_point: int = 4,

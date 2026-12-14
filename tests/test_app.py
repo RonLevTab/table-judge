@@ -1,6 +1,7 @@
 """What the app makes of what it hears, and what the quote check accepts."""
 
 import threading
+import time
 
 import pytest
 
@@ -167,6 +168,33 @@ def test_an_earlier_session_goes_before_today():
     assert session.log() == ["Bram: I attack.", "DM: You miss.", "Bram: This is Bran the fighter."]
     with pytest.raises(ValueError):
         session.add_session("  \n")
+
+
+def test_each_line_keeps_its_time_which_the_judge_is_not_sent(monkeypatch):
+    sent, done = [], threading.Event()
+
+    def fake(client, log, question, book=None):
+        sent.append(log)
+        done.set()
+        return {"verdict": "no", "why": "", "quote": "", "lines": [1, 2], "said_at": 1}
+
+    monkeypatch.setattr(judge, "ask", fake)
+    session = Session(["[2026-09-03 19:00] DM: A house rule.", "Theo: No time on this one."])
+    session.client = object()
+    session.heard(1, 0, "I am Theo the wizard.")
+    assert session.saved()[:2] == ["[2026-09-03 19:00] DM: A house rule.", "Theo: No time on this one."]
+    again = Session(session.saved())
+    assert again.log() == session.log() and again.times() == session.times()
+    assert session.state()["lines"][0]["when"] == session.times()[2]
+    session.ask("Was that allowed?")
+    assert done.wait(5)
+    assert sent[0][0] == "DM: A house rule."
+    for _ in range(50):
+        if not session.rulings[0]["waiting"]:
+            break
+        time.sleep(0.02)
+    assert [e["when"] for e in session.rulings[0]["evidence"]] == ["2026-09-03 19:00", None]
+    assert session.rulings[0]["said_when"] == "2026-09-03 19:00"
 
 
 def test_the_dnd_pdf_reads_like_the_built_in_text():

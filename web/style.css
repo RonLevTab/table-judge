@@ -142,7 +142,7 @@ cite { display: block; margin-top: 6px; font-size: 13px; font-style: normal; col
   padding: 5px 8px; border: 0; border-radius: var(--round); background: none; }
 .evidence button { cursor: pointer; }
 .evidence button:hover { background: var(--marked); }
-.evidence b { color: var(--text); margin-right: 8px; font-variant-numeric: tabular-nums; }
+.evidence b { display: inline-block; min-width: 88px; color: var(--text); margin-right: 8px; font-variant-numeric: tabular-nums; }
 .fresh .why { animation: rise .35s var(--arrive) .5s backwards; }
 .fresh blockquote { animation: rise .35s var(--arrive) .65s backwards; }
 .fresh mark { animation: marker .8s ease-out 1s backwards; }
