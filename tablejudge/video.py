@@ -22,7 +22,7 @@ def plan() -> None:
     with wave.open(str(AUDIO / "scene.wav"), "rb") as w:
         scene = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32767
     provider = data.get("voices", "kokoro")
-    judge, narrator = voices.load(provider, "Judge"), voices.load(provider, "Narrator")
+    judge = voices.load(provider, "Judge")
     sound: list[np.ndarray] = []
     events: list[dict] = []
 
@@ -32,22 +32,16 @@ def plan() -> None:
     def quiet(seconds: float) -> None:
         sound.append(np.zeros(int(RATE * seconds), np.float32))
 
-    def card(event: dict, spoken: str, at_least: float) -> None:
-        """A title card, read aloud, and held long enough to read twice."""
+    def card(event: dict, seconds: float) -> None:
+        """A title card: text only, held long enough to read."""
         events.append({"at": now(), **event})
-        start = now()
-        quiet(0.5)
-        sound.append(narrator(spoken))
-        quiet(max(0.8, at_least - (now() - start)))
+        quiet(seconds)
 
     card({"type": "story", "small": "Game night. The eighth session of your adventure.",
-          "big": "\u201cWait. Can you\neven do that?\u201d"},
-         "Game night. The eighth session. Wait. Can you even do that?", 5)
-    card({"type": "story", "small": "Did they already use that spell? Was there a house rule?", "big": "Nobody remembers."},
-         "Did they already use that spell? Was there a house rule? Nobody remembers.", 5)
-    card({"type": "title"}, "So just ask. Judge, was that legal? Table Judge has been listening to your game.", 5)
-    card({"type": "earlier", "lines": data["history"], "tokens": data["rulings"][0]["tokens"]},
-         "It already heard your earlier sessions. All of it, and the whole rulebook, goes into every question.", 6)
+          "big": "\u201cWait. Can you\neven do that?\u201d"}, 5.5)
+    card({"type": "story", "small": "Did they already use that spell? Was there a house rule?", "big": "Nobody remembers."}, 5.5)
+    card({"type": "title"}, 7)
+    card({"type": "earlier", "lines": data["history"], "tokens": data["rulings"][0]["tokens"]}, 8)
 
     waiting = {r["after_line"]: r for r in data["rulings"]}
     for n, (line, mark) in enumerate(zip(data["heard"], data["marks"])):
@@ -65,7 +59,7 @@ def plan() -> None:
                            ("verdict", "why", "quote", "page", "quoted", "said_at", "evidence", "seconds")}})
             sound.append(spoken)
             quiet(3.5)
-    card({"type": "end", "credit": voices.CREDIT.get(provider, "")}, "Table Judge. It was listening.", 5)
+    card({"type": "end", "credit": voices.CREDIT.get(provider, "")}, 6)
     track = np.concatenate(sound)
     write(AUDIO / "video.wav", track, RATE)
     (OUT.parent.parent / "web" / "timeline.js").write_text(
