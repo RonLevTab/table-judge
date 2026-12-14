@@ -1,0 +1,82 @@
+{
+ "kind": "feature",
+ "question": "Can Bram use Second Wind right now?",
+ "truth": "yes",
+ "at": 5006,
+ "verdict": "yes",
+ "why": "Second Wind is a Bonus Action that gives 1d10 + Fighter level HP, with two uses regained on a rest (one on a short rest, all on a long rest). Bram's last recorded use was at log line 4199, and the party then took an hour to eat and patch up at line 4515 (a short rest), which restores one use. No Second Wind has been spent since, and nothing in the log shows Bram unable to act (no condition, no unconsciousness, no exhaustion, no conflicting bonus action this turn), so he can use it right now.",
+ "steps": 25,
+ "calls": [
+  {
+   "seconds": 4.0,
+   "prompt_tokens": 657,
+   "cached_tokens": 0,
+   "completion_tokens": 150,
+   "reasoning_tokens": 17
+  },
+  {
+   "seconds": 4.0,
+   "prompt_tokens": 1544,
+   "cached_tokens": 640,
+   "completion_tokens": 213,
+   "reasoning_tokens": 63
+  },
+  {
+   "seconds": 4.3,
+   "prompt_tokens": 1717,
+   "cached_tokens": 1536,
+   "completion_tokens": 220,
+   "reasoning_tokens": 27
+  },
+  {
+   "seconds": 6.6,
+   "prompt_tokens": 1943,
+   "cached_tokens": 1664,
+   "completion_tokens": 270,
+   "reasoning_tokens": 76
+  },
+  {
+   "seconds": 3.8,
+   "prompt_tokens": 3030,
+   "cached_tokens": 1920,
+   "completion_tokens": 226,
+   "reasoning_tokens": 93
+  },
+  {
+   "seconds": 12.8,
+   "prompt_tokens": 5139,
+   "cached_tokens": 2944,
+   "completion_tokens": 677,
+   "reasoning_tokens": 518
+  },
+  {
+   "seconds": 14.0,
+   "prompt_tokens": 6741,
+   "cached_tokens": 5120,
+   "completion_tokens": 776,
+   "reasoning_tokens": 522
+  },
+  {
+   "seconds": 7.7,
+   "prompt_tokens": 7204,
+   "cached_tokens": 6656,
+   "completion_tokens": 456,
+   "reasoning_tokens": 200
+  },
+  {
+   "seconds": 6.9,
+   "prompt_tokens": 8199,
+   "cached_tokens": 7168,
+   "completion_tokens": 358,
+   "reasoning_tokens": 286
+  },
+  {
+   "seconds": 6.5,
+   "prompt_tokens": 8634,
+   "cached_tokens": 8192,
+   "completion_tokens": 348,
+   "reasoning_tokens": 173
+  }
+ ],
+ "seconds": 70.6
+}

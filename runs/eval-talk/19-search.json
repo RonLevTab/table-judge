@@ -1,0 +1,61 @@
+{
+ "kind": "slots",
+ "question": "Does Mira still have a level 1 spell slot to spend?",
+ "truth": "yes",
+ "at": 9140,
+ "verdict": "yes",
+ "why": "Since the last long rest (log 8390, \"you sleep the whole night through and wake up fresh\"), Mira's only actual castings are: Cure Wounds at 2nd level (8487), Spiritual Weapon (8497, a 2nd-level spell), Guiding Bolt (9006), and Aid (9114, cast at its lowest level, 1st). Only Guiding Bolt (and possibly Aid) used a level 1 slot. A cleric able to cast 2nd-level spells is at least 3rd level, which means at least four 1st-level slots (rules line 5801: all expended slots return on a Long Rest; 10271). Two 1st-level expenditures cannot exhaust four, and no log entry reports her out of slots, so she still has a level 1 slot to spend. No table house rule affecting slots was found in the log.",
+ "steps": 26,
+ "calls": [
+  {
+   "seconds": 7.8,
+   "prompt_tokens": 662,
+   "cached_tokens": 0,
+   "completion_tokens": 288,
+   "reasoning_tokens": 32
+  },
+  {
+   "seconds": 4.4,
+   "prompt_tokens": 1537,
+   "cached_tokens": 640,
+   "completion_tokens": 201,
+   "reasoning_tokens": 9
+  },
+  {
+   "seconds": 8.5,
+   "prompt_tokens": 2377,
+   "cached_tokens": 640,
+   "completion_tokens": 479,
+   "reasoning_tokens": 101
+  },
+  {
+   "seconds": 8.7,
+   "prompt_tokens": 5462,
+   "cached_tokens": 0,
+   "completion_tokens": 471,
+   "reasoning_tokens": 155
+  },
+  {
+   "seconds": 11.7,
+   "prompt_tokens": 6385,
+   "cached_tokens": 5376,
+   "completion_tokens": 728,
+   "reasoning_tokens": 413
+  },
+  {
+   "seconds": 27.9,
+   "prompt_tokens": 8134,
+   "cached_tokens": 0,
+   "completion_tokens": 1060,
+   "reasoning_tokens": 926
+  },
+  {
+   "seconds": 18.9,
+   "prompt_tokens": 8662,
+   "cached_tokens": 0,
+   "completion_tokens": 1081,
+   "reasoning_tokens": 840
+  }
+ ],
+ "seconds": 87.9
+}

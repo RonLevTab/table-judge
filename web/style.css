@@ -1,0 +1,36 @@
+:root {
+  --page: #f6f7f8; --surface: #fff; --surface-2: #f3f4f6; --strip: #eceef1; --border: #e4e6ea;
+  --text: #15171a; --text-2: #555b65; --text-3: #868c96; --accent: #2f5bd3; --ink: #15171a;
+  --success: #2d7a4b; --danger: #b4362a; --fall: #c2571b; --history: #6f52b8; --directory: #1c6f64;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--text); font-size: 15px; line-height: 1.5; }
+.strip { display: flex; justify-content: space-between; gap: 12px; padding: 12px 24px; background: var(--strip); }
+.brand { font-weight: 700; }
+.end { color: var(--text-2); font-size: 13px; }
+main { max-width: 1120px; margin: 0 auto; padding: 24px; }
+h1 { font-size: 34px; margin: 0; }
+h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--text-3); margin: 0 0 12px; }
+q { color: var(--accent); }
+.lead, .muted { color: var(--text-2); }
+.columns { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 20px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; min-width: 0; }
+@media (max-width: 760px) { .columns { grid-template-columns: 1fr; } }
+#lines { list-style: none; margin: 0; padding: 0; max-height: 60vh; overflow-y: auto; }
+#lines li { padding: 8px 0; border-top: 1px solid var(--border); }
+.who { font: inherit; font-weight: 700; font-size: 13px; border: 0; background: none; padding: 0; margin-right: 8px; cursor: pointer; }
+.verdict { display: inline-block; font-size: 40px; font-weight: 800; line-height: 1.1; }
+.verdict.yes { color: var(--success); }
+.verdict.no { color: var(--danger); }
+.verdict.unclear { color: var(--fall); }
+blockquote { margin: 12px 0; padding: 10px 14px; background: var(--surface-2); border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; }
+cite { display: block; margin-top: 4px; font-size: 13px; font-style: normal; color: var(--text-3); }
+.evidence { list-style: none; margin: 8px 0 0; padding: 0; font-size: 13.5px; }
+.evidence li { padding: 4px 0; color: var(--text-2); }
+.evidence b { color: var(--text); margin-right: 6px; }
+form { display: flex; gap: 8px; margin-top: 20px; }
+input { flex: 1; min-width: 0; font: inherit; padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px; }
+.btn { font: inherit; font-weight: 600; padding: 9px 16px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); cursor: pointer; }
+.btn.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+footer { max-width: 1120px; margin: 0 auto; padding: 0 24px 32px; font-size: 12px; color: var(--text-3); }

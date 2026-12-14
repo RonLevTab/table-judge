@@ -1,0 +1,61 @@
+{
+ "kind": "slots",
+ "question": "Does Mira still have a level 3 spell slot to spend?",
+ "truth": "no",
+ "at": 10077,
+ "verdict": "no",
+ "why": "Since the last long rest (line 8390, \"you sleep the whole night through and wake up fresh\") Mira has burned her 3rd-level slots twice: Spiritual Weapon upcast at 3rd level at lines 9262 and 9395 (plus lower-level casts like Aid at 9114, Healing Word at 9253, Guiding Bolt at 9515, Cure Wounds at 2nd at 8487). Afterwards she herself twice said \"I am out of the good stuff\" (9949 and 10063) and fell back on a cantrip and her staff. So no 3rd-level slot remains. Caveat: the log never states her class level or total slot count, so if she actually has more than two 3rd-level slots for her level, one could remain.",
+ "steps": 25,
+ "calls": [
+  {
+   "seconds": 7.4,
+   "prompt_tokens": 662,
+   "cached_tokens": 0,
+   "completion_tokens": 350,
+   "reasoning_tokens": 91
+  },
+  {
+   "seconds": 8.4,
+   "prompt_tokens": 2154,
+   "cached_tokens": 0,
+   "completion_tokens": 303,
+   "reasoning_tokens": 49
+  },
+  {
+   "seconds": 7.2,
+   "prompt_tokens": 3082,
+   "cached_tokens": 2048,
+   "completion_tokens": 343,
+   "reasoning_tokens": 90
+  },
+  {
+   "seconds": 11.3,
+   "prompt_tokens": 3926,
+   "cached_tokens": 3072,
+   "completion_tokens": 497,
+   "reasoning_tokens": 238
+  },
+  {
+   "seconds": 15.5,
+   "prompt_tokens": 5574,
+   "cached_tokens": 0,
+   "completion_tokens": 557,
+   "reasoning_tokens": 219
+  },
+  {
+   "seconds": 13.7,
+   "prompt_tokens": 6261,
+   "cached_tokens": 5504,
+   "completion_tokens": 534,
+   "reasoning_tokens": 310
+  },
+  {
+   "seconds": 23.3,
+   "prompt_tokens": 8149,
+   "cached_tokens": 0,
+   "completion_tokens": 1181,
+   "reasoning_tokens": 959
+  }
+ ],
+ "seconds": 86.8
+}

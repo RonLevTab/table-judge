@@ -1,0 +1,75 @@
+{
+ "kind": "slots",
+ "question": "Does Mira still have a level 3 spell slot to spend?",
+ "truth": "no",
+ "at": 6013,
+ "verdict": "no",
+ "why": "The last time Mira had to spend a leveled slot she said she was \"out of the good stuff\" (log line 5845, during the mill fight), and since then the log shows no rest of any kind (the only long rest recorded is the old one at line 1970, and searches for rest/camp/sleep since turn up nothing). Everything she has done since is a cantrip or a non-spell action (5974, 5984, 5999). With no slots recovered, she has no 3rd-level slot left to spend.",
+ "steps": 24,
+ "calls": [
+  {
+   "seconds": 9.3,
+   "prompt_tokens": 662,
+   "cached_tokens": 0,
+   "completion_tokens": 335,
+   "reasoning_tokens": 72
+  },
+  {
+   "seconds": 5.3,
+   "prompt_tokens": 3297,
+   "cached_tokens": 0,
+   "completion_tokens": 170,
+   "reasoning_tokens": 36
+  },
+  {
+   "seconds": 4.0,
+   "prompt_tokens": 3977,
+   "cached_tokens": 640,
+   "completion_tokens": 150,
+   "reasoning_tokens": 19
+  },
+  {
+   "seconds": 7.8,
+   "prompt_tokens": 4131,
+   "cached_tokens": 0,
+   "completion_tokens": 334,
+   "reasoning_tokens": 75
+  },
+  {
+   "seconds": 8.5,
+   "prompt_tokens": 6209,
+   "cached_tokens": 4096,
+   "completion_tokens": 344,
+   "reasoning_tokens": 91
+  },
+  {
+   "seconds": 6.2,
+   "prompt_tokens": 6505,
+   "cached_tokens": 6144,
+   "completion_tokens": 349,
+   "reasoning_tokens": 95
+  },
+  {
+   "seconds": 4.0,
+   "prompt_tokens": 7534,
+   "cached_tokens": 6400,
+   "completion_tokens": 218,
+   "reasoning_tokens": 144
+  },
+  {
+   "seconds": 6.9,
+   "prompt_tokens": 7650,
+   "cached_tokens": 7424,
+   "completion_tokens": 355,
+   "reasoning_tokens": 217
+  },
+  {
+   "seconds": 13.6,
+   "prompt_tokens": 8395,
+   "cached_tokens": 7552,
+   "completion_tokens": 684,
+   "reasoning_tokens": 514
+  }
+ ],
+ "seconds": 65.6
+}

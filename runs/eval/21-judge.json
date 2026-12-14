@@ -1,0 +1,26 @@
+{
+ "kind": "concentration",
+ "question": "Is Theo's Sleep still up, as far as concentration goes?",
+ "truth": "yes",
+ "at": 10302,
+ "verdict": "yes",
+ "why": "Theo's most recent Sleep was cast at line 10273, and since then he only made a staff attack (10285) and the fight ended (10290), so nothing has broken his Concentration. Sleep lasts as long as he concentrates, up to 1 minute.",
+ "quote": "Duration: Concentration, up to 1 minute",
+ "lines": [
+  10271,
+  10273,
+  10285,
+  10290
+ ],
+ "page": 108,
+ "quoted": true,
+ "seconds": 40.6,
+ "calls": [
+  {
+   "prompt_tokens": 558548,
+   "cached_tokens": 558464,
+   "completion_tokens": 1951,
+   "reasoning_tokens": 1849
+  }
+ ]
+}

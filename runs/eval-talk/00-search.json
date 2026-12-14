@@ -1,0 +1,75 @@
+{
+ "kind": "concentration",
+ "question": "Leaving its time limit aside, has Mira kept concentration on Spiritual Weapon?",
+ "truth": "no",
+ "at": 5006,
+ "verdict": "no",
+ "why": "Spiritual Weapon (rules line 12445) has Duration: Concentration, up to 1 minute, and only one concentration effect can be maintained at a time. Mira last cast it at log line 4367 (\"Spiritual Weapon time\"). On the same round she took 12 damage, made a Constitution save to keep concentration (line 4370) and failed it with a 5 (line 4371), so the spell ended. She then cast other concentration spells: Aid at line 4376, and Bless at line 4964, whose concentration she also lost when she failed the save on an 8 (lines 4992-4993). Nothing in the log shows Spiritual Weapon being recast or concentration on it restored, so leaving aside its 1-minute duration, she is not concentrating on it now.",
+ "steps": 18,
+ "calls": [
+  {
+   "seconds": 3.0,
+   "prompt_tokens": 664,
+   "cached_tokens": 0,
+   "completion_tokens": 150,
+   "reasoning_tokens": 16
+  },
+  {
+   "seconds": 3.3,
+   "prompt_tokens": 1587,
+   "cached_tokens": 0,
+   "completion_tokens": 275,
+   "reasoning_tokens": 158
+  },
+  {
+   "seconds": 4.3,
+   "prompt_tokens": 3057,
+   "cached_tokens": 0,
+   "completion_tokens": 283,
+   "reasoning_tokens": 150
+  },
+  {
+   "seconds": 3.5,
+   "prompt_tokens": 4616,
+   "cached_tokens": 1536,
+   "completion_tokens": 350,
+   "reasoning_tokens": 156
+  },
+  {
+   "seconds": 2.9,
+   "prompt_tokens": 5445,
+   "cached_tokens": 4608,
+   "completion_tokens": 269,
+   "reasoning_tokens": 137
+  },
+  {
+   "seconds": 5.1,
+   "prompt_tokens": 6240,
+   "cached_tokens": 2944,
+   "completion_tokens": 478,
+   "reasoning_tokens": 342
+  },
+  {
+   "seconds": 3.8,
+   "prompt_tokens": 6940,
+   "cached_tokens": 5376,
+   "completion_tokens": 294,
+   "reasoning_tokens": 161
+  },
+  {
+   "seconds": 5.8,
+   "prompt_tokens": 7096,
+   "cached_tokens": 6144,
+   "completion_tokens": 347,
+   "reasoning_tokens": 210
+  },
+  {
+   "seconds": 5.4,
+   "prompt_tokens": 8356,
+   "cached_tokens": 7040,
+   "completion_tokens": 460,
+   "reasoning_tokens": 239
+  }
+ ],
+ "seconds": 37.1
+}

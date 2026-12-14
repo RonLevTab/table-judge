@@ -1,0 +1,75 @@
+{
+ "kind": "slots",
+ "question": "Does Theo still have a level 1 spell slot to spend?",
+ "truth": "yes",
+ "at": 4974,
+ "verdict": "yes",
+ "why": "The last long rest was at log line 4126 (the only house rule on record is that drinking a potion costs a whole action, which doesn't touch slots). Since that rest, Theo has cast Sleep with a 3rd-level slot (4360), Mirror Image (4369), Misty Step (4789) and Magic Missile (4801) \u2014 the Magic Missile being his only 1st-level slot use. He is at least a 5th-level caster (he has 3rd-level slots), so he has multiple 1st-level slots and one spent since the rest leaves him with 1st-level slots still available. Exact remaining count depends on his level, which the log never states, but he is not out of 1st-level slots.",
+ "steps": 25,
+ "calls": [
+  {
+   "seconds": 3.3,
+   "prompt_tokens": 662,
+   "cached_tokens": 0,
+   "completion_tokens": 314,
+   "reasoning_tokens": 58
+  },
+  {
+   "seconds": 2.2,
+   "prompt_tokens": 1807,
+   "cached_tokens": 0,
+   "completion_tokens": 248,
+   "reasoning_tokens": 32
+  },
+  {
+   "seconds": 2.8,
+   "prompt_tokens": 2783,
+   "cached_tokens": 0,
+   "completion_tokens": 340,
+   "reasoning_tokens": 129
+  },
+  {
+   "seconds": 2.5,
+   "prompt_tokens": 3169,
+   "cached_tokens": 0,
+   "completion_tokens": 177,
+   "reasoning_tokens": 105
+  },
+  {
+   "seconds": 2.7,
+   "prompt_tokens": 3700,
+   "cached_tokens": 2688,
+   "completion_tokens": 281,
+   "reasoning_tokens": 121
+  },
+  {
+   "seconds": 12.5,
+   "prompt_tokens": 5671,
+   "cached_tokens": 0,
+   "completion_tokens": 1330,
+   "reasoning_tokens": 1107
+  },
+  {
+   "seconds": 1.9,
+   "prompt_tokens": 6587,
+   "cached_tokens": 5632,
+   "completion_tokens": 234,
+   "reasoning_tokens": 43
+  },
+  {
+   "seconds": 9.1,
+   "prompt_tokens": 7377,
+   "cached_tokens": 6528,
+   "completion_tokens": 997,
+   "reasoning_tokens": 898
+  },
+  {
+   "seconds": 4.7,
+   "prompt_tokens": 7642,
+   "cached_tokens": 7296,
+   "completion_tokens": 612,
+   "reasoning_tokens": 397
+  }
+ ],
+ "seconds": 41.7
+}

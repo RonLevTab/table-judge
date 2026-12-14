@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rules Lawyer: a judge that listens to your D&amp;D game</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='13' font-size='13'>&#x2696;</text></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="strip">
+  <span class="brand">Rules Lawyer</span>
+  <span class="end">Ears: Moonshine, on this computer. Judge: subq-savant-1.4.</span>
+</header>
+<main>
+  <h1>Say <q>Judge, was that legal?</q></h1>
+  <p class="lead" id="lead">It listens to your game, then answers from the whole rulebook and everything said so far.</p>
+  <div class="columns">
+    <section class="card">
+      <h2>What was said</h2>
+      <p class="muted" id="earlier" hidden></p>
+      <ol id="lines" aria-live="polite"></ol>
+      <p class="muted" id="quiet">Nothing heard yet. Click a speaker's name to rename them.</p>
+    </section>
+    <section class="card" aria-live="polite">
+      <h2>The judge</h2>
+      <div id="ruling"><p class="muted">No question yet.</p></div>
+      <form id="ask">
+        <input id="question" placeholder="Or type a question" autocomplete="off">
+        <button class="btn primary">Ask the judge</button>
+      </form>
+    </section>
+  </div>
+</main>
+<footer>
+  Rulings are written by AI and can be wrong; your game master decides. This work includes material from the System
+  Reference Document 5.2.1 (&ldquo;SRD 5.2.1&rdquo;) by Wizards of the Coast LLC, available at
+  https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International
+  License, available at https://creativecommons.org/licenses/by/4.0/legalcode.
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

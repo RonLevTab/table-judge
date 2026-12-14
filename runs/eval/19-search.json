@@ -1,0 +1,75 @@
+{
+ "kind": "slots",
+ "question": "Does Theo still have a level 2 spell slot to spend?",
+ "truth": "yes",
+ "at": 9273,
+ "verdict": "yes",
+ "why": "Theo last finished a Long Rest at log line 8368, which restores all his spell slots. Since then the only spells he cast were Haste (line 8465) and Fly (line 8747) - both 3rd-level spells using 3rd-level slots. No level 2 slot has been spent after that rest (his only recorded 2nd-level use was Magic Missile at line 1488, long before). He has demonstrated level 2 slots in the past, so a level 2 slot remains available. The only house rule in effect concerns potions taking a full action, which doesn't affect this.",
+ "steps": 22,
+ "calls": [
+  {
+   "seconds": 6.6,
+   "prompt_tokens": 662,
+   "cached_tokens": 0,
+   "completion_tokens": 253,
+   "reasoning_tokens": 57
+  },
+  {
+   "seconds": 7.8,
+   "prompt_tokens": 1700,
+   "cached_tokens": 640,
+   "completion_tokens": 178,
+   "reasoning_tokens": 27
+  },
+  {
+   "seconds": 7.9,
+   "prompt_tokens": 2379,
+   "cached_tokens": 1664,
+   "completion_tokens": 267,
+   "reasoning_tokens": 133
+  },
+  {
+   "seconds": 10.0,
+   "prompt_tokens": 3004,
+   "cached_tokens": 2304,
+   "completion_tokens": 361,
+   "reasoning_tokens": 167
+  },
+  {
+   "seconds": 7.9,
+   "prompt_tokens": 3884,
+   "cached_tokens": 2944,
+   "completion_tokens": 322,
+   "reasoning_tokens": 125
+  },
+  {
+   "seconds": 8.9,
+   "prompt_tokens": 4601,
+   "cached_tokens": 3840,
+   "completion_tokens": 362,
+   "reasoning_tokens": 264
+  },
+  {
+   "seconds": 11.7,
+   "prompt_tokens": 5204,
+   "cached_tokens": 4480,
+   "completion_tokens": 375,
+   "reasoning_tokens": 198
+  },
+  {
+   "seconds": 5.1,
+   "prompt_tokens": 6953,
+   "cached_tokens": 5120,
+   "completion_tokens": 215,
+   "reasoning_tokens": 50
+  },
+  {
+   "seconds": 15.6,
+   "prompt_tokens": 8207,
+   "cached_tokens": 6912,
+   "completion_tokens": 712,
+   "reasoning_tokens": 526
+  }
+ ],
+ "seconds": 81.5
+}

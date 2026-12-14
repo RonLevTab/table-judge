@@ -1,0 +1,68 @@
+{
+ "kind": "feature",
+ "question": "Can Bram use Action Surge right now?",
+ "truth": "yes",
+ "at": 10302,
+ "verdict": "yes",
+ "why": "Action Surge's only limit is that once used you can't use it again until you finish a Short or Long Rest (SRD 5.2.1, Fighter level 2). Bram last used Action Surge at log line 9061, and since then the party has finished Short Rests at lines 9274 and 9889 (the most recent rest before the current point, line 10302), which restores the use. Nothing since then shows Bram using it again (no \"Surge\" mentions after 9061), and he has no conditions or exhaustion in the log that would stop him from taking actions. The table's only house rule (line 1: drinking a potion costs a whole action) doesn't touch Action Surge. So on his turn he can use Action Surge for one extra action, except the Magic action.",
+ "steps": 21,
+ "calls": [
+  {
+   "seconds": 5.7,
+   "prompt_tokens": 658,
+   "cached_tokens": 0,
+   "completion_tokens": 256,
+   "reasoning_tokens": 77
+  },
+  {
+   "seconds": 5.3,
+   "prompt_tokens": 2188,
+   "cached_tokens": 640,
+   "completion_tokens": 278,
+   "reasoning_tokens": 84
+  },
+  {
+   "seconds": 7.4,
+   "prompt_tokens": 5244,
+   "cached_tokens": 640,
+   "completion_tokens": 412,
+   "reasoning_tokens": 218
+  },
+  {
+   "seconds": 15.1,
+   "prompt_tokens": 5864,
+   "cached_tokens": 0,
+   "completion_tokens": 625,
+   "reasoning_tokens": 429
+  },
+  {
+   "seconds": 6.3,
+   "prompt_tokens": 7011,
+   "cached_tokens": 5760,
+   "completion_tokens": 286,
+   "reasoning_tokens": 151
+  },
+  {
+   "seconds": 10.6,
+   "prompt_tokens": 7690,
+   "cached_tokens": 0,
+   "completion_tokens": 489,
+   "reasoning_tokens": 311
+  },
+  {
+   "seconds": 12.0,
+   "prompt_tokens": 8531,
+   "cached_tokens": 640,
+   "completion_tokens": 564,
+   "reasoning_tokens": 367
+  },
+  {
+   "seconds": 8.3,
+   "prompt_tokens": 8950,
+   "cached_tokens": 5120,
+   "completion_tokens": 418,
+   "reasoning_tokens": 188
+  }
+ ],
+ "seconds": 70.7
+}

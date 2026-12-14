@@ -1,0 +1,27 @@
+{
+ "kind": "concentration",
+ "question": "Is Mira's Hold Person still up, as far as concentration goes?",
+ "truth": "no",
+ "at": 8189,
+ "verdict": "no",
+ "why": "Mira cast Hold Person at line 6890 and kept concentration through damage, but the spell lasts at most 1 minute and the party has since finished a Short Rest.",
+ "quote": "If the effect has a maximum duration, the effect\u2019s description specifies how long the creator can concentrate on it: up to 1 minute, 1 hour, or some other duration.",
+ "lines": [
+  6890,
+  6894,
+  6906,
+  6910,
+  7056
+ ],
+ "page": 179,
+ "quoted": true,
+ "seconds": 34.7,
+ "calls": [
+  {
+   "prompt_tokens": 516440,
+   "cached_tokens": 493952,
+   "completion_tokens": 1905,
+   "reasoning_tokens": 1801
+  }
+ ]
+}

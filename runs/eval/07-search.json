@@ -1,0 +1,82 @@
+{
+ "kind": "attune",
+ "question": "Can Bram attune to one more magic item without giving one up?",
+ "truth": "no",
+ "at": 6059,
+ "verdict": "no",
+ "why": "Bram is already attuned to three magic items: the Cloak of Protection (log line 225), the Bracers of Archery (line 1326) and the Amulet of Health (line 2353). Under the SRD rules a creature can be attuned to no more than three magic items at a time, so he cannot attune to a fourth without ending one of those attunements first. The only house rule the table agreed to is that drinking a potion takes a whole action (line 1), which does not change the attunement limit, and the log shows no later unattunement or house rule raising it.",
+ "steps": 26,
+ "calls": [
+  {
+   "seconds": 6.3,
+   "prompt_tokens": 663,
+   "cached_tokens": 0,
+   "completion_tokens": 273,
+   "reasoning_tokens": 76
+  },
+  {
+   "seconds": 4.7,
+   "prompt_tokens": 1467,
+   "cached_tokens": 0,
+   "completion_tokens": 173,
+   "reasoning_tokens": 39
+  },
+  {
+   "seconds": 3.9,
+   "prompt_tokens": 2285,
+   "cached_tokens": 0,
+   "completion_tokens": 134,
+   "reasoning_tokens": 35
+  },
+  {
+   "seconds": 5.4,
+   "prompt_tokens": 2875,
+   "cached_tokens": 0,
+   "completion_tokens": 258,
+   "reasoning_tokens": 98
+  },
+  {
+   "seconds": 6.2,
+   "prompt_tokens": 3155,
+   "cached_tokens": 0,
+   "completion_tokens": 240,
+   "reasoning_tokens": 64
+  },
+  {
+   "seconds": 8.7,
+   "prompt_tokens": 3391,
+   "cached_tokens": 3072,
+   "completion_tokens": 419,
+   "reasoning_tokens": 260
+  },
+  {
+   "seconds": 4.1,
+   "prompt_tokens": 4051,
+   "cached_tokens": 3328,
+   "completion_tokens": 189,
+   "reasoning_tokens": 28
+  },
+  {
+   "seconds": 6.7,
+   "prompt_tokens": 4854,
+   "cached_tokens": 0,
+   "completion_tokens": 268,
+   "reasoning_tokens": 103
+  },
+  {
+   "seconds": 12.3,
+   "prompt_tokens": 7113,
+   "cached_tokens": 3968,
+   "completion_tokens": 631,
+   "reasoning_tokens": 489
+  },
+  {
+   "seconds": 6.2,
+   "prompt_tokens": 7238,
+   "cached_tokens": 0,
+   "completion_tokens": 273,
+   "reasoning_tokens": 84
+  }
+ ],
+ "seconds": 64.5
+}

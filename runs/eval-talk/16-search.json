@@ -1,0 +1,82 @@
+{
+ "kind": "concentration",
+ "question": "Leaving its time limit aside, has Mira kept concentration on Hold Person?",
+ "truth": "no",
+ "at": 9140,
+ "verdict": "no",
+ "why": "Mira's last Hold Person was cast at log line 6599 (fight around lines 6595-6620). She then took 12 damage and was asked for a Constitution save to maintain concentration (line 6614); she rolled a 2 and failed (line 6615), so concentration on Hold Person ended. No later Hold Person casting appears in the log (only idle table talk about \"saving\" it), and an hour-long rest followed (line 6621), so nothing of that spell is still running. Duration aside, she has not kept concentration on it.",
+ "steps": 22,
+ "calls": [
+  {
+   "seconds": 5.4,
+   "prompt_tokens": 664,
+   "cached_tokens": 0,
+   "completion_tokens": 245,
+   "reasoning_tokens": 67
+  },
+  {
+   "seconds": 7.9,
+   "prompt_tokens": 2776,
+   "cached_tokens": 0,
+   "completion_tokens": 228,
+   "reasoning_tokens": 77
+  },
+  {
+   "seconds": 6.7,
+   "prompt_tokens": 4290,
+   "cached_tokens": 0,
+   "completion_tokens": 250,
+   "reasoning_tokens": 98
+  },
+  {
+   "seconds": 7.6,
+   "prompt_tokens": 5658,
+   "cached_tokens": 0,
+   "completion_tokens": 334,
+   "reasoning_tokens": 201
+  },
+  {
+   "seconds": 15.1,
+   "prompt_tokens": 6323,
+   "cached_tokens": 0,
+   "completion_tokens": 727,
+   "reasoning_tokens": 595
+  },
+  {
+   "seconds": 8.6,
+   "prompt_tokens": 7123,
+   "cached_tokens": 4224,
+   "completion_tokens": 432,
+   "reasoning_tokens": 254
+  },
+  {
+   "seconds": 8.0,
+   "prompt_tokens": 8381,
+   "cached_tokens": 7040,
+   "completion_tokens": 431,
+   "reasoning_tokens": 237
+  },
+  {
+   "seconds": 13.1,
+   "prompt_tokens": 9285,
+   "cached_tokens": 6272,
+   "completion_tokens": 705,
+   "reasoning_tokens": 510
+  },
+  {
+   "seconds": 21.0,
+   "prompt_tokens": 11261,
+   "cached_tokens": 8320,
+   "completion_tokens": 1249,
+   "reasoning_tokens": 1176
+  },
+  {
+   "seconds": 7.4,
+   "prompt_tokens": 11640,
+   "cached_tokens": 11136,
+   "completion_tokens": 350,
+   "reasoning_tokens": 177
+  }
+ ],
+ "seconds": 100.8
+}

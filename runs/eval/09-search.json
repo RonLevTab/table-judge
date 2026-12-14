@@ -1,0 +1,89 @@
+{
+ "kind": "slots",
+ "question": "Does Theo still have a level 2 spell slot to spend?",
+ "truth": "yes",
+ "at": 7055,
+ "verdict": "yes",
+ "why": "Since Theo's last Long Rest (log line 6249), the only level-2+ casts recorded are Misty Step (line 6580) and Mirror Image (line 6884) \u2014 two 2nd-level spells (Sleep at 6869 was not specified at a higher level). The Short Rest at 6598 does not restore spell slots (only a Long Rest does for ordinary spellcasting, unless Arcane Recovery is used, and no recovery was declared). Theo has demonstrably had access to 3rd-level slots (e.g., Sleep cast with a 3rd-level slot at line 4360), meaning a Wizard of at least 5th level, whose table grants three level-2 slots. Two spent leaves one level-2 slot available. Caveat: the log never states Theo's exact class levels or slot totals, so this rests on the minimum implied by earlier 3rd-level casting.",
+ "steps": 25,
+ "calls": [
+  {
+   "seconds": 5.8,
+   "prompt_tokens": 662,
+   "cached_tokens": 0,
+   "completion_tokens": 248,
+   "reasoning_tokens": 54
+  },
+  {
+   "seconds": 4.8,
+   "prompt_tokens": 1859,
+   "cached_tokens": 640,
+   "completion_tokens": 202,
+   "reasoning_tokens": 52
+  },
+  {
+   "seconds": 4.6,
+   "prompt_tokens": 3065,
+   "cached_tokens": 1792,
+   "completion_tokens": 286,
+   "reasoning_tokens": 135
+  },
+  {
+   "seconds": 6.8,
+   "prompt_tokens": 4362,
+   "cached_tokens": 2944,
+   "completion_tokens": 339,
+   "reasoning_tokens": 162
+  },
+  {
+   "seconds": 7.8,
+   "prompt_tokens": 6462,
+   "cached_tokens": 4352,
+   "completion_tokens": 217,
+   "reasoning_tokens": 83
+  },
+  {
+   "seconds": 5.8,
+   "prompt_tokens": 7614,
+   "cached_tokens": 6400,
+   "completion_tokens": 364,
+   "reasoning_tokens": 217
+  },
+  {
+   "seconds": 4.4,
+   "prompt_tokens": 8726,
+   "cached_tokens": 7552,
+   "completion_tokens": 144,
+   "reasoning_tokens": 29
+  },
+  {
+   "seconds": 7.3,
+   "prompt_tokens": 9870,
+   "cached_tokens": 8704,
+   "completion_tokens": 328,
+   "reasoning_tokens": 140
+  },
+  {
+   "seconds": 7.7,
+   "prompt_tokens": 11004,
+   "cached_tokens": 9856,
+   "completion_tokens": 500,
+   "reasoning_tokens": 384
+  },
+  {
+   "seconds": 20.8,
+   "prompt_tokens": 11171,
+   "cached_tokens": 10880,
+   "completion_tokens": 1342,
+   "reasoning_tokens": 1252
+  },
+  {
+   "seconds": 24.6,
+   "prompt_tokens": 11288,
+   "cached_tokens": 11136,
+   "completion_tokens": 1585,
+   "reasoning_tokens": 1342
+  }
+ ],
+ "seconds": 100.4
+}

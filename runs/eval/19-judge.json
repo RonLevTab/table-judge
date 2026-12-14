@@ -1,0 +1,26 @@
+{
+ "kind": "slots",
+ "question": "Does Theo still have a level 2 spell slot to spend?",
+ "truth": "yes",
+ "at": 9273,
+ "verdict": "yes",
+ "why": "The last Long Rest at line 8368 restored Theo's spell slots, and since then no level 2 slot has been spent; Haste at 8465 and Fly at 8747 used 3rd-level slots.",
+ "quote": "You regain all expended slots when you finish a Long Rest.",
+ "lines": [
+  8368,
+  8465,
+  8747,
+  8906
+ ],
+ "page": 32,
+ "quoted": true,
+ "seconds": 48.0,
+ "calls": [
+  {
+   "prompt_tokens": 537917,
+   "cached_tokens": 537856,
+   "completion_tokens": 2607,
+   "reasoning_tokens": 2521
+  }
+ ]
+}

@@ -1,0 +1,75 @@
+{
+ "kind": "concentration",
+ "question": "Leaving its time limit aside, has Theo kept concentration on Web?",
+ "truth": "no",
+ "at": 8252,
+ "verdict": "no",
+ "why": "Theo cast Web at log line 6461 (\"I am throwing Web at them\"), and never cast it again afterwards. He then took damage several times and was asked to make Constitution saves to keep concentration: he kept it at 6953, 6968 and 7122, but at line 7318 he rolled a 3 and said \"I fail it\", which ends concentration. Since then (the rest of that fight, sessions 8 onward to the current fight at line 8252) there is no new Web cast and no concentration on anything: he says \"I am saving Web for the big one\" (line 8191) and is using cantrips/staff. So, setting the 1-hour duration aside, concentration on Web was not kept. (No house rule changing this was found in the log.)",
+ "steps": 22,
+ "calls": [
+  {
+   "seconds": 6.6,
+   "prompt_tokens": 663,
+   "cached_tokens": 0,
+   "completion_tokens": 236,
+   "reasoning_tokens": 43
+  },
+  {
+   "seconds": 12.3,
+   "prompt_tokens": 2418,
+   "cached_tokens": 640,
+   "completion_tokens": 404,
+   "reasoning_tokens": 88
+  },
+  {
+   "seconds": 9.9,
+   "prompt_tokens": 4793,
+   "cached_tokens": 2304,
+   "completion_tokens": 555,
+   "reasoning_tokens": 420
+  },
+  {
+   "seconds": 8.9,
+   "prompt_tokens": 5783,
+   "cached_tokens": 4736,
+   "completion_tokens": 359,
+   "reasoning_tokens": 164
+  },
+  {
+   "seconds": 8.8,
+   "prompt_tokens": 6143,
+   "cached_tokens": 5760,
+   "completion_tokens": 400,
+   "reasoning_tokens": 328
+  },
+  {
+   "seconds": 11.0,
+   "prompt_tokens": 8973,
+   "cached_tokens": 6016,
+   "completion_tokens": 551,
+   "reasoning_tokens": 417
+  },
+  {
+   "seconds": 3.6,
+   "prompt_tokens": 9130,
+   "cached_tokens": 8960,
+   "completion_tokens": 162,
+   "reasoning_tokens": 28
+  },
+  {
+   "seconds": 13.5,
+   "prompt_tokens": 9326,
+   "cached_tokens": 9088,
+   "completion_tokens": 479,
+   "reasoning_tokens": 274
+  },
+  {
+   "seconds": 19.0,
+   "prompt_tokens": 10911,
+   "cached_tokens": 9216,
+   "completion_tokens": 783,
+   "reasoning_tokens": 559
+  }
+ ],
+ "seconds": 93.6
+}

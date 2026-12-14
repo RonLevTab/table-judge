@@ -1,0 +1,75 @@
+{
+ "kind": "slots",
+ "question": "Does Theo still have a level 2 spell slot to spend?",
+ "truth": "no",
+ "at": 6059,
+ "verdict": "no",
+ "why": "Theo's last slot-restoring rest was the Long Rest at log line 4126. Since then he has spent leveled spells repeatedly: Sleep with a 3rd-level slot (4360), Mirror Image (4369), Web (4680), Misty Step (4789), Magic Missile (4801, 5125, 5269), including several 2nd-level casts. Most recently, in the giant-spider fight at line 5881, Theo said \"I am out of the good stuff. I hit it with my staff,\" and in the following fight (6028-6047) he used only staff/cantrip attacks. No Arcane Recovery or other slot recovery appears in the log after the Long Rest, so he has no level 2 spell slot left.",
+ "steps": 24,
+ "calls": [
+  {
+   "seconds": 9.5,
+   "prompt_tokens": 662,
+   "cached_tokens": 0,
+   "completion_tokens": 351,
+   "reasoning_tokens": 91
+  },
+  {
+   "seconds": 6.6,
+   "prompt_tokens": 1408,
+   "cached_tokens": 640,
+   "completion_tokens": 165,
+   "reasoning_tokens": 30
+  },
+  {
+   "seconds": 9.9,
+   "prompt_tokens": 2148,
+   "cached_tokens": 1280,
+   "completion_tokens": 382,
+   "reasoning_tokens": 141
+  },
+  {
+   "seconds": 8.6,
+   "prompt_tokens": 2998,
+   "cached_tokens": 2048,
+   "completion_tokens": 263,
+   "reasoning_tokens": 20
+  },
+  {
+   "seconds": 4.5,
+   "prompt_tokens": 4043,
+   "cached_tokens": 2944,
+   "completion_tokens": 237,
+   "reasoning_tokens": 104
+  },
+  {
+   "seconds": 15.5,
+   "prompt_tokens": 7105,
+   "cached_tokens": 3968,
+   "completion_tokens": 722,
+   "reasoning_tokens": 528
+  },
+  {
+   "seconds": 10.1,
+   "prompt_tokens": 16153,
+   "cached_tokens": 7040,
+   "completion_tokens": 393,
+   "reasoning_tokens": 257
+  },
+  {
+   "seconds": 43.7,
+   "prompt_tokens": 17052,
+   "cached_tokens": 16128,
+   "completion_tokens": 2350,
+   "reasoning_tokens": 2217
+  },
+  {
+   "seconds": 13.3,
+   "prompt_tokens": 18123,
+   "cached_tokens": 17024,
+   "completion_tokens": 477,
+   "reasoning_tokens": 261
+  }
+ ],
+ "seconds": 121.7
+}

@@ -1,0 +1,61 @@
+{
+ "kind": "slots",
+ "question": "Does Theo still have a level 1 spell slot to spend?",
+ "truth": "yes",
+ "at": 5006,
+ "verdict": "yes",
+ "why": "The last full recharge was the long rest at line 4050 (\"Eight quiet hours later the sun is up and every one of you is properly rested\"). Since then Theo's only level 1 spell expenditure is Sleep at line 4502 (Mirror Image at 4203 and Web at 4481 are level 2). The one-hour break at 4515 is a short rest, which does not restore spell slots. Nothing in the log shows Theo running out of first-level slots, so he still has one to spend.",
+ "steps": 26,
+ "calls": [
+  {
+   "seconds": 3.3,
+   "prompt_tokens": 662,
+   "cached_tokens": 640,
+   "completion_tokens": 377,
+   "reasoning_tokens": 57
+  },
+  {
+   "seconds": 3.6,
+   "prompt_tokens": 2202,
+   "cached_tokens": 0,
+   "completion_tokens": 347,
+   "reasoning_tokens": 30
+  },
+  {
+   "seconds": 3.8,
+   "prompt_tokens": 3586,
+   "cached_tokens": 0,
+   "completion_tokens": 483,
+   "reasoning_tokens": 110
+  },
+  {
+   "seconds": 2.3,
+   "prompt_tokens": 5642,
+   "cached_tokens": 640,
+   "completion_tokens": 387,
+   "reasoning_tokens": 72
+  },
+  {
+   "seconds": 3.5,
+   "prompt_tokens": 6072,
+   "cached_tokens": 5632,
+   "completion_tokens": 361,
+   "reasoning_tokens": 167
+  },
+  {
+   "seconds": 6.8,
+   "prompt_tokens": 7658,
+   "cached_tokens": 640,
+   "completion_tokens": 483,
+   "reasoning_tokens": 411
+  },
+  {
+   "seconds": 13.5,
+   "prompt_tokens": 7570,
+   "cached_tokens": 0,
+   "completion_tokens": 948,
+   "reasoning_tokens": 787
+  }
+ ],
+ "seconds": 36.8
+}

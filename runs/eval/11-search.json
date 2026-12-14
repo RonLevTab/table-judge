@@ -1,0 +1,61 @@
+{
+ "kind": "slots",
+ "question": "Does Mira still have a level 1 spell slot to spend?",
+ "truth": "yes",
+ "at": 7055,
+ "verdict": "yes",
+ "why": "The last long rest is at log line 6249. Since then Mira has cast only: Aid with a 3rd-level slot (6342), Guiding Bolt (6571), Healing Word (6586), Spiritual Weapon (6722) and Hold Person (6890) \u2014 that is just two 1st-level slots spent. She has demonstrably been able to cast 3rd-level spells (1665, 1838, 3358, 4099, 6342), so she is at least a 5th-level caster with four 1st-level slots; two remain usable. The only house rule on record (line 1) concerns potions taking a full action, which doesn't affect slots. (Her concentration on Hold Person, kept after the damage saves at 6894 and 6906, is a separate matter and doesn't consume slots.)",
+ "steps": 22,
+ "calls": [
+  {
+   "seconds": 6.0,
+   "prompt_tokens": 662,
+   "cached_tokens": 0,
+   "completion_tokens": 338,
+   "reasoning_tokens": 79
+  },
+  {
+   "seconds": 7.2,
+   "prompt_tokens": 1839,
+   "cached_tokens": 640,
+   "completion_tokens": 278,
+   "reasoning_tokens": 83
+  },
+  {
+   "seconds": 11.7,
+   "prompt_tokens": 2809,
+   "cached_tokens": 1792,
+   "completion_tokens": 377,
+   "reasoning_tokens": 181
+  },
+  {
+   "seconds": 7.8,
+   "prompt_tokens": 3709,
+   "cached_tokens": 2688,
+   "completion_tokens": 440,
+   "reasoning_tokens": 246
+  },
+  {
+   "seconds": 7.7,
+   "prompt_tokens": 4393,
+   "cached_tokens": 3584,
+   "completion_tokens": 216,
+   "reasoning_tokens": 24
+  },
+  {
+   "seconds": 14.6,
+   "prompt_tokens": 5570,
+   "cached_tokens": 4352,
+   "completion_tokens": 447,
+   "reasoning_tokens": 212
+  },
+  {
+   "seconds": 16.3,
+   "prompt_tokens": 5903,
+   "cached_tokens": 5504,
+   "completion_tokens": 803,
+   "reasoning_tokens": 566
+  }
+ ],
+ "seconds": 71.3
+}

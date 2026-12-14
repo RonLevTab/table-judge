@@ -1,0 +1,25 @@
+{
+ "kind": "attune",
+ "question": "Can Bram attune to one more magic item without giving one up?",
+ "truth": "no",
+ "at": 9273,
+ "verdict": "no",
+ "why": "Bram is already attuned to three items: the Cloak of Protection (line 225), the Bracers of Archery (line 1326) and the Amulet of Health (line 2353). Attuning to a fourth item fails unless he ends attunement to one first.",
+ "quote": "You can be attuned to no more than three magic items at a time. Any attempt to attune to a fourth item fails; you must end your Attunement to an item first.",
+ "lines": [
+  225,
+  1326,
+  2353
+ ],
+ "page": 102,
+ "quoted": true,
+ "seconds": 5.7,
+ "calls": [
+  {
+   "prompt_tokens": 537918,
+   "cached_tokens": 537856,
+   "completion_tokens": 265,
+   "reasoning_tokens": 132
+  }
+ ]
+}

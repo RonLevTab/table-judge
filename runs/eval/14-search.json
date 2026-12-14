@@ -1,0 +1,68 @@
+{
+ "kind": "slots",
+ "question": "Does Mira still have a level 3 spell slot to spend?",
+ "truth": "no",
+ "at": 8189,
+ "verdict": "no",
+ "why": "The last long rest was at log line 6249. Since then Mira has spent her level 3 slots on Aid (line 6342) and Guiding Bolt (line 7479), and in the fights after that she repeatedly says she is \"out of the good stuff\" (7834, 7845, 8034, and most recently 8163, in the current fight), where she has fallen back on cantrips and her staff. No log entry shows her regaining a slot (no Pearl of Power or similar, and only short rests since, which do not restore spell slots for a normal caster). So as far as the log shows, she has no level 3 slot left to spend.",
+ "steps": 26,
+ "calls": [
+  {
+   "seconds": 7.3,
+   "prompt_tokens": 662,
+   "cached_tokens": 0,
+   "completion_tokens": 293,
+   "reasoning_tokens": 37
+  },
+  {
+   "seconds": 6.8,
+   "prompt_tokens": 1987,
+   "cached_tokens": 0,
+   "completion_tokens": 299,
+   "reasoning_tokens": 102
+  },
+  {
+   "seconds": 9.2,
+   "prompt_tokens": 2830,
+   "cached_tokens": 0,
+   "completion_tokens": 400,
+   "reasoning_tokens": 175
+  },
+  {
+   "seconds": 8.3,
+   "prompt_tokens": 4261,
+   "cached_tokens": 0,
+   "completion_tokens": 353,
+   "reasoning_tokens": 129
+  },
+  {
+   "seconds": 10.3,
+   "prompt_tokens": 5459,
+   "cached_tokens": 4224,
+   "completion_tokens": 559,
+   "reasoning_tokens": 423
+  },
+  {
+   "seconds": 7.2,
+   "prompt_tokens": 6568,
+   "cached_tokens": 640,
+   "completion_tokens": 261,
+   "reasoning_tokens": 0
+  },
+  {
+   "seconds": 10.2,
+   "prompt_tokens": 8474,
+   "cached_tokens": 6784,
+   "completion_tokens": 429,
+   "reasoning_tokens": 223
+  },
+  {
+   "seconds": 16.7,
+   "prompt_tokens": 9530,
+   "cached_tokens": 0,
+   "completion_tokens": 738,
+   "reasoning_tokens": 537
+  }
+ ],
+ "seconds": 76.0
+}

@@ -1,0 +1,30 @@
+{
+ "kind": "slots",
+ "question": "Does Theo still have a level 1 spell slot to spend?",
+ "truth": "yes",
+ "at": 8189,
+ "verdict": "yes",
+ "why": "The last Long Rest at line 6249 restored Theo's spell slots. Since then he has used higher-level slots and only two level 1 Sleep casts are logged, so at least one level 1 slot remains.",
+ "quote": "Finishing a Long Rest restores any expended spell slots.",
+ "lines": [
+  6249,
+  6580,
+  6869,
+  6884,
+  7171,
+  7360,
+  8025,
+  8028
+ ],
+ "page": 104,
+ "quoted": true,
+ "seconds": 92.1,
+ "calls": [
+  {
+   "prompt_tokens": 516439,
+   "cached_tokens": 0,
+   "completion_tokens": 5017,
+   "reasoning_tokens": 4921
+  }
+ ]
+}

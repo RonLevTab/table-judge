@@ -1,0 +1,28 @@
+{
+ "kind": "concentration",
+ "question": "Is Theo's Sleep still up, as far as concentration goes?",
+ "truth": "no",
+ "at": 4974,
+ "verdict": "no",
+ "why": "Theo last cast Sleep at line 4360; he kept concentration through later hits, but Sleep lasts only up to 1 minute, and a Short Rest and much exploration followed.",
+ "quote": "If the effect has a maximum duration, the effect\u2019s description specifies how long the creator can concentrate on it: up to 1 minute, 1 hour, or some other duration.",
+ "lines": [
+  4360,
+  4498,
+  4500,
+  4524,
+  4526,
+  4535
+ ],
+ "page": 179,
+ "quoted": true,
+ "seconds": 39.2,
+ "calls": [
+  {
+   "prompt_tokens": 452804,
+   "cached_tokens": 452736,
+   "completion_tokens": 2475,
+   "reasoning_tokens": 2366
+  }
+ ]
+}

@@ -1,0 +1,75 @@
+{
+ "kind": "slots",
+ "question": "Does Mira still have a level 1 spell slot to spend?",
+ "truth": "no",
+ "at": 7148,
+ "verdict": "no",
+ "why": "Mira has not had a long rest since line 6141 (\"you sleep the whole night through and wake up fresh\"), and since then she has cast several leveled spells: Hold Person (6458), Hold Person (6599), Guiding Bolt (6611), Spiritual Weapon (6785), Cure Wounds (6970) and Healing Word (6979). In the fight that starts at line 7101 she then says twice, at 7105 and 7127, \"I am out of the good stuff,\" and falls back on her staff and a cantrip (7102 Dodge, 7114 cantrip). Nothing restores slots in between (no short or long rest after 6141), so as things stand she has no level 1 spell slot left to spend.",
+ "steps": 26,
+ "calls": [
+  {
+   "seconds": 4.0,
+   "prompt_tokens": 662,
+   "cached_tokens": 0,
+   "completion_tokens": 160,
+   "reasoning_tokens": 26
+  },
+  {
+   "seconds": 1.9,
+   "prompt_tokens": 1379,
+   "cached_tokens": 0,
+   "completion_tokens": 149,
+   "reasoning_tokens": 18
+  },
+  {
+   "seconds": 2.0,
+   "prompt_tokens": 1533,
+   "cached_tokens": 1280,
+   "completion_tokens": 302,
+   "reasoning_tokens": 43
+  },
+  {
+   "seconds": 2.3,
+   "prompt_tokens": 3108,
+   "cached_tokens": 640,
+   "completion_tokens": 285,
+   "reasoning_tokens": 32
+  },
+  {
+   "seconds": 4.2,
+   "prompt_tokens": 3952,
+   "cached_tokens": 0,
+   "completion_tokens": 554,
+   "reasoning_tokens": 281
+  },
+  {
+   "seconds": 4.7,
+   "prompt_tokens": 6088,
+   "cached_tokens": 0,
+   "completion_tokens": 416,
+   "reasoning_tokens": 204
+  },
+  {
+   "seconds": 5.9,
+   "prompt_tokens": 7539,
+   "cached_tokens": 3072,
+   "completion_tokens": 506,
+   "reasoning_tokens": 251
+  },
+  {
+   "seconds": 7.9,
+   "prompt_tokens": 9951,
+   "cached_tokens": 0,
+   "completion_tokens": 808,
+   "reasoning_tokens": 669
+  },
+  {
+   "seconds": 5.3,
+   "prompt_tokens": 11040,
+   "cached_tokens": 0,
+   "completion_tokens": 547,
+   "reasoning_tokens": 333
+  }
+ ],
+ "seconds": 38.2
+}

@@ -1,0 +1,68 @@
+{
+ "kind": "feature",
+ "question": "Can Bram use Second Wind right now?",
+ "truth": "yes",
+ "at": 4974,
+ "verdict": "yes",
+ "why": "Bram is a Fighter with Second Wind (rules 4073\u20134076): as a Bonus Action he regains 1d10 + Fighter level HP, twice per rest cycle, regaining one use on a Short Rest and all on a Long Rest. In the log, the party's last Long Rest is at line 4126, and there was a Short Rest at line 4535; since then Bram has used Second Wind only once (line 4673), so at least one use remains. He also took 14 damage in the skeleton fight at line 4944, so he has HP to regain. Nothing in the log imposes a condition or other restriction on him, and the table's only house rule (line 1: potions cost a full action) does not touch Second Wind. One caveat is that it is a Bonus Action usable on his turn, so in a strict turn order he'd use it when his turn comes up, but nothing prevents it right now.",
+ "steps": 25,
+ "calls": [
+  {
+   "seconds": 10.0,
+   "prompt_tokens": 657,
+   "cached_tokens": 640,
+   "completion_tokens": 421,
+   "reasoning_tokens": 123
+  },
+  {
+   "seconds": 8.1,
+   "prompt_tokens": 3193,
+   "cached_tokens": 640,
+   "completion_tokens": 293,
+   "reasoning_tokens": 101
+  },
+  {
+   "seconds": 8.9,
+   "prompt_tokens": 3960,
+   "cached_tokens": 3072,
+   "completion_tokens": 421,
+   "reasoning_tokens": 176
+  },
+  {
+   "seconds": 13.4,
+   "prompt_tokens": 6331,
+   "cached_tokens": 3840,
+   "completion_tokens": 607,
+   "reasoning_tokens": 475
+  },
+  {
+   "seconds": 28.7,
+   "prompt_tokens": 9219,
+   "cached_tokens": 6272,
+   "completion_tokens": 1451,
+   "reasoning_tokens": 1257
+  },
+  {
+   "seconds": 10.5,
+   "prompt_tokens": 11027,
+   "cached_tokens": 9216,
+   "completion_tokens": 527,
+   "reasoning_tokens": 281
+  },
+  {
+   "seconds": 16.8,
+   "prompt_tokens": 12875,
+   "cached_tokens": 11008,
+   "completion_tokens": 982,
+   "reasoning_tokens": 822
+  },
+  {
+   "seconds": 13.0,
+   "prompt_tokens": 13137,
+   "cached_tokens": 12800,
+   "completion_tokens": 657,
+   "reasoning_tokens": 401
+  }
+ ],
+ "seconds": 109.4
+}

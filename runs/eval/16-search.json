@@ -1,0 +1,40 @@
+{
+ "kind": "concentration",
+ "question": "Is Theo's Fly still up, as far as concentration goes?",
+ "truth": "no",
+ "at": 9273,
+ "verdict": "no",
+ "why": "Theo's most recent Fly was cast at log line 8747, and there has been no Fly since. Later, in the cultist fight, Theo took 5 damage (line 8908), the DM called for a Constitution save to keep concentration (8909), and Theo rolled a 3 and failed (8910) \u2014 a failed save ends concentration, so Fly ended right there. Nothing after that re-establishes it (Theo has only used Dodge, cantrips and Magic Missile since), so Fly is no longer up. Note that the table's only house rule concerns potions taking a full action, which doesn't change this.",
+ "steps": 9,
+ "calls": [
+  {
+   "seconds": 7.0,
+   "prompt_tokens": 662,
+   "cached_tokens": 0,
+   "completion_tokens": 255,
+   "reasoning_tokens": 62
+  },
+  {
+   "seconds": 5.4,
+   "prompt_tokens": 2107,
+   "cached_tokens": 0,
+   "completion_tokens": 241,
+   "reasoning_tokens": 47
+  },
+  {
+   "seconds": 8.4,
+   "prompt_tokens": 4206,
+   "cached_tokens": 2048,
+   "completion_tokens": 407,
+   "reasoning_tokens": 274
+  },
+  {
+   "seconds": 10.1,
+   "prompt_tokens": 4719,
+   "cached_tokens": 640,
+   "completion_tokens": 543,
+   "reasoning_tokens": 356
+  }
+ ],
+ "seconds": 30.9
+}

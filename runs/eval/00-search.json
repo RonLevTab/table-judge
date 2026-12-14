@@ -1,0 +1,47 @@
+{
+ "kind": "concentration",
+ "question": "Is Theo's Sleep still up, as far as concentration goes?",
+ "truth": "no",
+ "at": 4974,
+ "verdict": "no",
+ "why": "Theo's last Sleep was cast at log line 4360, and Sleep is a Concentration spell with a duration of only \"Concentration, up to 1 minute\" (rulebook, Sleep entry). That combat ended at line 4389, the party then took a Short Rest (line 4535), and Theo later cast Web (line 4680), another Concentration spell, which ends any prior concentration. Nothing since has re-cast Sleep, so it is no longer up. (The only table house rule on record concerns potions taking a full action, which doesn't change this.)",
+ "steps": 15,
+ "calls": [
+  {
+   "seconds": 11.0,
+   "prompt_tokens": 662,
+   "cached_tokens": 0,
+   "completion_tokens": 484,
+   "reasoning_tokens": 248
+  },
+  {
+   "seconds": 9.9,
+   "prompt_tokens": 3625,
+   "cached_tokens": 640,
+   "completion_tokens": 380,
+   "reasoning_tokens": 186
+  },
+  {
+   "seconds": 14.3,
+   "prompt_tokens": 5140,
+   "cached_tokens": 0,
+   "completion_tokens": 578,
+   "reasoning_tokens": 324
+  },
+  {
+   "seconds": 7.6,
+   "prompt_tokens": 6567,
+   "cached_tokens": 0,
+   "completion_tokens": 301,
+   "reasoning_tokens": 103
+  },
+  {
+   "seconds": 14.0,
+   "prompt_tokens": 7333,
+   "cached_tokens": 6528,
+   "completion_tokens": 706,
+   "reasoning_tokens": 530
+  }
+ ],
+ "seconds": 56.8
+}

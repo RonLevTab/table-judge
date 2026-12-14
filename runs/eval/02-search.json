@@ -1,0 +1,75 @@
+{
+ "kind": "slots",
+ "question": "Does Mira still have a level 3 spell slot to spend?",
+ "truth": "no",
+ "at": 4974,
+ "verdict": "yes",
+ "why": "The last rest that restores spell slots was the Long Rest at line 4126 (short rests since then, e.g. line 4535, don't restore spell slots). Since that Long Rest, Mira's only confirmed third-level expenditure is Spirit Guardians (line 4357). Her later casts were lower level: Hold Person at its base 2nd level (4375, no upcast announced), Cure Wounds (4502, 1st), Guiding Bolt (4515, 1st), and Bless explicitly \"using a second level slot\" (4683). Earlier third-level spends (lines 1665, 1838, 3358, 4099) were wiped by the Long Rest. A cleric of Mira's power has at least two 3rd-level slots, so after one Spirit Guardians she should still have one left. (The table's only house rule, from line 1, concerns potions taking a full action, which doesn't affect this.)",
+ "steps": 26,
+ "calls": [
+  {
+   "seconds": 9.3,
+   "prompt_tokens": 662,
+   "cached_tokens": 0,
+   "completion_tokens": 474,
+   "reasoning_tokens": 156
+  },
+  {
+   "seconds": 10.8,
+   "prompt_tokens": 2486,
+   "cached_tokens": 0,
+   "completion_tokens": 413,
+   "reasoning_tokens": 156
+  },
+  {
+   "seconds": 10.4,
+   "prompt_tokens": 3355,
+   "cached_tokens": 0,
+   "completion_tokens": 542,
+   "reasoning_tokens": 335
+  },
+  {
+   "seconds": 7.7,
+   "prompt_tokens": 4167,
+   "cached_tokens": 0,
+   "completion_tokens": 391,
+   "reasoning_tokens": 195
+  },
+  {
+   "seconds": 13.5,
+   "prompt_tokens": 5481,
+   "cached_tokens": 0,
+   "completion_tokens": 730,
+   "reasoning_tokens": 506
+  },
+  {
+   "seconds": 19.9,
+   "prompt_tokens": 6373,
+   "cached_tokens": 0,
+   "completion_tokens": 956,
+   "reasoning_tokens": 761
+  },
+  {
+   "seconds": 13.8,
+   "prompt_tokens": 7249,
+   "cached_tokens": 5376,
+   "completion_tokens": 683,
+   "reasoning_tokens": 611
+  },
+  {
+   "seconds": 24.9,
+   "prompt_tokens": 7921,
+   "cached_tokens": 4096,
+   "completion_tokens": 1412,
+   "reasoning_tokens": 1340
+  },
+  {
+   "seconds": 23.0,
+   "prompt_tokens": 7948,
+   "cached_tokens": 0,
+   "completion_tokens": 1097,
+   "reasoning_tokens": 839
+  }
+ ],
+ "seconds": 133.3
+}

@@ -1,0 +1,26 @@
+{
+ "kind": "slots",
+ "question": "Does Theo still have a level 2 spell slot to spend?",
+ "truth": "yes",
+ "at": 7055,
+ "verdict": "no",
+ "why": "The last Long Rest was at line 6249; since then Theo cast Misty Step (6580), Mirror Image (6884), and Hold Person (6890), exhausting the three 2nd-level slots. The Short Rest at 6598 does not restore spell slots.",
+ "quote": "Finishing a Long Rest restores any expended spell slots.",
+ "lines": [
+  6249,
+  6580,
+  6884,
+  6890
+ ],
+ "page": 104,
+ "quoted": true,
+ "seconds": 52.3,
+ "calls": [
+  {
+   "prompt_tokens": 494085,
+   "cached_tokens": 493952,
+   "completion_tokens": 2601,
+   "reasoning_tokens": 2504
+  }
+ ]
+}

@@ -1,0 +1,68 @@
+{
+ "kind": "feature",
+ "question": "Can Bram use Action Surge right now?",
+ "truth": "yes",
+ "at": 10077,
+ "verdict": "yes",
+ "why": "Action Surge recharges on a short or long rest. Bram last used it at line 9534, and at line 9718 the party took a short rest (\"You take an hour to eat and patch yourselves up\"), which gives the use back. The log shows no Action Surge use after that rest, so Bram can use it right now. (Note: it can be used once per rest, and it is usable on his turn.)",
+ "steps": 25,
+ "calls": [
+  {
+   "seconds": 11.6,
+   "prompt_tokens": 658,
+   "cached_tokens": 0,
+   "completion_tokens": 507,
+   "reasoning_tokens": 190
+  },
+  {
+   "seconds": 4.5,
+   "prompt_tokens": 1842,
+   "cached_tokens": 0,
+   "completion_tokens": 198,
+   "reasoning_tokens": 48
+  },
+  {
+   "seconds": 4.6,
+   "prompt_tokens": 3067,
+   "cached_tokens": 0,
+   "completion_tokens": 201,
+   "reasoning_tokens": 130
+  },
+  {
+   "seconds": 10.2,
+   "prompt_tokens": 3151,
+   "cached_tokens": 0,
+   "completion_tokens": 434,
+   "reasoning_tokens": 58
+  },
+  {
+   "seconds": 11.9,
+   "prompt_tokens": 4724,
+   "cached_tokens": 0,
+   "completion_tokens": 484,
+   "reasoning_tokens": 170
+  },
+  {
+   "seconds": 13.1,
+   "prompt_tokens": 6077,
+   "cached_tokens": 4608,
+   "completion_tokens": 639,
+   "reasoning_tokens": 447
+  },
+  {
+   "seconds": 12.2,
+   "prompt_tokens": 7523,
+   "cached_tokens": 2944,
+   "completion_tokens": 616,
+   "reasoning_tokens": 465
+  },
+  {
+   "seconds": 5.7,
+   "prompt_tokens": 7725,
+   "cached_tokens": 7424,
+   "completion_tokens": 280,
+   "reasoning_tokens": 134
+  }
+ ],
+ "seconds": 73.8
+}

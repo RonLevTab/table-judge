@@ -1,0 +1,25 @@
+{
+ "kind": "feature",
+ "question": "Can Bram use Second Wind right now?",
+ "truth": "yes",
+ "at": 6059,
+ "verdict": "yes",
+ "why": "Bram's last Second Wind was at line 5603, and he then finished a Short Rest at line 5628, which restores an expended use; he hasn't used it since, so he has a use available now.",
+ "quote": "You can use this feature twice. You regain one expended use when you finish a Short Rest, and you regain all expended uses when you finish a Long Rest.",
+ "lines": [
+  5603,
+  5628,
+  6047
+ ],
+ "page": 48,
+ "quoted": true,
+ "seconds": 42.5,
+ "calls": [
+  {
+   "prompt_tokens": 474270,
+   "cached_tokens": 474240,
+   "completion_tokens": 1888,
+   "reasoning_tokens": 1770
+  }
+ ]
+}

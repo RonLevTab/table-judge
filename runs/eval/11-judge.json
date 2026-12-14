@@ -1,0 +1,26 @@
+{
+ "kind": "slots",
+ "question": "Does Mira still have a level 1 spell slot to spend?",
+ "truth": "yes",
+ "at": 7055,
+ "verdict": "yes",
+ "why": "The last Long Rest at line 6249 restored all spell slots, and since then Mira has spent only two level 1 spells (Guiding Bolt and Healing Word). As a cleric who has cast Spirit Guardians, she has at least four level 1 slots, so at least two remain.",
+ "quote": "Finishing a Long Rest restores any expended spell slots.",
+ "lines": [
+  4262,
+  6249,
+  6571,
+  6586
+ ],
+ "page": 104,
+ "quoted": true,
+ "seconds": 41.5,
+ "calls": [
+  {
+   "prompt_tokens": 494085,
+   "cached_tokens": 493952,
+   "completion_tokens": 2210,
+   "reasoning_tokens": 2110
+  }
+ ]
+}

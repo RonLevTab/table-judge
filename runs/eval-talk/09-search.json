@@ -1,0 +1,82 @@
+{
+ "kind": "concentration",
+ "question": "Leaving its time limit aside, has Theo kept concentration on Sleep?",
+ "truth": "yes",
+ "at": 7148,
+ "verdict": "yes",
+ "why": "Theo cast Sleep on round 3 (log 7118). The only thing that threatened concentration was taking 9 damage (log 7120), which forced a CON save (7121); a 9-damage hit gives DC 10, and Theo rolled 14 and kept it (7122). Nothing since then breaks it: his next turn was a cantrip (7134), which the log treats as an ordinary action with no concentration note, the fight then ended (7136), and there are no further hits, no Incapacitated condition, and no other concentration spell cast by Theo. I also found no table house rule altering concentration. Its 1-minute duration aside, concentration on Sleep has been maintained.",
+ "steps": 24,
+ "calls": [
+  {
+   "seconds": 3.6,
+   "prompt_tokens": 663,
+   "cached_tokens": 0,
+   "completion_tokens": 145,
+   "reasoning_tokens": 12
+  },
+  {
+   "seconds": 3.3,
+   "prompt_tokens": 1964,
+   "cached_tokens": 0,
+   "completion_tokens": 127,
+   "reasoning_tokens": 55
+  },
+  {
+   "seconds": 6.6,
+   "prompt_tokens": 2784,
+   "cached_tokens": 0,
+   "completion_tokens": 296,
+   "reasoning_tokens": 198
+  },
+  {
+   "seconds": 4.8,
+   "prompt_tokens": 5527,
+   "cached_tokens": 640,
+   "completion_tokens": 298,
+   "reasoning_tokens": 165
+  },
+  {
+   "seconds": 10.1,
+   "prompt_tokens": 6169,
+   "cached_tokens": 5504,
+   "completion_tokens": 652,
+   "reasoning_tokens": 457
+  },
+  {
+   "seconds": 5.5,
+   "prompt_tokens": 6994,
+   "cached_tokens": 6144,
+   "completion_tokens": 383,
+   "reasoning_tokens": 190
+  },
+  {
+   "seconds": 15.8,
+   "prompt_tokens": 8590,
+   "cached_tokens": 0,
+   "completion_tokens": 711,
+   "reasoning_tokens": 515
+  },
+  {
+   "seconds": 11.7,
+   "prompt_tokens": 9468,
+   "cached_tokens": 8576,
+   "completion_tokens": 569,
+   "reasoning_tokens": 366
+  },
+  {
+   "seconds": 16.6,
+   "prompt_tokens": 10372,
+   "cached_tokens": 9344,
+   "completion_tokens": 711,
+   "reasoning_tokens": 457
+  },
+  {
+   "seconds": 21.2,
+   "prompt_tokens": 11888,
+   "cached_tokens": 10368,
+   "completion_tokens": 1090,
+   "reasoning_tokens": 889
+  }
+ ],
+ "seconds": 99.2
+}

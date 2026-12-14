@@ -1,0 +1,25 @@
+{
+ "kind": "concentration",
+ "question": "Is Theo's Fly still up, as far as concentration goes?",
+ "truth": "no",
+ "at": 9273,
+ "verdict": "no",
+ "why": "Theo cast Fly at line 8747, then took 5 damage at line 8908 and failed the Constitution save at line 8910, ending his Concentration.",
+ "quote": "Damage. If you take damage, you must succeed on a Constitution saving throw to maintain Concentration.",
+ "lines": [
+  8747,
+  8908,
+  8910
+ ],
+ "page": 179,
+ "quoted": true,
+ "seconds": 48.6,
+ "calls": [
+  {
+   "prompt_tokens": 537917,
+   "cached_tokens": 516352,
+   "completion_tokens": 2696,
+   "reasoning_tokens": 2617
+  }
+ ]
+}

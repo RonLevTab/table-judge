@@ -1,0 +1,89 @@
+{
+ "kind": "concentration",
+ "question": "Leaving its time limit aside, has Theo kept concentration on Sleep?",
+ "truth": "yes",
+ "at": 6013,
+ "verdict": "yes",
+ "why": "Theo cast Sleep at log line 5836 (in the bandit fight). The only concentration check since then was at 5989\u20135991, when Theo took 3 damage from the wolves: the DM called for a Constitution save and Theo reported 13, saying \"I keep it\" (the DM never said it fails). No later event breaks it: Theo took no further damage, cast no other concentration spell (round 3 was a staff attack at 5993), and the fight ended at 6001 with no rest or long-rest line afterward. The earlier Sleep from 5362 was lost on a failed save at 5394\u20135396, but that was a different casting. Ignoring Sleep's 1-minute time limit, as asked, Theo is still concentrating on it. No house rule on concentration appears in the log.",
+ "steps": 24,
+ "calls": [
+  {
+   "seconds": 1.8,
+   "prompt_tokens": 663,
+   "cached_tokens": 0,
+   "completion_tokens": 215,
+   "reasoning_tokens": 22
+  },
+  {
+   "seconds": 1.3,
+   "prompt_tokens": 2446,
+   "cached_tokens": 640,
+   "completion_tokens": 95,
+   "reasoning_tokens": 23
+  },
+  {
+   "seconds": 8.5,
+   "prompt_tokens": 6287,
+   "cached_tokens": 0,
+   "completion_tokens": 646,
+   "reasoning_tokens": 451
+  },
+  {
+   "seconds": 3.4,
+   "prompt_tokens": 6515,
+   "cached_tokens": 6272,
+   "completion_tokens": 253,
+   "reasoning_tokens": 60
+  },
+  {
+   "seconds": 2.7,
+   "prompt_tokens": 6741,
+   "cached_tokens": 6400,
+   "completion_tokens": 234,
+   "reasoning_tokens": 58
+  },
+  {
+   "seconds": 2.1,
+   "prompt_tokens": 6950,
+   "cached_tokens": 6656,
+   "completion_tokens": 184,
+   "reasoning_tokens": 52
+  },
+  {
+   "seconds": 7.6,
+   "prompt_tokens": 8469,
+   "cached_tokens": 6912,
+   "completion_tokens": 652,
+   "reasoning_tokens": 472
+  },
+  {
+   "seconds": 6.2,
+   "prompt_tokens": 10863,
+   "cached_tokens": 0,
+   "completion_tokens": 492,
+   "reasoning_tokens": 359
+  },
+  {
+   "seconds": 5.5,
+   "prompt_tokens": 12160,
+   "cached_tokens": 10752,
+   "completion_tokens": 350,
+   "reasoning_tokens": 277
+  },
+  {
+   "seconds": 12.8,
+   "prompt_tokens": 12905,
+   "cached_tokens": 8448,
+   "completion_tokens": 1046,
+   "reasoning_tokens": 931
+  },
+  {
+   "seconds": 3.5,
+   "prompt_tokens": 14002,
+   "cached_tokens": 12800,
+   "completion_tokens": 252,
+   "reasoning_tokens": 25
+  }
+ ],
+ "seconds": 55.4
+}

@@ -1,0 +1,26 @@
+{
+ "kind": "concentration",
+ "question": "Is Theo's Web still up, as far as concentration goes?",
+ "truth": "no",
+ "at": 7055,
+ "verdict": "no",
+ "why": "Theo cast Web earlier, but he later started casting Fly, another Concentration spell, which ends any prior Concentration effect; that Fly then ended when he failed his Concentration save.",
+ "quote": "Another Concentration Effect. You lose Concentration on an effect the moment you start casting a spell that requires Concentration or activate another effect that requires Concentration.",
+ "lines": [
+  3367,
+  4250,
+  4252,
+  4254
+ ],
+ "page": 179,
+ "quoted": true,
+ "seconds": 19.2,
+ "calls": [
+  {
+   "prompt_tokens": 494085,
+   "cached_tokens": 474240,
+   "completion_tokens": 854,
+   "reasoning_tokens": 763
+  }
+ ]
+}

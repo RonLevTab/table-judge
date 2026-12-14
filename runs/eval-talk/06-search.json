@@ -1,0 +1,103 @@
+{
+ "kind": "slots",
+ "question": "Does Theo still have a level 2 spell slot to spend?",
+ "truth": "no",
+ "at": 6013,
+ "verdict": "unclear",
+ "why": "The log never records spell slots explicitly, so there is no direct tally. Since the last long rest (log line 4050, \"every one of you is properly rested\"), Theo has cast Sleep several times (lines 4502, 5123, 5362, 5836); the only rest since then is a short rest (line 5538, \"An hour passes while you sit on the stairs\"), which does not restore a wizard's slots. At 5993 Theo says \"I am out of the good stuff,\" but that is flavor text, not a slot count, and Sleep (a level 1 spell, castable at higher level) is the only spell he actually cast, so nothing tells us whether any level 2 slot specifically remains. I also found no house rule in the log changing how slots come back.",
+ "steps": 26,
+ "calls": [
+  {
+   "seconds": 4.3,
+   "prompt_tokens": 662,
+   "cached_tokens": 0,
+   "completion_tokens": 164,
+   "reasoning_tokens": 29
+  },
+  {
+   "seconds": 3.0,
+   "prompt_tokens": 1376,
+   "cached_tokens": 0,
+   "completion_tokens": 137,
+   "reasoning_tokens": 6
+  },
+  {
+   "seconds": 4.3,
+   "prompt_tokens": 1530,
+   "cached_tokens": 640,
+   "completion_tokens": 164,
+   "reasoning_tokens": 31
+  },
+  {
+   "seconds": 5.8,
+   "prompt_tokens": 1705,
+   "cached_tokens": 0,
+   "completion_tokens": 236,
+   "reasoning_tokens": 103
+  },
+  {
+   "seconds": 5.5,
+   "prompt_tokens": 6689,
+   "cached_tokens": 0,
+   "completion_tokens": 276,
+   "reasoning_tokens": 159
+  },
+  {
+   "seconds": 5.7,
+   "prompt_tokens": 7298,
+   "cached_tokens": 6656,
+   "completion_tokens": 271,
+   "reasoning_tokens": 136
+  },
+  {
+   "seconds": 6.3,
+   "prompt_tokens": 7723,
+   "cached_tokens": 7296,
+   "completion_tokens": 324,
+   "reasoning_tokens": 193
+  },
+  {
+   "seconds": 5.2,
+   "prompt_tokens": 7877,
+   "cached_tokens": 0,
+   "completion_tokens": 288,
+   "reasoning_tokens": 33
+  },
+  {
+   "seconds": 7.3,
+   "prompt_tokens": 9027,
+   "cached_tokens": 7808,
+   "completion_tokens": 472,
+   "reasoning_tokens": 216
+  },
+  {
+   "seconds": 10.1,
+   "prompt_tokens": 9368,
+   "cached_tokens": 8960,
+   "completion_tokens": 540,
+   "reasoning_tokens": 467
+  },
+  {
+   "seconds": 23.3,
+   "prompt_tokens": 10113,
+   "cached_tokens": 9344,
+   "completion_tokens": 1342,
+   "reasoning_tokens": 1288
+  },
+  {
+   "seconds": 11.5,
+   "prompt_tokens": 11885,
+   "cached_tokens": 10112,
+   "completion_tokens": 622,
+   "reasoning_tokens": 549
+  },
+  {
+   "seconds": 21.4,
+   "prompt_tokens": 12408,
+   "cached_tokens": 256,
+   "completion_tokens": 1062,
+   "reasoning_tokens": 836
+  }
+ ],
+ "seconds": 113.7
+}

@@ -1,0 +1,24 @@
+{
+ "kind": "slots",
+ "question": "Does Mira still have a level 3 spell slot to spend?",
+ "truth": "yes",
+ "at": 9273,
+ "verdict": "yes",
+ "why": "After the last Long Rest at line 8368, Mira has spent only one level 3 slot, on Spirit Guardians at line 9073. As a Cleric able to cast that spell she has at least two level 3 slots, so one remains.",
+ "quote": "Finishing a Long Rest restores any expended spell slots.",
+ "lines": [
+  8368,
+  9073
+ ],
+ "page": 104,
+ "quoted": true,
+ "seconds": 32.0,
+ "calls": [
+  {
+   "prompt_tokens": 537917,
+   "cached_tokens": 537856,
+   "completion_tokens": 1805,
+   "reasoning_tokens": 1718
+  }
+ ]
+}

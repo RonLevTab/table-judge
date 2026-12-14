@@ -1,0 +1,54 @@
+{
+ "kind": "house",
+ "question": "Can Bram drink a healing potion as a bonus action?",
+ "truth": "no",
+ "at": 10077,
+ "verdict": "yes",
+ "why": "Potion of Healing is a magic item, and the rules (Adventuring Gear, Potion of Healing; also the Potions of Healing entry) say: \"As a Bonus Action, you can drink it or administer it to another creature within 5 feet of yourself.\" No table house rule to the contrary was found in the log, and nothing in the log shows Bram under a condition that would prevent him from taking a Bonus Action (he simply can't take two Bonus Actions in the same turn, e.g., if he also uses Second Wind).",
+ "steps": 21,
+ "calls": [
+  {
+   "seconds": 10.8,
+   "prompt_tokens": 661,
+   "cached_tokens": 0,
+   "completion_tokens": 380,
+   "reasoning_tokens": 124
+  },
+  {
+   "seconds": 6.3,
+   "prompt_tokens": 1707,
+   "cached_tokens": 640,
+   "completion_tokens": 324,
+   "reasoning_tokens": 135
+  },
+  {
+   "seconds": 8.6,
+   "prompt_tokens": 4893,
+   "cached_tokens": 1664,
+   "completion_tokens": 332,
+   "reasoning_tokens": 79
+  },
+  {
+   "seconds": 10.9,
+   "prompt_tokens": 6218,
+   "cached_tokens": 4864,
+   "completion_tokens": 464,
+   "reasoning_tokens": 207
+  },
+  {
+   "seconds": 15.6,
+   "prompt_tokens": 10241,
+   "cached_tokens": 6144,
+   "completion_tokens": 611,
+   "reasoning_tokens": 390
+  },
+  {
+   "seconds": 9.6,
+   "prompt_tokens": 11047,
+   "cached_tokens": 10240,
+   "completion_tokens": 410,
+   "reasoning_tokens": 244
+  }
+ ],
+ "seconds": 61.8
+}

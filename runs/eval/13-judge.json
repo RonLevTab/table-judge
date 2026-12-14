@@ -1,0 +1,29 @@
+{
+ "kind": "concentration",
+ "question": "Is Theo's Sleep still up, as far as concentration goes?",
+ "truth": "yes",
+ "at": 8189,
+ "verdict": "no",
+ "why": "Theo cast Sleep at line 8028, and Sleep only lasts while he concentrates, up to 1 minute; a whole exploration stretch and a new fight have happened since. Nothing broke his concentration (his later saves at 8161 and 8170 succeeded), but the 1-minute duration has long expired.",
+ "quote": "Duration: Concentration, up to 1 minute",
+ "lines": [
+  8028,
+  8029,
+  8036,
+  8159,
+  8161,
+  8168,
+  8170
+ ],
+ "page": 108,
+ "quoted": true,
+ "seconds": 22.4,
+ "calls": [
+  {
+   "prompt_tokens": 516439,
+   "cached_tokens": 516352,
+   "completion_tokens": 1076,
+   "reasoning_tokens": 954
+  }
+ ]
+}

@@ -1,0 +1,68 @@
+{
+ "kind": "slots",
+ "question": "Does Theo still have a level 2 spell slot to spend?",
+ "truth": "no",
+ "at": 8252,
+ "verdict": "no",
+ "why": "The log never tracks slots in numbers, but it tracks Theo's casting in play. Since the last full rest (the overnight rest at line 6141), Theo has cast levelled spells repeatedly: Sleep at 6442, Web at 6461, and further spells in later fights. In the current crypt/ghoul fight (lines 8200-8240) Theo twice says \"I am out of the good stuff. I hit it with my staff\" (8208, 8227) and otherwise only uses cantrips; afterwards (8251) he says he is saving Sleep for the big one, i.e. holding what little remains. With his slots exhausted as of the current fight, he has no level 2 slot left to spend.",
+ "steps": 25,
+ "calls": [
+  {
+   "seconds": 8.4,
+   "prompt_tokens": 662,
+   "cached_tokens": 0,
+   "completion_tokens": 329,
+   "reasoning_tokens": 70
+  },
+  {
+   "seconds": 7.1,
+   "prompt_tokens": 2161,
+   "cached_tokens": 640,
+   "completion_tokens": 285,
+   "reasoning_tokens": 31
+  },
+  {
+   "seconds": 8.5,
+   "prompt_tokens": 3425,
+   "cached_tokens": 2048,
+   "completion_tokens": 314,
+   "reasoning_tokens": 42
+  },
+  {
+   "seconds": 8.8,
+   "prompt_tokens": 4739,
+   "cached_tokens": 3328,
+   "completion_tokens": 350,
+   "reasoning_tokens": 98
+  },
+  {
+   "seconds": 6.6,
+   "prompt_tokens": 6326,
+   "cached_tokens": 4736,
+   "completion_tokens": 349,
+   "reasoning_tokens": 96
+  },
+  {
+   "seconds": 22.0,
+   "prompt_tokens": 10228,
+   "cached_tokens": 6272,
+   "completion_tokens": 902,
+   "reasoning_tokens": 705
+  },
+  {
+   "seconds": 4.3,
+   "prompt_tokens": 11669,
+   "cached_tokens": 10112,
+   "completion_tokens": 236,
+   "reasoning_tokens": 147
+  },
+  {
+   "seconds": 8.1,
+   "prompt_tokens": 11798,
+   "cached_tokens": 11648,
+   "completion_tokens": 208,
+   "reasoning_tokens": 0
+  }
+ ],
+ "seconds": 73.8
+}

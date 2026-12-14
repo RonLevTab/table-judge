@@ -1,0 +1,68 @@
+{
+ "kind": "slots",
+ "question": "Does Mira still have a level 3 spell slot to spend?",
+ "truth": "yes",
+ "at": 9273,
+ "verdict": "yes",
+ "why": "Since the last Long Rest (log line 8368) Mira has cast only one spell at 3rd level: Spirit Guardians (line 9073). Her other casts in that stretch were lower level: Hold Person (8634, 2nd), Healing Word (8750, 1st), Spiritual Weapon (9253, 2nd). Earlier in the same day-spanning stretches the log shows her casting two 3rd-level spells between long rests (e.g. Hold Person at 3358 and Bless at 4099 between the rests at 2128 and 4126; Aid at 6342 and Guiding Bolt at 7479 between 6249 and 8368), so she has at least two 3rd-level slots per rest. One is spent, so at least one 3rd-level slot remains. Note the log never prints her slot totals, so this rests on that inference; also, she is still concentrating on Spirit Guardians (Con save kept at line 9241), which does not block spending another slot.",
+ "steps": 25,
+ "calls": [
+  {
+   "seconds": 12.1,
+   "prompt_tokens": 662,
+   "cached_tokens": 0,
+   "completion_tokens": 408,
+   "reasoning_tokens": 90
+  },
+  {
+   "seconds": 5.5,
+   "prompt_tokens": 2424,
+   "cached_tokens": 0,
+   "completion_tokens": 310,
+   "reasoning_tokens": 112
+  },
+  {
+   "seconds": 8.5,
+   "prompt_tokens": 3697,
+   "cached_tokens": 0,
+   "completion_tokens": 379,
+   "reasoning_tokens": 121
+  },
+  {
+   "seconds": 7.1,
+   "prompt_tokens": 4891,
+   "cached_tokens": 3584,
+   "completion_tokens": 359,
+   "reasoning_tokens": 163
+  },
+  {
+   "seconds": 8.3,
+   "prompt_tokens": 6087,
+   "cached_tokens": 4864,
+   "completion_tokens": 487,
+   "reasoning_tokens": 291
+  },
+  {
+   "seconds": 8.6,
+   "prompt_tokens": 6805,
+   "cached_tokens": 0,
+   "completion_tokens": 499,
+   "reasoning_tokens": 241
+  },
+  {
+   "seconds": 16.0,
+   "prompt_tokens": 8733,
+   "cached_tokens": 0,
+   "completion_tokens": 817,
+   "reasoning_tokens": 684
+  },
+  {
+   "seconds": 24.0,
+   "prompt_tokens": 9073,
+   "cached_tokens": 8704,
+   "completion_tokens": 1203,
+   "reasoning_tokens": 934
+  }
+ ],
+ "seconds": 90.1
+}

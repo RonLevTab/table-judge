@@ -1,0 +1,47 @@
+{
+ "kind": "concentration",
+ "question": "Is Theo's Web still up, as far as concentration goes?",
+ "truth": "no",
+ "at": 7055,
+ "verdict": "no",
+ "why": "Web is not still up. Theo last cast Web at log line 4680, which was many scenes and a Long Rest ago (the party finished a Long Rest at line 6249, which ends any Concentration effect). Since then every concentration effect Theo started would have ended the previous one (SRD: you lose Concentration the moment you start casting another Concentration spell) - Theo's most recent was Sleep at line 6869, and even that was broken: after taking 7 damage at line 7011, the DM called for a Constitution save and Theo failed it with a 2 (line 7013). No Web has been recast since line 4680, and the only table house rule on record (line 1 - potions take a full action) does not change Concentration.",
+ "steps": 11,
+ "calls": [
+  {
+   "seconds": 4.0,
+   "prompt_tokens": 662,
+   "cached_tokens": 0,
+   "completion_tokens": 142,
+   "reasoning_tokens": 10
+  },
+  {
+   "seconds": 6.7,
+   "prompt_tokens": 1417,
+   "cached_tokens": 640,
+   "completion_tokens": 268,
+   "reasoning_tokens": 38
+  },
+  {
+   "seconds": 5.3,
+   "prompt_tokens": 2357,
+   "cached_tokens": 1408,
+   "completion_tokens": 260,
+   "reasoning_tokens": 66
+  },
+  {
+   "seconds": 6.1,
+   "prompt_tokens": 3478,
+   "cached_tokens": 2304,
+   "completion_tokens": 249,
+   "reasoning_tokens": 133
+  },
+  {
+   "seconds": 17.8,
+   "prompt_tokens": 4575,
+   "cached_tokens": 3456,
+   "completion_tokens": 691,
+   "reasoning_tokens": 476
+  }
+ ],
+ "seconds": 39.9
+}

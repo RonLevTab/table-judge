@@ -1,0 +1,75 @@
+{
+ "kind": "feature",
+ "question": "Can Bram use Second Wind right now?",
+ "truth": "yes",
+ "at": 7148,
+ "verdict": "yes",
+ "why": "Bram is a Fighter with Second Wind (rules lines 4067\u20134076): a Bonus Action that heals 1d10 + Fighter level, usable twice (more at higher levels), regaining one use on a Short Rest and all on a Long Rest. Since his last rest (the hour-long short rest at log line 6621), the log shows only one Second Wind use (line 7108), so he still has at least one use left. He also isn't restricted to combat, and the fight ended at line 7136, so nothing prevents him from using it now. I found no house rule in the log that overrides this.",
+ "steps": 25,
+ "calls": [
+  {
+   "seconds": 6.0,
+   "prompt_tokens": 657,
+   "cached_tokens": 640,
+   "completion_tokens": 478,
+   "reasoning_tokens": 301
+  },
+  {
+   "seconds": 1.4,
+   "prompt_tokens": 2934,
+   "cached_tokens": 0,
+   "completion_tokens": 187,
+   "reasoning_tokens": 54
+  },
+  {
+   "seconds": 2.1,
+   "prompt_tokens": 4998,
+   "cached_tokens": 2816,
+   "completion_tokens": 223,
+   "reasoning_tokens": 29
+  },
+  {
+   "seconds": 2.4,
+   "prompt_tokens": 5340,
+   "cached_tokens": 4992,
+   "completion_tokens": 231,
+   "reasoning_tokens": 55
+  },
+  {
+   "seconds": 1.6,
+   "prompt_tokens": 5664,
+   "cached_tokens": 5248,
+   "completion_tokens": 164,
+   "reasoning_tokens": 23
+  },
+  {
+   "seconds": 2.7,
+   "prompt_tokens": 6306,
+   "cached_tokens": 5632,
+   "completion_tokens": 268,
+   "reasoning_tokens": 82
+  },
+  {
+   "seconds": 5.1,
+   "prompt_tokens": 7099,
+   "cached_tokens": 6272,
+   "completion_tokens": 627,
+   "reasoning_tokens": 434
+  },
+  {
+   "seconds": 5.1,
+   "prompt_tokens": 9123,
+   "cached_tokens": 640,
+   "completion_tokens": 380,
+   "reasoning_tokens": 189
+  },
+  {
+   "seconds": 6.9,
+   "prompt_tokens": 9610,
+   "cached_tokens": 9088,
+   "completion_tokens": 536,
+   "reasoning_tokens": 347
+  }
+ ],
+ "seconds": 33.3
+}

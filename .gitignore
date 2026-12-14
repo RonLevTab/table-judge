@@ -1,0 +1,12 @@
+.env
+*.env
+.venv/
+__pycache__/
+data/*.pdf
+runs/ledger.jsonl
+runs/audio/
+runs/frames*/
+runs/*.png
+runs/probe*
+runs/swap*
+submit/

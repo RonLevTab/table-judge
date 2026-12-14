@@ -1,0 +1,29 @@
+{
+ "kind": "slots",
+ "question": "Does Theo still have a level 1 spell slot to spend?",
+ "truth": "yes",
+ "at": 4974,
+ "verdict": "yes",
+ "why": "After the Long Rest at line 4126, Theo has spent only one level 1 slot (Magic Missile, line 4801); as a level 5+ full caster he started with four level 1 slots. The other spells he cast used level 2 or 3 slots.",
+ "quote": "Finishing a Long Rest restores any expended spell slots.",
+ "lines": [
+  4126,
+  4250,
+  4360,
+  4369,
+  4680,
+  4789,
+  4801
+ ],
+ "page": 104,
+ "quoted": true,
+ "seconds": 62.7,
+ "calls": [
+  {
+   "prompt_tokens": 452804,
+   "cached_tokens": 452736,
+   "completion_tokens": 3924,
+   "reasoning_tokens": 3814
+  }
+ ]
+}

@@ -1,0 +1,28 @@
+{
+ "kind": "slots",
+ "question": "Does Mira still have a level 3 spell slot to spend?",
+ "truth": "no",
+ "at": 6059,
+ "verdict": "no",
+ "why": "The last Long Rest was at line 4126, and since then Mira cast Spirit Guardians twice (lines 4262 and 4357), spending both of her level 3 slots. The later rests were Short Rests, which do not restore cleric spell slots.",
+ "quote": "You regain all expended slots when you finish a Long Rest.",
+ "lines": [
+  4126,
+  4262,
+  4357,
+  4535,
+  4975,
+  5628
+ ],
+ "page": 32,
+ "quoted": true,
+ "seconds": 89.1,
+ "calls": [
+  {
+   "prompt_tokens": 474275,
+   "cached_tokens": 474240,
+   "completion_tokens": 4553,
+   "reasoning_tokens": 4452
+  }
+ ]
+}

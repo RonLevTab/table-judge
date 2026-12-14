@@ -1,0 +1,96 @@
+{
+ "kind": "slots",
+ "question": "Does Mira still have a level 3 spell slot to spend?",
+ "truth": "no",
+ "at": 6059,
+ "verdict": "no",
+ "why": "Since the last long rest (line 4126) Mira has cast Guiding Bolt (4515) and Bless with a 2nd-level slot (4683), and in every fight since she has declared \"I am out of the good stuff\" and fallen back on her staff or cantrips (5600, 5612, 5733, 5748, 5884, 5902, 6039). The only rests after that were short rests (5628) and the fights in between, and short rests don't return spell slots. Nothing in the log shows her regaining slots, and the table's one house rule (potions take a whole action, line 1) doesn't change that. So she has no spell slots left, level 3 included.",
+ "steps": 25,
+ "calls": [
+  {
+   "seconds": 3.8,
+   "prompt_tokens": 662,
+   "cached_tokens": 0,
+   "completion_tokens": 148,
+   "reasoning_tokens": 11
+  },
+  {
+   "seconds": 2.6,
+   "prompt_tokens": 1052,
+   "cached_tokens": 640,
+   "completion_tokens": 96,
+   "reasoning_tokens": 25
+  },
+  {
+   "seconds": 6.7,
+   "prompt_tokens": 1352,
+   "cached_tokens": 1024,
+   "completion_tokens": 310,
+   "reasoning_tokens": 142
+  },
+  {
+   "seconds": 6.9,
+   "prompt_tokens": 2174,
+   "cached_tokens": 1280,
+   "completion_tokens": 416,
+   "reasoning_tokens": 182
+  },
+  {
+   "seconds": 10.4,
+   "prompt_tokens": 2572,
+   "cached_tokens": 2048,
+   "completion_tokens": 375,
+   "reasoning_tokens": 140
+  },
+  {
+   "seconds": 10.0,
+   "prompt_tokens": 3059,
+   "cached_tokens": 2560,
+   "completion_tokens": 506,
+   "reasoning_tokens": 373
+  },
+  {
+   "seconds": 8.3,
+   "prompt_tokens": 5255,
+   "cached_tokens": 2944,
+   "completion_tokens": 312,
+   "reasoning_tokens": 113
+  },
+  {
+   "seconds": 8.1,
+   "prompt_tokens": 6135,
+   "cached_tokens": 5248,
+   "completion_tokens": 419,
+   "reasoning_tokens": 330
+  },
+  {
+   "seconds": 5.9,
+   "prompt_tokens": 6843,
+   "cached_tokens": 6016,
+   "completion_tokens": 240,
+   "reasoning_tokens": 47
+  },
+  {
+   "seconds": 19.6,
+   "prompt_tokens": 7650,
+   "cached_tokens": 6784,
+   "completion_tokens": 1085,
+   "reasoning_tokens": 951
+  },
+  {
+   "seconds": 15.0,
+   "prompt_tokens": 7862,
+   "cached_tokens": 7552,
+   "completion_tokens": 651,
+   "reasoning_tokens": 515
+  },
+  {
+   "seconds": 18.8,
+   "prompt_tokens": 8466,
+   "cached_tokens": 7808,
+   "completion_tokens": 920,
+   "reasoning_tokens": 705
+  }
+ ],
+ "seconds": 116.1
+}

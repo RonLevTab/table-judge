@@ -1,0 +1,80 @@
+# Rules Lawyer
+
+**A judge for your tabletop game that listens. Say "Judge, was that legal?"**
+
+Halfway through a session someone casts a spell, and nobody can remember whether they still had a slot left, or what
+house rule you agreed on weeks ago. Rules Lawyer has been listening. It answers **Yes**, **No** or **Can't tell**,
+says why, quotes the rule with its page number, and points to the moments in your own game that decide it.
+
+**[Watch the two-minute demo](web/media/rules-lawyer.mp4)** (sound on; every voice in it is AI-generated).
+
+Built for the SubQ Contextmaxxing contest. Plays with Dungeons & Dragons' free rules (SRD 5.2.1).
+
+## How it works
+
+1. **It listens on your computer.** [Moonshine Voice](https://github.com/moonshine-ai/moonshine) turns speech into
+   lines of text and tells the voices apart. Say who you are once ("Mira here, I'm playing the cleric") and it puts
+   names on the lines. No audio is saved or sent anywhere.
+2. **It keeps the log** of the whole game, this session and earlier ones.
+3. **You ask.** Say "Judge, ...?" or type the question.
+4. **SubQ Savant reads everything at once:** the whole rulebook and the whole game log, in one request.
+5. **The code checks the answer.** The quoted rule must be in the rulebook word for word, or the page says it is not.
+
+## How SubQ Savant is used
+
+Every question goes to `subq-savant-1.4` as **one request of about half a million tokens**: the 364-page rulebook (1.4 million
+characters) plus every line said so far (about 750,000 characters in the tests). Nothing is searched, ranked or
+summarised beforehand. An answer such as "you have no third-level slot left" comes from counting what was used since
+the last time you slept, somewhere among thousands of lines, and a house rule said once on the first night has to
+beat the printed rule.
+
+The rulebook and earlier lines come first and never change, so they are cached: after the first question of a
+session (about 5 US cents), each one costs under a cent.
+
+## Does it need the long context? Measured, not assumed
+
+Code invents a campaign and keeps the true count of everything. The same questions then go to Savant two ways: with
+the whole rulebook and log, and to the same model with only a search box (keyword search and a line reader, up to 25
+tool calls). Code does the scoring.
+
+RESULTS_TABLE
+
+RESULTS_WORDS
+
+Both logs are machine-written games, not recordings of real tables. Every answer is saved in `runs/eval*/`.
+
+## Run it
+
+```bash
+python -m venv .venv
+.venv/Scripts/pip install -r requirements.txt        # .venv/bin/pip on macOS and Linux
+export SUBQ_API_KEY=your-key                          # your own key; it stays in this program
+.venv/Scripts/python -m lawyer.app --history data/demo-history.txt
+```
+
+Open http://127.0.0.1:8770. The first run downloads Moonshine's English models. `--no-mic` lets you type questions
+without a microphone. Leave out `--history` to start a new campaign.
+
+- Test the code: `python -m pytest tests`
+- Repeat the measurement: `python -m lawyer.run judge`, `python -m lawyer.run search`, then the same with `talk`
+- Rebuild the demo: `python -m lawyer.demo speak`, `python -m lawyer.demo rule`, `python -m lawyer.video plan`.
+  The frames are then drawn in a browser by `web/video.html`, collected by `tools/frames_in.py` and joined with
+  ffmpeg.
+
+## Know before you use it
+
+- **Tell your table it is listening**, and get everyone's agreement. When you ask a question, the written log goes to
+  SubQ, which may keep requests for up to 60 days.
+- **Rulings are written by AI and can be wrong.** Your game master decides.
+- **It is not instant.** A ruling usually takes half a minute to a minute, sometimes longer.
+- **Hearing is not perfect.** Words get misheard and two similar voices can be taken for one.
+- The demo video's players are **AI-generated voices** (Kokoro voices through Moonshine). No person was recorded.
+
+## Credits
+
+This work includes material from the System Reference Document 5.2.1 ("SRD 5.2.1") by Wizards of the Coast LLC,
+available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0
+International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.
+
+Speech recognition, speaker identification and voices: Moonshine Voice by Moonshine AI (MIT licence). Not affiliated
+with or endorsed by Wizards of the Coast, Moonshine AI or Subquadratic. Code: MIT licence.

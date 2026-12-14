@@ -1,0 +1,23 @@
+{
+ "kind": "house",
+ "question": "Can Bram drink a healing potion as a bonus action?",
+ "truth": "no",
+ "at": 7055,
+ "verdict": "no",
+ "why": "The table's house rule in line 1 says drinking a potion takes your whole action, and a house rule beats the written rule that normally makes it a Bonus Action.",
+ "quote": "At this table, drinking a potion takes your whole action, not a bonus action.",
+ "lines": [
+  1
+ ],
+ "page": null,
+ "quoted": false,
+ "seconds": 7.4,
+ "calls": [
+  {
+   "prompt_tokens": 494084,
+   "cached_tokens": 493952,
+   "completion_tokens": 373,
+   "reasoning_tokens": 297
+  }
+ ]
+}

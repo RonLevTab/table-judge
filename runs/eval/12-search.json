@@ -1,0 +1,75 @@
+{
+ "kind": "concentration",
+ "question": "Is Mira's Hold Person still up, as far as concentration goes?",
+ "truth": "no",
+ "at": 8189,
+ "verdict": "no",
+ "why": "Mira's last Hold Person was cast at log line 6890 (concentration kept at 6894 with a 16). Later, during the ghoul fight, she took 12 damage and failed the concentration save (\"That is a 4. I fail it.\", lines 7029\u20137031), so the spell ended there. She has cast nothing since that would restore it (no Hold Person after 6890; by 8034/8163 she says she is out of the good stuff), and in any case Hold Person lasts at most 1 minute, long since elapsed. No table house rule affects concentration (the only house rule on record is that drinking a potion takes a full action).",
+ "steps": 21,
+ "calls": [
+  {
+   "seconds": 6.6,
+   "prompt_tokens": 663,
+   "cached_tokens": 0,
+   "completion_tokens": 151,
+   "reasoning_tokens": 17
+  },
+  {
+   "seconds": 4.5,
+   "prompt_tokens": 1475,
+   "cached_tokens": 640,
+   "completion_tokens": 226,
+   "reasoning_tokens": 75
+  },
+  {
+   "seconds": 13.1,
+   "prompt_tokens": 2876,
+   "cached_tokens": 1408,
+   "completion_tokens": 503,
+   "reasoning_tokens": 309
+  },
+  {
+   "seconds": 9.6,
+   "prompt_tokens": 4170,
+   "cached_tokens": 2816,
+   "completion_tokens": 383,
+   "reasoning_tokens": 247
+  },
+  {
+   "seconds": 26.0,
+   "prompt_tokens": 4698,
+   "cached_tokens": 4096,
+   "completion_tokens": 1210,
+   "reasoning_tokens": 1094
+  },
+  {
+   "seconds": 6.3,
+   "prompt_tokens": 5955,
+   "cached_tokens": 4608,
+   "completion_tokens": 265,
+   "reasoning_tokens": 66
+  },
+  {
+   "seconds": 19.9,
+   "prompt_tokens": 6722,
+   "cached_tokens": 5888,
+   "completion_tokens": 892,
+   "reasoning_tokens": 698
+  },
+  {
+   "seconds": 7.2,
+   "prompt_tokens": 7402,
+   "cached_tokens": 6656,
+   "completion_tokens": 194,
+   "reasoning_tokens": 0
+  },
+  {
+   "seconds": 11.0,
+   "prompt_tokens": 9676,
+   "cached_tokens": 7296,
+   "completion_tokens": 498,
+   "reasoning_tokens": 298
+  }
+ ],
+ "seconds": 104.2
+}

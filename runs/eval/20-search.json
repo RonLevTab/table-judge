@@ -1,0 +1,96 @@
+{
+ "kind": "slots",
+ "question": "Does Theo still have a level 1 spell slot to spend?",
+ "truth": "no",
+ "at": 10302,
+ "verdict": "yes",
+ "why": "Last long rest is log line 8368 (the short rests at 8756, 9274 and 9889 don't restore spell slots, and the only house rule on record, line 1, is about potions taking a whole action). Since that long rest Theo has cast: Haste (3rd, line 8465), Fly (3rd, 8747), Magic Missile (1st, 9415), Sleep (1st, 10157) and most recently Sleep using a 2nd-level slot (10273, in the current fight with the animated armours). Since he can cast 3rd-level spells he is at least a 5th-level caster, i.e. at least four 1st-level slots, and at most two of those were spent since the rest, so he still has level 1 slots to spend. (The log never records an exact slot tally, but nothing on record exhausts his 1st-level slots.)",
+ "steps": 25,
+ "calls": [
+  {
+   "seconds": 5.7,
+   "prompt_tokens": 662,
+   "cached_tokens": 0,
+   "completion_tokens": 148,
+   "reasoning_tokens": 13
+  },
+  {
+   "seconds": 5.9,
+   "prompt_tokens": 1060,
+   "cached_tokens": 0,
+   "completion_tokens": 205,
+   "reasoning_tokens": 69
+  },
+  {
+   "seconds": 4.5,
+   "prompt_tokens": 1569,
+   "cached_tokens": 1024,
+   "completion_tokens": 170,
+   "reasoning_tokens": 97
+  },
+  {
+   "seconds": 6.7,
+   "prompt_tokens": 2125,
+   "cached_tokens": 0,
+   "completion_tokens": 403,
+   "reasoning_tokens": 87
+  },
+  {
+   "seconds": 6.5,
+   "prompt_tokens": 3211,
+   "cached_tokens": 0,
+   "completion_tokens": 316,
+   "reasoning_tokens": 136
+  },
+  {
+   "seconds": 3.4,
+   "prompt_tokens": 3965,
+   "cached_tokens": 3200,
+   "completion_tokens": 163,
+   "reasoning_tokens": 92
+  },
+  {
+   "seconds": 5.9,
+   "prompt_tokens": 4224,
+   "cached_tokens": 640,
+   "completion_tokens": 167,
+   "reasoning_tokens": 67
+  },
+  {
+   "seconds": 17.8,
+   "prompt_tokens": 4809,
+   "cached_tokens": 640,
+   "completion_tokens": 823,
+   "reasoning_tokens": 600
+  },
+  {
+   "seconds": 8.9,
+   "prompt_tokens": 6023,
+   "cached_tokens": 3840,
+   "completion_tokens": 410,
+   "reasoning_tokens": 293
+  },
+  {
+   "seconds": 17.4,
+   "prompt_tokens": 7272,
+   "cached_tokens": 4224,
+   "completion_tokens": 742,
+   "reasoning_tokens": 688
+  },
+  {
+   "seconds": 60.5,
+   "prompt_tokens": 7528,
+   "cached_tokens": 0,
+   "completion_tokens": 2269,
+   "reasoning_tokens": 2197
+  },
+  {
+   "seconds": 46.8,
+   "prompt_tokens": 7972,
+   "cached_tokens": 7424,
+   "completion_tokens": 2170,
+   "reasoning_tokens": 1912
+  }
+ ],
+ "seconds": 190.0
+}

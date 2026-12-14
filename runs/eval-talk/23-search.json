@@ -1,0 +1,75 @@
+{
+ "kind": "slots",
+ "question": "Does Theo still have a level 1 spell slot to spend?",
+ "truth": "yes",
+ "at": 10077,
+ "verdict": "unclear",
+ "why": "The last full recovery in the log is the long rest at line 8390 (\"you sleep the whole night through and wake up fresh\"). Since then the only clearly confirmed spell expenditure by Theo is Mirror Image at line 9518, which is a 2nd-level spell and does not use a 1st-level slot. Two likely 1st-level casts do appear in combat rounds, \"Magic Missile\" at 9934 and \"Magic Missile time\" at 10051, but the log never confirms whether slots were actually expended for them, and it never records Theo's total number of 1st-level slots or any other 1st-level spending. With no reliable slot tally in the log, I cannot say whether a 1st-level slot remains.",
+ "steps": 26,
+ "calls": [
+  {
+   "seconds": 2.0,
+   "prompt_tokens": 662,
+   "cached_tokens": 0,
+   "completion_tokens": 148,
+   "reasoning_tokens": 14
+  },
+  {
+   "seconds": 2.2,
+   "prompt_tokens": 1371,
+   "cached_tokens": 640,
+   "completion_tokens": 161,
+   "reasoning_tokens": 30
+  },
+  {
+   "seconds": 3.3,
+   "prompt_tokens": 1525,
+   "cached_tokens": 0,
+   "completion_tokens": 244,
+   "reasoning_tokens": 49
+  },
+  {
+   "seconds": 2.7,
+   "prompt_tokens": 2228,
+   "cached_tokens": 0,
+   "completion_tokens": 248,
+   "reasoning_tokens": 51
+  },
+  {
+   "seconds": 2.7,
+   "prompt_tokens": 3562,
+   "cached_tokens": 0,
+   "completion_tokens": 304,
+   "reasoning_tokens": 47
+  },
+  {
+   "seconds": 3.4,
+   "prompt_tokens": 4635,
+   "cached_tokens": 0,
+   "completion_tokens": 246,
+   "reasoning_tokens": 55
+  },
+  {
+   "seconds": 6.6,
+   "prompt_tokens": 6643,
+   "cached_tokens": 4608,
+   "completion_tokens": 804,
+   "reasoning_tokens": 358
+  },
+  {
+   "seconds": 7.1,
+   "prompt_tokens": 7732,
+   "cached_tokens": 0,
+   "completion_tokens": 499,
+   "reasoning_tokens": 427
+  },
+  {
+   "seconds": 7.2,
+   "prompt_tokens": 7644,
+   "cached_tokens": 0,
+   "completion_tokens": 771,
+   "reasoning_tokens": 560
+  }
+ ],
+ "seconds": 37.2
+}

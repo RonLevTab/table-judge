@@ -1,0 +1,61 @@
+{
+ "kind": "house",
+ "question": "Can Bram drink a healing potion as a bonus action?",
+ "truth": "no",
+ "at": 8252,
+ "verdict": "yes",
+ "why": "Under the SRD 5.2.1 rules for magic items, \"Drinking a potion or administering it to another creature requires a Bonus Action\" (Potion category, \"Using a Potion\"; the Potion of Healing table at 15858 gives 2d4+2 HP for a common Potion of Healing). Bram, a Fighter, is not incapacitated or otherwise deprived of his ability to act (he just took 14 damage in the ghoul fight, which ended at line 8240), so he can spend his one Bonus Action on his turn to drink it. Nothing in the campaign log sets a house rule to the contrary, so the written rule stands.",
+ "steps": 23,
+ "calls": [
+  {
+   "seconds": 9.2,
+   "prompt_tokens": 661,
+   "cached_tokens": 0,
+   "completion_tokens": 324,
+   "reasoning_tokens": 81
+  },
+  {
+   "seconds": 6.6,
+   "prompt_tokens": 2580,
+   "cached_tokens": 640,
+   "completion_tokens": 274,
+   "reasoning_tokens": 49
+  },
+  {
+   "seconds": 9.7,
+   "prompt_tokens": 4122,
+   "cached_tokens": 2560,
+   "completion_tokens": 408,
+   "reasoning_tokens": 151
+  },
+  {
+   "seconds": 4.1,
+   "prompt_tokens": 6642,
+   "cached_tokens": 4096,
+   "completion_tokens": 174,
+   "reasoning_tokens": 41
+  },
+  {
+   "seconds": 8.3,
+   "prompt_tokens": 7391,
+   "cached_tokens": 6528,
+   "completion_tokens": 369,
+   "reasoning_tokens": 115
+  },
+  {
+   "seconds": 10.7,
+   "prompt_tokens": 7688,
+   "cached_tokens": 7296,
+   "completion_tokens": 424,
+   "reasoning_tokens": 169
+  },
+  {
+   "seconds": 7.3,
+   "prompt_tokens": 8519,
+   "cached_tokens": 7680,
+   "completion_tokens": 266,
+   "reasoning_tokens": 72
+  }
+ ],
+ "seconds": 55.9
+}

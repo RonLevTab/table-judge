@@ -1,0 +1,26 @@
+{
+ "kind": "slots",
+ "question": "Does Theo still have a level 2 spell slot to spend?",
+ "truth": "no",
+ "at": 6059,
+ "verdict": "no",
+ "why": "After the last Long Rest at line 4126, Theo spent level 2 slots on Mirror Image, Web, and Misty Step, exhausting his three level 2 slots.",
+ "quote": "You regain all expended slots when you finish a Long Rest.",
+ "lines": [
+  4126,
+  4369,
+  4680,
+  4789
+ ],
+ "page": 32,
+ "quoted": true,
+ "seconds": 54.2,
+ "calls": [
+  {
+   "prompt_tokens": 474275,
+   "cached_tokens": 452736,
+   "completion_tokens": 3148,
+   "reasoning_tokens": 3058
+  }
+ ]
+}

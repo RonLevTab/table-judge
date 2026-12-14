@@ -1,0 +1,68 @@
+{
+ "kind": "slots",
+ "question": "Does Theo still have a level 2 spell slot to spend?",
+ "truth": "yes",
+ "at": 9140,
+ "verdict": "yes",
+ "why": "Since the last long rest (\"you sleep the whole night through and wake up fresh\", log line 8390), Theo's only castings on record are Haste (line 8627) and Fly (line 8838), both 3rd-level spells (and Misty Step is only talked about, e.g. \"I am saving Misty Step for the big one\", line 9076, never cast). Nothing in the log shows a 2nd-level slot being spent since that rest, so a level 2 slot should still be available. Note the log never records slots numerically, so this rests on the absence of a 2nd-level expenditure rather than a ledger.",
+ "steps": 24,
+ "calls": [
+  {
+   "seconds": 4.8,
+   "prompt_tokens": 662,
+   "cached_tokens": 0,
+   "completion_tokens": 315,
+   "reasoning_tokens": 56
+  },
+  {
+   "seconds": 3.7,
+   "prompt_tokens": 2135,
+   "cached_tokens": 0,
+   "completion_tokens": 308,
+   "reasoning_tokens": 52
+  },
+  {
+   "seconds": 2.5,
+   "prompt_tokens": 3950,
+   "cached_tokens": 640,
+   "completion_tokens": 302,
+   "reasoning_tokens": 49
+  },
+  {
+   "seconds": 2.4,
+   "prompt_tokens": 5354,
+   "cached_tokens": 3840,
+   "completion_tokens": 226,
+   "reasoning_tokens": 153
+  },
+  {
+   "seconds": 4.0,
+   "prompt_tokens": 5913,
+   "cached_tokens": 2048,
+   "completion_tokens": 478,
+   "reasoning_tokens": 223
+  },
+  {
+   "seconds": 3.4,
+   "prompt_tokens": 6986,
+   "cached_tokens": 5248,
+   "completion_tokens": 386,
+   "reasoning_tokens": 130
+  },
+  {
+   "seconds": 9.4,
+   "prompt_tokens": 7953,
+   "cached_tokens": 6912,
+   "completion_tokens": 955,
+   "reasoning_tokens": 839
+  },
+  {
+   "seconds": 4.0,
+   "prompt_tokens": 9346,
+   "cached_tokens": 7936,
+   "completion_tokens": 423,
+   "reasoning_tokens": 230
+  }
+ ],
+ "seconds": 34.2
+}

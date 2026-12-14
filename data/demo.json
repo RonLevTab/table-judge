@@ -1,0 +1,196 @@
+{
+ "marks": [
+  {
+   "who": "DM",
+   "said": "Quick roll call before we go on. I am the Dungeon Master.",
+   "from": 0.0,
+   "to": 4.78
+  },
+  {
+   "who": "Mira",
+   "said": "Mira here. I am playing the cleric tonight.",
+   "from": 5.67,
+   "to": 8.57
+  },
+  {
+   "who": "Theo",
+   "said": "I am Theo, the wizard. I brought snacks, and I would like to set something on fire.",
+   "from": 9.47,
+   "to": 14.88
+  },
+  {
+   "who": "Bram",
+   "said": "This is Bram, the fighter. I have a sword, a shield, and no patience for locked doors.",
+   "from": 15.77,
+   "to": 21.22
+  },
+  {
+   "who": "DM",
+   "said": "The big ghoul lunges at you. Theo, you are up.",
+   "from": 22.12,
+   "to": 25.45
+  },
+  {
+   "who": "Theo",
+   "said": "Fireball on all of them. I am using a third level spell slot.",
+   "from": 26.35,
+   "to": 30.73
+  },
+  {
+   "who": "Bram",
+   "said": "Judge, does Theo still have a third level slot for that?",
+   "from": 31.62,
+   "to": 35.65
+  },
+  {
+   "who": "DM",
+   "said": "All right then, moving on. It is your turn now, Bram.",
+   "from": 36.55,
+   "to": 40.38
+  },
+  {
+   "who": "Bram",
+   "said": "I drink a healing potion as a bonus action, then I attack twice.",
+   "from": 41.27,
+   "to": 46.02
+  },
+  {
+   "who": "Mira",
+   "said": "Judge, is Bram allowed to do that?",
+   "from": 46.92,
+   "to": 49.3
+  }
+ ],
+ "heard": [
+  {
+   "speaker": 3,
+   "who": "DM",
+   "text": "Quick roll call before we go on I Am, the Dungeon Master."
+  },
+  {
+   "speaker": 2,
+   "who": "Mira",
+   "text": "Mira here I am playing the cleric tonight."
+  },
+  {
+   "speaker": 0,
+   "who": "Theo",
+   "text": "I am Theo the wizard I brought snacks and I would like to set something on fire."
+  },
+  {
+   "speaker": 1,
+   "who": "Bram",
+   "text": "This is Bran the fighter I have a sword a shield and no patience for locked doors."
+  },
+  {
+   "speaker": 3,
+   "who": "DM",
+   "text": "The big ghoul lunges at you, Theo. You are up."
+  },
+  {
+   "speaker": 0,
+   "who": "Theo",
+   "text": "Fireball on all of them I am using a third level spell slot."
+  },
+  {
+   "speaker": 1,
+   "who": "Bram",
+   "text": "Judge does Theo still have a third level slot for that."
+  },
+  {
+   "speaker": 3,
+   "who": "DM",
+   "text": "Alright then, moving on, it is your turn now, Bram."
+  },
+  {
+   "speaker": 1,
+   "who": "Bram",
+   "text": "I drink a healing potion as a bonus action, then I attack twice."
+  },
+  {
+   "speaker": 2,
+   "who": "Mira",
+   "text": "Judge's Bram allowed to do that."
+  }
+ ],
+ "rulings": [
+  {
+   "question": "Bram asks: does Theo still have a third level slot for that.",
+   "waiting": false,
+   "after": 7750,
+   "verdict": "no",
+   "why": "Theo is a wizard, and the last Long Rest in the log is at line 6131. Since then he has spent third-level slots on Fireball and Fly, and the only later rest was a Short Rest, which doesn\u2019t restore wizard spell slots.",
+   "quote": "You regain all expended slots when you finish a Long Rest.",
+   "lines": [
+    6131,
+    6236,
+    6495,
+    7526,
+    7746,
+    7749
+   ],
+   "page": 32,
+   "quoted": true,
+   "said_at": null,
+   "seconds": 100.4,
+   "tokens": 507990,
+   "evidence": [
+    {
+     "n": 6131,
+     "text": "DM: You make camp, and you all finish a Long Rest."
+    },
+    {
+     "n": 6236,
+     "text": "Theo: Fireball, right on them."
+    },
+    {
+     "n": 6495,
+     "text": "Theo: Let me use Fly here."
+    },
+    {
+     "n": 7526,
+     "text": "DM: You barricade the door and finish a Short Rest."
+    },
+    {
+     "n": 7746,
+     "text": "Theo: I am Theo the wizard I brought snacks and I would like to set something on fire."
+    },
+    {
+     "n": 7749,
+     "text": "Theo: Fireball on all of them I am using a third level spell slot."
+    }
+   ],
+   "after_line": 6
+  },
+  {
+   "question": "Mira asks: Is Bram allowed to do that.",
+   "waiting": false,
+   "after": 7753,
+   "verdict": "no",
+   "why": "The table's house rule says drinking a potion takes a whole action, not a bonus action. Bram tried to drink a healing potion as a bonus action and then attack twice, so that isn't allowed.",
+   "quote": "At this table, drinking a potion takes your whole action, not a bonus action.",
+   "lines": [
+    1,
+    7752
+   ],
+   "page": null,
+   "quoted": false,
+   "said_at": 1,
+   "seconds": 7.9,
+   "tokens": 508040,
+   "evidence": [
+    {
+     "n": 1,
+     "text": "DM: Before we start, one house rule. At this table, drinking a potion takes your whole action, not a bonus action."
+    },
+    {
+     "n": 7752,
+     "text": "Bram: I drink a healing potion as a bonus action, then I attack twice."
+    }
+   ],
+   "after_line": 9
+  }
+ ],
+ "history": 7743,
+ "characters": 1895247
+}

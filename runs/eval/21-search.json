@@ -1,0 +1,75 @@
+{
+ "kind": "concentration",
+ "question": "Is Theo's Sleep still up, as far as concentration goes?",
+ "truth": "yes",
+ "at": 10302,
+ "verdict": "yes",
+ "why": "Theo's most recent Sleep was cast at log line 10273 (with a 2nd-level slot) during the animated-armour fight. Sleep is a concentration spell (duration Concentration, up to 1 minute). After that casting, Theo took no damage and no Constitution saving throw to maintain concentration was called for, and he cast no other concentration spell (his next action was a staff attack at 10285). The fight ended at 10290, and nothing since then records a rest, a minute elapsing, or the spell ending. So as far as concentration goes, Sleep is still up.",
+ "steps": 24,
+ "calls": [
+  {
+   "seconds": 6.0,
+   "prompt_tokens": 662,
+   "cached_tokens": 0,
+   "completion_tokens": 241,
+   "reasoning_tokens": 47
+  },
+  {
+   "seconds": 3.7,
+   "prompt_tokens": 1686,
+   "cached_tokens": 640,
+   "completion_tokens": 178,
+   "reasoning_tokens": 44
+  },
+  {
+   "seconds": 5.6,
+   "prompt_tokens": 2702,
+   "cached_tokens": 640,
+   "completion_tokens": 301,
+   "reasoning_tokens": 105
+  },
+  {
+   "seconds": 4.5,
+   "prompt_tokens": 3058,
+   "cached_tokens": 2688,
+   "completion_tokens": 232,
+   "reasoning_tokens": 118
+  },
+  {
+   "seconds": 6.1,
+   "prompt_tokens": 4886,
+   "cached_tokens": 0,
+   "completion_tokens": 162,
+   "reasoning_tokens": 29
+  },
+  {
+   "seconds": 23.6,
+   "prompt_tokens": 5953,
+   "cached_tokens": 4864,
+   "completion_tokens": 758,
+   "reasoning_tokens": 535
+  },
+  {
+   "seconds": 18.1,
+   "prompt_tokens": 7227,
+   "cached_tokens": 1664,
+   "completion_tokens": 772,
+   "reasoning_tokens": 530
+  },
+  {
+   "seconds": 20.4,
+   "prompt_tokens": 9485,
+   "cached_tokens": 5888,
+   "completion_tokens": 890,
+   "reasoning_tokens": 695
+  },
+  {
+   "seconds": 13.8,
+   "prompt_tokens": 9755,
+   "cached_tokens": 9472,
+   "completion_tokens": 564,
+   "reasoning_tokens": 388
+  }
+ ],
+ "seconds": 101.8
+}

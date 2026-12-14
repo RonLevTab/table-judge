@@ -1,0 +1,25 @@
+{
+ "kind": "feature",
+ "question": "Can Bram use Action Surge right now?",
+ "truth": "yes",
+ "at": 10302,
+ "verdict": "yes",
+ "why": "Bram used Action Surge at line 9061, then the party took Short Rests (including line 9889), which recharge it; he hasn't used it again since. Assuming it's his turn, he can use it now.",
+ "quote": "Once you use this feature, you can\u2019t do so again until you finish a Short or Long Rest.",
+ "lines": [
+  9061,
+  9274,
+  9889
+ ],
+ "page": 48,
+ "quoted": true,
+ "seconds": 35.4,
+ "calls": [
+  {
+   "prompt_tokens": 558544,
+   "cached_tokens": 558464,
+   "completion_tokens": 1851,
+   "reasoning_tokens": 1754
+  }
+ ]
+}

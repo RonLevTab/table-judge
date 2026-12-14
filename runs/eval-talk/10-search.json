@@ -1,0 +1,89 @@
+{
+ "kind": "feature",
+ "question": "Can Bram use Action Surge right now?",
+ "truth": "no",
+ "at": 7148,
+ "verdict": "no",
+ "why": "Bram already spent Action Surge in this fight (log line 6946, \"Action Surge! I swing again.\"), and there has been no Short or Long Rest since then (no rest appears anywhere after that point in the log). Action Surge can't be used again until a Short or Long Rest (SRD: \"Once you use this feature, you can't do so again until you finish a Short or Long Rest\"). The fight at lines 7098\u20137136 also ended without a rest, so he is still spent.",
+ "steps": 22,
+ "calls": [
+  {
+   "seconds": 2.6,
+   "prompt_tokens": 658,
+   "cached_tokens": 640,
+   "completion_tokens": 227,
+   "reasoning_tokens": 48
+  },
+  {
+   "seconds": 1.7,
+   "prompt_tokens": 2177,
+   "cached_tokens": 640,
+   "completion_tokens": 172,
+   "reasoning_tokens": 39
+  },
+  {
+   "seconds": 1.9,
+   "prompt_tokens": 2893,
+   "cached_tokens": 0,
+   "completion_tokens": 160,
+   "reasoning_tokens": 25
+  },
+  {
+   "seconds": 2.9,
+   "prompt_tokens": 3051,
+   "cached_tokens": 2176,
+   "completion_tokens": 206,
+   "reasoning_tokens": 73
+  },
+  {
+   "seconds": 5.2,
+   "prompt_tokens": 3733,
+   "cached_tokens": 640,
+   "completion_tokens": 323,
+   "reasoning_tokens": 172
+  },
+  {
+   "seconds": 2.2,
+   "prompt_tokens": 3907,
+   "cached_tokens": 2944,
+   "completion_tokens": 194,
+   "reasoning_tokens": 63
+  },
+  {
+   "seconds": 2.6,
+   "prompt_tokens": 4061,
+   "cached_tokens": 3840,
+   "completion_tokens": 196,
+   "reasoning_tokens": 29
+  },
+  {
+   "seconds": 2.1,
+   "prompt_tokens": 4251,
+   "cached_tokens": 640,
+   "completion_tokens": 150,
+   "reasoning_tokens": 19
+  },
+  {
+   "seconds": 3.2,
+   "prompt_tokens": 4953,
+   "cached_tokens": 3968,
+   "completion_tokens": 212,
+   "reasoning_tokens": 79
+  },
+  {
+   "seconds": 3.5,
+   "prompt_tokens": 5224,
+   "cached_tokens": 4224,
+   "completion_tokens": 338,
+   "reasoning_tokens": 205
+  },
+  {
+   "seconds": 3.4,
+   "prompt_tokens": 5408,
+   "cached_tokens": 0,
+   "completion_tokens": 232,
+   "reasoning_tokens": 67
+  }
+ ],
+ "seconds": 31.3
+}

@@ -1,0 +1,82 @@
+{
+ "kind": "feature",
+ "question": "Can Bram use Action Surge right now?",
+ "truth": "no",
+ "at": 9140,
+ "verdict": "no",
+ "why": "Action Surge is once per Short or Long Rest (SRD 5.2.1, Fighter level 2: \"Once you use this feature, you can't do so again until you finish a Short or Long Rest\"). The last rest in the log was the long rest at line 8390 (\"you sleep the whole night through and wake up fresh\"), and since then Bram spent his Action Surge in the fight at line 8982. No short or long rest has happened since (lines 9015-9140 are just exploration and a second fight, where Bram used Second Wind at 9108 but no Surge). So the use is still expended and he cannot Surge right now.",
+ "steps": 24,
+ "calls": [
+  {
+   "seconds": 4.2,
+   "prompt_tokens": 658,
+   "cached_tokens": 0,
+   "completion_tokens": 200,
+   "reasoning_tokens": 66
+  },
+  {
+   "seconds": 2.9,
+   "prompt_tokens": 1620,
+   "cached_tokens": 0,
+   "completion_tokens": 169,
+   "reasoning_tokens": 36
+  },
+  {
+   "seconds": 5.0,
+   "prompt_tokens": 1776,
+   "cached_tokens": 0,
+   "completion_tokens": 161,
+   "reasoning_tokens": 29
+  },
+  {
+   "seconds": 4.5,
+   "prompt_tokens": 2716,
+   "cached_tokens": 0,
+   "completion_tokens": 268,
+   "reasoning_tokens": 92
+  },
+  {
+   "seconds": 6.2,
+   "prompt_tokens": 4018,
+   "cached_tokens": 2688,
+   "completion_tokens": 342,
+   "reasoning_tokens": 150
+  },
+  {
+   "seconds": 7.7,
+   "prompt_tokens": 6001,
+   "cached_tokens": 0,
+   "completion_tokens": 316,
+   "reasoning_tokens": 184
+  },
+  {
+   "seconds": 8.2,
+   "prompt_tokens": 6288,
+   "cached_tokens": 5888,
+   "completion_tokens": 385,
+   "reasoning_tokens": 129
+  },
+  {
+   "seconds": 10.7,
+   "prompt_tokens": 7184,
+   "cached_tokens": 6272,
+   "completion_tokens": 497,
+   "reasoning_tokens": 305
+  },
+  {
+   "seconds": 10.4,
+   "prompt_tokens": 8052,
+   "cached_tokens": 7168,
+   "completion_tokens": 503,
+   "reasoning_tokens": 369
+  },
+  {
+   "seconds": 5.5,
+   "prompt_tokens": 8944,
+   "cached_tokens": 3968,
+   "completion_tokens": 390,
+   "reasoning_tokens": 193
+  }
+ ],
+ "seconds": 65.3
+}

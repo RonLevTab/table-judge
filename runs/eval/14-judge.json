@@ -1,0 +1,27 @@
+{
+ "kind": "slots",
+ "question": "Does Mira still have a level 3 spell slot to spend?",
+ "truth": "no",
+ "at": 8189,
+ "verdict": "no",
+ "why": "The last Long Rest was at line 6249; since then Mira spent level 3 slots on Aid (6342) and Guiding Bolt (7479), and the later Short Rest (7690) restores no spell slots. She later says she is out of the good stuff (7834).",
+ "quote": "You regain all expended slots when you finish a Long Rest.",
+ "lines": [
+  6249,
+  6342,
+  7479,
+  7690,
+  7834
+ ],
+ "page": 32,
+ "quoted": true,
+ "seconds": 83.5,
+ "calls": [
+  {
+   "prompt_tokens": 516439,
+   "cached_tokens": 516352,
+   "completion_tokens": 5000,
+   "reasoning_tokens": 4895
+  }
+ ]
+}

@@ -1,0 +1,24 @@
+{
+ "kind": "concentration",
+ "question": "Is Mira's Spirit Guardians still up, as far as concentration goes?",
+ "truth": "no",
+ "at": 10302,
+ "verdict": "no",
+ "why": "Mira last cast Spirit Guardians at line 9594, then later started casting Hold Person at line 9733, which is also a Concentration spell. Starting a new Concentration effect ends the old one.",
+ "quote": "You lose Concentration on an effect the moment you start casting a spell that requires Concentration or activate another effect that requires Concentration.",
+ "lines": [
+  9594,
+  9733
+ ],
+ "page": 179,
+ "quoted": true,
+ "seconds": 24.5,
+ "calls": [
+  {
+   "prompt_tokens": 558549,
+   "cached_tokens": 558464,
+   "completion_tokens": 1131,
+   "reasoning_tokens": 1032
+  }
+ ]
+}

@@ -1,0 +1,68 @@
+{
+ "kind": "feature",
+ "question": "Can Bram use Second Wind right now?",
+ "truth": "yes",
+ "at": 6059,
+ "verdict": "yes",
+ "why": "Bram last used Second Wind at log line 5603 (\"I catch my breath with Second Wind\"), and the party then finished a Short Rest at line 5628. Per the Fighter's Second Wind feature (SRD 5.2.1, rules lines 4073\u20134076), one expended use is regained on a Short Rest (all uses on a Long Rest), and he has not spent any use since that rest. Nothing in the log shows him incapacitated or under a condition that would block using the feature, and the only table house rule on record (line 1) concerns potions, not Second Wind. So he has at least one use available and can use Second Wind as a Bonus Action right now (on his turn), regaining 1d10 + Fighter level HP.",
+ "steps": 21,
+ "calls": [
+  {
+   "seconds": 3.1,
+   "prompt_tokens": 657,
+   "cached_tokens": 0,
+   "completion_tokens": 298,
+   "reasoning_tokens": 121
+  },
+  {
+   "seconds": 3.4,
+   "prompt_tokens": 2849,
+   "cached_tokens": 0,
+   "completion_tokens": 244,
+   "reasoning_tokens": 49
+  },
+  {
+   "seconds": 2.8,
+   "prompt_tokens": 4218,
+   "cached_tokens": 0,
+   "completion_tokens": 329,
+   "reasoning_tokens": 151
+  },
+  {
+   "seconds": 3.3,
+   "prompt_tokens": 5130,
+   "cached_tokens": 4096,
+   "completion_tokens": 348,
+   "reasoning_tokens": 153
+  },
+  {
+   "seconds": 4.8,
+   "prompt_tokens": 6772,
+   "cached_tokens": 2816,
+   "completion_tokens": 351,
+   "reasoning_tokens": 218
+  },
+  {
+   "seconds": 4.1,
+   "prompt_tokens": 8224,
+   "cached_tokens": 0,
+   "completion_tokens": 311,
+   "reasoning_tokens": 196
+  },
+  {
+   "seconds": 9.7,
+   "prompt_tokens": 10754,
+   "cached_tokens": 6656,
+   "completion_tokens": 717,
+   "reasoning_tokens": 488
+  },
+  {
+   "seconds": 8.5,
+   "prompt_tokens": 12242,
+   "cached_tokens": 10752,
+   "completion_tokens": 454,
+   "reasoning_tokens": 237
+  }
+ ],
+ "seconds": 39.7
+}

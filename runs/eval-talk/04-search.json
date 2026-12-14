@@ -1,0 +1,61 @@
+{
+ "kind": "house",
+ "question": "Can Bram drink a healing potion as a bonus action?",
+ "truth": "no",
+ "at": 6013,
+ "verdict": "yes",
+ "why": "Under the SRD rules, drinking a potion takes a Bonus Action: \"Drinking a potion or administering it to another creature requires a Bonus Action\" (Using a Potion), and the Potion of Healing entry says \"As a Bonus Action, you can drink it or administer it to another creature within 5 feet of yourself.\" I searched the campaign log for any table house rule about potions or bonus actions and found none that changes this (the only bonus-action uses in play were Bram's Second Wind), so the written rule stands: yes, Bram can drink a healing potion as a Bonus Action.",
+ "steps": 22,
+ "calls": [
+  {
+   "seconds": 9.7,
+   "prompt_tokens": 661,
+   "cached_tokens": 0,
+   "completion_tokens": 353,
+   "reasoning_tokens": 111
+  },
+  {
+   "seconds": 8.1,
+   "prompt_tokens": 2297,
+   "cached_tokens": 0,
+   "completion_tokens": 282,
+   "reasoning_tokens": 26
+  },
+  {
+   "seconds": 4.5,
+   "prompt_tokens": 3084,
+   "cached_tokens": 640,
+   "completion_tokens": 165,
+   "reasoning_tokens": 66
+  },
+  {
+   "seconds": 7.4,
+   "prompt_tokens": 4950,
+   "cached_tokens": 3072,
+   "completion_tokens": 224,
+   "reasoning_tokens": 44
+  },
+  {
+   "seconds": 9.0,
+   "prompt_tokens": 6786,
+   "cached_tokens": 4864,
+   "completion_tokens": 435,
+   "reasoning_tokens": 181
+  },
+  {
+   "seconds": 7.5,
+   "prompt_tokens": 7779,
+   "cached_tokens": 6784,
+   "completion_tokens": 420,
+   "reasoning_tokens": 164
+  },
+  {
+   "seconds": 7.0,
+   "prompt_tokens": 8751,
+   "cached_tokens": 7680,
+   "completion_tokens": 349,
+   "reasoning_tokens": 171
+  }
+ ],
+ "seconds": 53.2
+}
