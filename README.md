@@ -6,7 +6,7 @@ Halfway through a session someone casts a spell, and nobody can remember whether
 house rule you agreed on weeks ago. Table Judge has been listening. It answers **Yes**, **No** or **Can't tell**,
 says why, quotes the rule with its page number, and points to the moments in your own game that decide it.
 
-**[Watch the two-minute demo](web/media/table-judge.mp4)** (sound on; every voice in it is AI-generated).
+**[Watch the two-minute demo (voices: elevenlabs.io)](web/media/table-judge.mp4)** (sound on; every voice is AI-generated).
 
 Built for the SubQ Contextmaxxing contest. Plays with Dungeons & Dragons' free rules (SRD 5.2.1).
 
@@ -105,8 +105,9 @@ accident. The app stops after $1.90 of use; set `TABLEJUDGE_BUDGET` to change th
 - **Rulings are written by AI and can be wrong.** Your game master decides.
 - **It is not instant.** A ruling usually takes half a minute to a minute, sometimes longer.
 - **Hearing is not perfect.** Words get misheard and two similar voices can be taken for one.
-- Every voice in the demo video is **AI-generated**; no person was recorded. The video and replay use ElevenLabs
-  voices (elevenlabs.io). The app itself speaks with a free Kokoro voice through Moonshine.
+- Every voice in the demo video is **AI-generated**; no person was recorded. They are ElevenLabs voices
+  (elevenlabs.io), made on the free plan for non-commercial use, so the code licence does not cover them. The replay
+  page in `site/` is silent. The app itself speaks with a free Kokoro voice through Moonshine.
 
 ## Credits
 

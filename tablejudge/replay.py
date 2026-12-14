@@ -1,6 +1,8 @@
 """Cut the recorded demo down to the scene itself, for the replay website.
 
-    python -m tablejudge.replay     # web/timeline.js and runs/audio/video.wav -> site/data.js and site/replay.mp3
+    python -m tablejudge.replay     # web/timeline.js -> site/data.js and site/replay.mp3
+
+The recorded voices are for the videos only, so replay.mp3 is silence that the page uses as its clock.
 """
 
 from __future__ import annotations
@@ -31,13 +33,11 @@ def main() -> None:
             if e["type"] == "ruling":
                 moved["question"] = next(asked)["question"]
             kept.append(moved)
-    credit = next(e for e in events if e["type"] == "end").get("credit", "")
-    data = {"duration": round(end - start, 2), "earlier": earlier["lines"], "tokens": earlier["tokens"], "credit": credit,
-            "events": kept}
+    data = {"duration": round(end - start, 2), "earlier": earlier["lines"], "tokens": earlier["tokens"],
+            "credit": "This replay is silent. The video has the voices.", "events": kept}
     (SITE / "data.js").write_text("window.REPLAY = " + json.dumps(data) + ";\n", encoding="utf-8", newline="\n")
-    subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-ss", str(start), "-t", str(end - start),
-                    "-i", str(ROOT / "runs" / "audio" / "video.wav"), "-af", "loudnorm=I=-16:TP=-1.5:LRA=11",
-                    "-ar", "44100", "-b:a", "96k", str(SITE / "replay.mp3")], check=True)
+    subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-f", "lavfi", "-i", "anullsrc=r=22050:cl=mono",
+                    "-t", str(data["duration"]), "-b:a", "16k", str(SITE / "replay.mp3")], check=True)
     shutil.copy(ROOT / "web" / "media" / "table-judge.mp4", SITE / "table-judge.mp4")
     print(f"{data['duration']:.0f} seconds, {len(kept)} events")
 
