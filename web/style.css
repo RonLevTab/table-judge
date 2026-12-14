@@ -255,8 +255,8 @@ cite { display: block; margin-top: 6px; font-size: 13px; font-style: normal; col
 figcaption { margin-bottom: 14px; }
 #talk li { display: grid; grid-template-columns: 76px minmax(0, 1fr) 44px; gap: 12px; align-items: center; padding: 7px 0; }
 #talk b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#talk i { display: block; height: 14px; border-radius: 0 4px 4px 0; background: var(--accent); width: var(--w); min-width: 2px;
-  transition: width .6s var(--arrive); }
+#talk i { display: block; height: 14px; background: var(--accent); /* grows by being uncovered, not by being resized */
+  clip-path: inset(0 calc(100% - max(var(--w), 2px)) 0 0 round 0 4px 4px 0); transition: clip-path .6s var(--arrive); }
 #talk span { text-align: right; color: var(--text-2); font-variant-numeric: tabular-nums; }
 #calls li { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); }
 #calls .mark { width: 24px; height: 24px; }
