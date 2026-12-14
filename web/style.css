@@ -312,6 +312,7 @@ select { min-width: 0; max-width: 100%; font-weight: 600; cursor: pointer; }
 .seat .record { width: 28px; height: 28px; padding: 0; display: grid; place-items: center; justify-self: end; border: 0; cursor: pointer;
   color: #fff; background: var(--accent); }
 .seat .record svg { width: 16px; height: 16px; }
+#lessonhint { font-size: 21px; font-weight: 600; line-height: 1.4; text-align: center; }
 #lessonwave { width: 100%; margin: 6px 0; }
 #lessonstate { min-height: 24px; font-weight: 600; text-align: center; }
 .unseen { position: absolute; opacity: 0; width: 1px; height: 1px; }

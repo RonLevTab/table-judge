@@ -351,8 +351,8 @@
 
   // Learning a voice: the player says a sentence, and the voice that says it takes their name.
   async function learn(name) {
-    $("lessontitle").textContent = `${name}, say something`;
-    $("lessonhint").textContent = `One full sentence, with only ${name} speaking. For example: “I am ${name}, and I am ready to roll the dice.”`;
+    $("lessontitle").textContent = `${name}, read this aloud`;
+    $("lessonhint").textContent = `“I am ${name}, and I am ready to roll the dice.”`;  // the only thing to read
     $("lessonstate").textContent = "Getting ready…";
     $("lessonclose").textContent = "Skip";
     lesson = -1;
