@@ -39,7 +39,7 @@
   function say() {
     if (listening === null) return;
     const now = micError ? micError : starting ? "Starting the microphone. The first time can take a minute."
-      : !listening ? "Microphone off. Turn it on, or type your question."
+      : !listening ? "Microphone off. Press the mic, or type your question."
       : words ? `“${words}”` : target > 0.3 ? "Hearing you…" : "Listening. Say “Judge, …” to ask.";
     if ($("saying").textContent !== now) $("saying").textContent = now;
   }
@@ -267,7 +267,9 @@
     ({ listening, starting, mic_error: micError, stats } = state);
     $("ears").classList.toggle("off", !listening);
     $("mic").disabled = starting;
-    $("mic").textContent = starting ? "Starting…" : listening ? "Turn off microphone" : "Turn on microphone";
+    const mic = starting ? "Starting the microphone" : listening ? "Turn off microphone" : "Turn on microphone";
+    $("mic").setAttribute("aria-label", mic);  // the button is only an icon: this is its name
+    $("mic").title = mic;
     say();
     $("quiet").hidden = state.lines.length > 0;
     roster = state.roster;
