@@ -15,30 +15,107 @@ Built for the SubQ Contextmaxxing contest. Plays with Dungeons & Dragons' free r
 D&D's free rules are built in. In the app you can also:
 
 - **Use another game's rulebook:** choose a PDF or text file, or paste a link to a web page. Only that one page is
-  read, not the pages it links to. Scanned books cannot be read. Each game keeps its own log, and "Back to D&D" brings
-  yours back. PDFs need `pdftotext` (part of Poppler; Git for Windows includes it).
+  read, not the pages it links to. Scanned books cannot be read. Each game keeps its own log, and **Change game**
+  brings any of them back. PDFs need `pdftotext` (part of Poppler; Git for Windows includes it).
 - **Add an earlier session:** a text file with one `Name: words` line for each thing said. **Save the log** after a game
   and add it next time.
   The saved log keeps the time each line was said, so a ruling can show when its proof happened. The log is kept only while the app is running, so save it before you close.
 
 The test results below are for D&D only. Other games have not been measured.
 
-## On the page
+## A tour of the page
 
-- **Game and players first:** change the game or upload its rulebook.
-- **Rules for tonight:** write a house rule under the table. It goes into the log, where the judge reads it like one
-  said aloud.
-- **Players:** add each player and their character. When a player says who they are, their voice is matched to
-  that name; click it to correct it.
-- **At the table:** turn the microphone on or off. It is the computer's default microphone, one for the whole
-  table. A band under the table runs the latest moves and rulings.
-- **The game in numbers:** game nights, hours of play, tokens read for each question, who did the talking and how
-  the judge ruled.
-- **Game report:** SubQ Savant reads the whole game and writes what happened, each player's highlight, the stars it
-  picks and what each character has left, and you can download it. A star's quote is shown only if those words are in
-  the log. On the demonstration game it read 508K tokens in 101 seconds, for
-  about 5 US cents. Its spell slot, feature and magic item counts matched the campaign's own; it could not name one
-  spell a player was still concentrating on. That is one run, not a measurement.
+The pictures show the demonstration game: a made-up campaign, spoken by computer voices.
+
+| Part of the page | What SubQ Savant does there |
+| --- | --- |
+| Game and players | Nothing yet: what you choose here is what gets sent with each question |
+| At the table | Reads the rulebook and the whole log, and rules on your question |
+| Rules for tonight | Reads written and spoken house rules, and lists those it finds in the log |
+| Latest | Nothing: built from the log and the rulings already made |
+| Badges | Picks three of them: the stars in the game report |
+| The game in numbers, and game memory | Writes notes on older sessions when the game grows too long to send whole |
+| Game report | Reads everything and writes the night up |
+
+### Game and players
+
+![The game's name, a Change game button, and the players at the table](docs/images/setup.png)
+
+Choose the game or upload its rulebook (**Change game**), bring in earlier sessions, and add each player and their
+character. When a player says who they are ("I am Theo, the wizard"), their voice is matched to that name.
+
+**SubQ:** nothing is sent from here. The chosen rulebook goes into every later request, and the player list is put
+after the log, so the judge knows who plays what.
+
+### At the table
+
+![The microphone, what was said, and the judge's ruling with its proof](docs/images/table.png)
+
+Moonshine listens on your computer and writes down who said what. Say "Judge, ...?" or type the question. The answer is
+**Yes**, **No** or **Can't tell**, with the reason, the sentence that decides it and the moments in your game behind it.
+
+**SubQ:** one request to `subq-savant-1.4`, holding the whole rulebook, every line of the log with its number, and the
+question. It answers in a fixed JSON shape: `verdict`, `why`, `quote` and `lines`. The code then checks that the quote
+is really in the rulebook, or was really said at the table, before the page highlights it. The rulebook and log come
+first in the request, so after the first question they are read from SubQ's cache: on the demonstration game about
+508K tokens, usually under a minute and under 1 US cent. Audio never leaves your computer.
+
+### Rules for tonight
+
+![House rules, written down or heard at the table](docs/images/rules.png)
+
+Write a house rule, or just say it while playing. A house rule beats the printed one.
+
+**SubQ:** a written rule is added to the log, where Savant reads it like one said aloud. Rules said at the table are
+listed here once a game report has found them.
+
+### Latest
+
+![A band running the latest moves and rulings](docs/images/latest.png)
+
+The last moves and rulings run across the page, so someone who stepped out can catch up.
+
+**SubQ:** no request. The app builds it from the log; the words of a ruling are the ones Savant already gave.
+
+### Badges
+
+![One row of badges for each player, collected or still to get](docs/images/badges.png)
+
+Each player collects badges as the game goes: **Rules hawk** (asked the judge), **Sharp eye** (asked about a move that
+turned out not to be allowed), **Regular** (played five game nights), and three awards: **Star of the night**,
+**Boldest move** and **Best line**. Badges not yet collected show how to get them.
+
+**SubQ:** the first three are counted by the app's own code from the log and the rulings. The three awards are the
+stars Savant picks when it writes the game report.
+
+### The game in numbers, and game memory
+
+![Game nights, hours, badges, who talked, how the judge ruled, and a meter of what Savant reads](docs/images/numbers.png)
+
+Below the counts, **Game memory** shows how much of Savant's 4M-token window the next question will take, split into
+the rulebook, earlier sessions and tonight.
+
+**SubQ:** the counts need no request. Past 80% full, and before the next question, Savant writes notes on the older
+sessions: house rules in their own words, everything each character has used up, and open threads. The notes are then
+sent in place of those lines. The latest two game nights are always sent word for word, and the whole log is still
+kept and saved. You can also do it by hand with **Summarize older sessions now**, and go back with **Send the whole log
+again**. Notes can lose detail, so the app does this only when it has to. In a test on the demonstration game, notes
+replaced 6,133 lines (508K tokens became 399K), and both questions asked afterwards, about the wizard's last spell slot
+and the potion house rule, were answered correctly. Two questions are a check, not a measurement.
+
+### Game report
+
+![The report: stars, each player's highlight, and what each character has left](docs/images/report.png)
+
+A summary of where the game stands, three stars Savant picks, each player's highlight and what their character has
+left. The download also holds what happened tonight, in order, the house rules and everything each player has used up.
+
+**SubQ:** one request with the same rulebook and log, asking for a fixed JSON shape and more reasoning than a ruling
+gets. It is told what the judge already ruled tonight, and to list every spell and feature used before counting what is
+left. A star's quote is shown only if the code finds those words in the log. On the demonstration game it read 508K tokens;
+our runs took 100 to 340 seconds, and cost about 1 US cent with the rules and log already in SubQ's cache (about 6
+cents without). The last run's spell slot, feature and magic item counts matched the campaign's own records. An earlier
+version of the instructions got a count wrong, so check what matters.
 
 ## How it works
 
@@ -53,8 +130,8 @@ The test results below are for D&D only. Other games have not been measured.
 ## How SubQ Savant is used
 
 Every question goes to `subq-savant-1.4` as **one request of about half a million tokens**: the 364-page rulebook (1.4 million
-characters) plus every line said so far (about 750,000 characters in the tests). Nothing is searched, ranked or
-summarised beforehand. An answer such as "you have no third-level slot left" comes from counting what was used since
+characters) plus every line said so far (about 750,000 characters in the tests). Nothing is searched or ranked
+beforehand, and nothing is summarized until a game has filled 80% of the 4M-token window. An answer such as "you have no third-level slot left" comes from counting what was used since
 the last time you slept, somewhere among thousands of lines, and a house rule said once on the first night has to
 beat the printed rule.
 
