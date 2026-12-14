@@ -33,9 +33,9 @@ def load_key() -> str:
     if path.exists():
         for line in path.read_text(encoding="utf-8-sig").splitlines():
             name, sep, value = line.strip().partition("=")
-            if sep and name == "SUBQ_API_KEY":
-                return value.strip().strip('"').strip("'")
-    raise SystemExit("Set SUBQ_API_KEY, or SUBQ_ENV_FILE to a file that holds it.")
+            if sep and name == "SUBQ_API_KEY" and (key := value.strip().strip('"').strip("'")):
+                return key
+    raise SubQError("no API key: copy .env.example to .env and put your SubQ key after SUBQ_API_KEY=")
 
 
 def cost(usage: dict) -> float:

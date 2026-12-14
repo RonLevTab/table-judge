@@ -66,12 +66,15 @@ Both logs are machine-written games, not recordings of real tables. Every answer
 ```bash
 python -m venv .venv
 .venv/Scripts/pip install -r requirements.txt        # .venv/bin/pip on macOS and Linux
-export SUBQ_API_KEY=your-key                          # your own key; it stays in this program
+cp .env.example .env                                  # then put your own SubQ key in .env
 .venv/Scripts/python -m lawyer.app --history data/demo-history.txt
 ```
 
 Open http://127.0.0.1:8770. The first run downloads Moonshine's English models. `--no-mic` lets you type questions
 without a microphone. Leave out `--history` to start a new campaign.
+
+Your key is read on your own computer and sent only to SubQ. Git ignores `.env`, so it cannot be published by
+accident. The app stops after $1.90 of use; set `LAWYER_BUDGET` to change that.
 
 - Test the code: `pip install pytest`, then `python -m pytest tests`
 - Repeat the measurement: `python -m lawyer.run judge`, `python -m lawyer.run search`, then the same with `talk`

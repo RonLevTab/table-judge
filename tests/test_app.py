@@ -1,6 +1,8 @@
 """What the app makes of what it hears, and what the quote check accepts."""
 
-from lawyer import judge, rules
+import pytest
+
+from lawyer import judge, rules, subq
 from lawyer.app import CALL, Session, introduced, local
 
 
@@ -55,3 +57,14 @@ def test_a_house_rule_is_shown_as_said_at_the_table():
     log = ["DM: One house rule. A potion takes your whole action."]
     ruling = judge.check({"quote": "A potion takes your whole action.", "lines": [1, 9]}, log)
     assert (ruling["quoted"], ruling["said_at"], ruling["lines"]) == (False, 1, [1])
+
+
+def test_the_key_comes_from_env_and_an_empty_one_is_reported(tmp_path, monkeypatch):
+    env = tmp_path / ".env"
+    monkeypatch.delenv("SUBQ_API_KEY", raising=False)
+    monkeypatch.setenv("SUBQ_ENV_FILE", str(env))
+    env.write_text("# a comment\nSUBQ_API_KEY=\n", encoding="utf-8")
+    with pytest.raises(subq.SubQError, match="no API key"):
+        subq.load_key()
+    env.write_text("SUBQ_API_KEY=not-a-real-key\n", encoding="utf-8")
+    assert subq.load_key() == "not-a-real-key"
