@@ -38,6 +38,36 @@ SCHEMA = {"type": "json_schema", "json_schema": {"name": "ruling", "strict": Tru
                    "quote": {"type": "string"}, "lines": {"type": "array", "items": {"type": "integer"}}}}}}
 
 
+# The report is asked after the same rules and log as a ruling, so that it reads them from the cache.
+REPORT = """=== REPORT, asked now ===
+This time it is not a ruling. Write the game report for the table. Tonight is everything from log line {first} on; \
+what comes before is earlier play. Say only what the log and the rules support, and where they do not settle \
+something, say so instead of guessing. Work out what each character has left from the whole log, counting only \
+what was used since the rest that gives it back.
+
+Answer with JSON:
+summary: three or four plain sentences: where the game stands and what happened tonight;
+tonight: what happened tonight, in order, one short sentence each (at most 8);
+players: each player character, with "name", "did" (what they did tonight, one sentence) and "left" \
+(spell slots, features, items and conditions as they stand now, one or two sentences);
+house_rules: the house rules in force, one sentence each;
+remember: what to pick up next time (at most 5).
+No line numbers in any of the text."""
+
+ANY_GAME_REPORT = REPORT.replace(
+    "counting only what was used since the rest that gives it back", "counting what has been used up").replace(
+    "spell slots, features, items and conditions", "what they hold, what they have used up and what affects them")
+
+_STRINGS = {"type": "array", "items": {"type": "string"}}
+_PLAYER = {"type": "object", "additionalProperties": False, "required": ["name", "did", "left"],
+           "properties": {key: {"type": "string"} for key in ("name", "did", "left")}}
+REPORT_SCHEMA = {"type": "json_schema", "json_schema": {"name": "report", "strict": True, "schema": {
+    "type": "object", "additionalProperties": False,
+    "required": ["summary", "tonight", "players", "house_rules", "remember"],
+    "properties": {"summary": {"type": "string"}, "tonight": _STRINGS, "players": {"type": "array", "items": _PLAYER},
+                   "house_rules": _STRINGS, "remember": _STRINGS}}}}
+
+
 def numbered(log: list[str]) -> str:
     return "\n".join(f"{n}. {line}" for n, line in enumerate(log, 1))
 
@@ -63,12 +93,28 @@ def check(ruling: dict, log: list[str], book: rules.Book | None = None) -> dict:
     return ruling
 
 
+def _cache(book: rules.Book) -> str:
+    return f"tablejudge-{hashlib.sha256(book.text[:2000].encode()).hexdigest()[:24]}"
+
+
+def report(client, log: list[str], first: int, book: rules.Book | None = None, *, effort: str = "medium") -> dict:
+    """The game so far, told by the model that has read all of it. Raises ValueError if it cannot be read."""
+    book = book or rules.dnd()
+    asked = (REPORT if book.builtin else ANY_GAME_REPORT).replace("{first}", str(first))
+    out = client.chat([*messages(log, "", book)[:2], {"role": "user", "content": asked}], tag="report",
+                      response_format=REPORT_SCHEMA, effort=effort, max_tokens=32000, cache_key=_cache(book))
+    try:
+        written = json.loads(out["content"])
+    except json.JSONDecodeError as exc:
+        raise ValueError("the answer could not be read") from exc
+    return written | {"seconds": out["seconds"], "tokens": out["usage"].get("prompt_tokens")}
+
+
 def ask(client, log: list[str], question: str, *, effort: str = "low", tag: str = "judge",
         book: rules.Book | None = None) -> dict:
     book = book or rules.dnd()
-    key = hashlib.sha256(book.text[:2000].encode()).hexdigest()[:24]
     out = client.chat(messages(log, question, book), tag=tag, response_format=SCHEMA, effort=effort,
-                      max_tokens=32000, cache_key=f"tablejudge-{key}")
+                      max_tokens=32000, cache_key=_cache(book))
     try:
         ruling = json.loads(out["content"])
     except json.JSONDecodeError:

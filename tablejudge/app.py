@@ -16,6 +16,7 @@ import json
 import re
 import threading
 import time
+from collections import Counter
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -47,8 +48,25 @@ def introduced(text: str) -> str | None:
     return None
 
 
+RULE = "Table rule"  # who a rule written down by hand is from, in the log
+CHARS_PER_TOKEN = 3.73  # measured on the demonstration's requests
+
+
 def speakers_in(lines: list[str]) -> set[str]:
-    return {line.split(":", 1)[0] for line in lines if ":" in line}
+    return {line.split(":", 1)[0] for line in lines if ":" in line} - {RULE}
+
+
+def amount(tokens: float) -> str:
+    return f"{tokens / 1000:.0f}K" if tokens >= 1000 else f"{tokens:.0f}"
+
+
+def played(times: list[str | None]) -> tuple[int, int]:
+    """Game nights in these times, and the minutes played: each night from its first line to its last."""
+    nights: dict[str, list[int]] = {}
+    for when in times:
+        if when:
+            nights.setdefault(when[:10], []).append(int(when[11:13]) * 60 + int(when[14:16]))
+    return len(nights), sum(max(x) - min(x) for x in nights.values())
 
 
 # A saved log keeps when each line was said, in front of it: "[2026-12-14 20:14] Theo: I cast Web."
@@ -75,6 +93,10 @@ class Session:
         self.live: list[dict] = []  # {id, speaker, text, when}
         self.names: dict[int, str] = {}  # names typed in by hand
         self.rulings: list[dict] = []
+        self.report: dict | None = None
+        self.books = {self.book.title: self.book}  # every game loaded, for the menu
+        self.written = 0  # rules written by hand, to number them
+        self.counted: tuple = (None, Counter())  # words said by each speaker in earlier sessions
         self.shelf: dict[str, tuple] = {}  # the games put away, so that switching back loses nothing
         self.lock = threading.Lock()
         self.client = None
@@ -85,10 +107,12 @@ class Session:
     def use(self, book: rules.Book) -> None:
         """Change games. Each game keeps its own log; a game not seen before starts with an empty one."""
         with self.lock:
-            self.shelf[self.book.title] = (self.history, self.live, self.names, self.rulings, self.known, self.when)
+            self.shelf[self.book.title] = (self.history, self.live, self.names, self.rulings, self.known, self.when,
+                                           self.report)
+            self.books[book.title] = book
             self.book = book
-            self.history, self.live, self.names, self.rulings, self.known, self.when = self.shelf.pop(
-                book.title, ([], [], {}, [], set(), []))
+            self.history, self.live, self.names, self.rulings, self.known, self.when, self.report = self.shelf.pop(
+                book.title, ([], [], {}, [], set(), [], None))
 
     def add_session(self, text: str) -> int:
         """Lines of an earlier session, one 'Name: words' each, placed before what has been said today."""
@@ -104,6 +128,23 @@ class Session:
             self.known = self.known | speakers_in(said)
         return len(lines)
 
+    def add_rule(self, text: str) -> None:
+        """A house rule written down by hand. It goes into the log, where the judge reads it like one said aloud."""
+        text = " ".join(text.split())[:300]
+        if not text:
+            raise ValueError("Write the rule first.")
+        with self.lock:
+            self.written += 1
+            self.live.append({"id": -self.written, "speaker": None, "who": RULE, "text": text, "when": now()})
+
+    def rules_written(self) -> list[dict]:
+        earlier = [{"text": line.partition(": ")[2], "when": when}
+                   for line, when in zip(self.history, self.when) if line.startswith(f"{RULE}: ")]
+        return earlier + [{"text": x["text"], "when": x["when"]} for x in self.live if x.get("who") == RULE]
+
+    def who(self, x: dict) -> str:
+        return x.get("who") or self.name(x["speaker"])
+
     def name(self, speaker: int | None) -> str:
         if speaker is None:
             return "Someone"
@@ -117,7 +158,7 @@ class Session:
 
     def log(self) -> list[str]:
         with self.lock:
-            return self.history + [f"{self.name(x['speaker'])}: {x['text']}" for x in self.live]
+            return self.history + [f"{self.who(x)}: {x['text']}" for x in self.live]
 
     def times(self) -> list[str | None]:
         """When each line of the log was said, where that is known."""
@@ -186,16 +227,78 @@ class Session:
 
         threading.Thread(target=work, daemon=True).start()
 
+    def stats(self) -> dict:
+        """What code can count about the game itself."""
+        history, live = self.history, list(self.live)
+        if self.counted[0] is not history:  # earlier sessions change rarely and are long: count them once
+            words = Counter()
+            for line in history:
+                who, colon, said = line.partition(": ")
+                if colon:
+                    words[who] += len(said.split())
+            self.counted = (history, words)
+        words = self.counted[1].copy()
+        for x in live:
+            words[self.who(x)] += len(x["text"].split())
+        del words[RULE]
+        total = sum(words.values()) or 1
+        top = words.most_common(5)
+        if len(words) > 5:
+            top.append(("Others", total - sum(n for _, n in top)))
+        nights, earlier = played(self.when)
+        characters = len(self.book.text) + sum(map(len, history)) + sum(len(x["text"]) for x in live)
+        return {"nights": nights, "earlier_minutes": earlier, "tonight_minutes": played([x["when"] for x in live])[1],
+                "tokens": round(characters / CHARS_PER_TOKEN),
+                "talk": [{"who": who, "share": n / total} for who, n in top],
+                "rulings": Counter(r["verdict"] for r in self.rulings if not r.get("waiting"))}
+
+    def write_report(self) -> None:
+        """Ask SubQ to read the whole game and say where it stands."""
+        log, book = self.log(), self.book
+        if not log:
+            raise ValueError("Nothing has been played yet.")
+        if self.report and self.report.get("waiting"):
+            return
+        first = len(self.history) + 1  # where tonight begins
+        if not self.live:  # nothing said tonight: report on the last night of earlier play
+            last = next((w for w in reversed(self.when) if w), None)
+            first = next((i + 1 for i, w in enumerate(self.when) if last and w and w[:10] == last[:10]), 1)
+        report = self.report = {"waiting": True}
+
+        def work() -> None:
+            try:
+                self.client = self.client or SubQ(idle_s=180, total_s=600)
+                report.update(judge.report(self.client, log, first, book), waiting=False)
+            except Exception as exc:
+                report.update(waiting=False, error=f"The report could not be written: {exc}"[:200])
+
+        threading.Thread(target=work, daemon=True).start()
+
+    def report_text(self) -> str:
+        """The report as a file to keep."""
+        r = self.report or {}
+        if "summary" not in r:
+            return "No report has been written yet.\n"
+        out = [f"# {self.book.title}: game report", "", r["summary"], "", "## Tonight", *(f"- {x}" for x in r["tonight"]),
+               "", "## Characters"]
+        for p in r["players"]:
+            out += ["", f"### {p['name']}", f"- Tonight: {p['did']}", f"- Has left: {p['left']}"]
+        out += ["", "## House rules", *(f"- {x}" for x in r["house_rules"]), "", "## Next time",
+                *(f"- {x}" for x in r["remember"]), "", "Written by SubQ Savant from the whole game log."]
+        return "\n".join(out) + "\n"
+
     def state(self) -> dict:
         with self.lock:
-            live = [{"n": len(self.history) + i + 1, "speaker": x["speaker"], "who": self.name(x["speaker"]),
+            live = [{"n": len(self.history) + i + 1, "speaker": x["speaker"], "who": self.who(x),
                      "text": x["text"], "when": x["when"]} for i, x in enumerate(self.live)]
             spoken = {x["id"] for x in self.live}
             rulings = [r | {"question": self.worded(r["line"], r["said"])} if r.get("line") in spoken else r
                        for r in self.rulings]
         return {"book": {"title": self.book.title, "builtin": self.book.builtin}, "history": len(self.history),
                 "lines": live, "rulings": rulings, "listening": self.listening,
-                "characters": len(self.book.text) + sum(map(len, self.history))}
+                "characters": len(self.book.text) + sum(map(len, self.history)),
+                "games": list(self.books), "rules": self.rules_written(), "stats": self.stats(),
+                "report": self.report.copy() if self.report else None}
 
 
 def local(host: str, origin: str | None) -> bool:
@@ -211,10 +314,23 @@ def change(session: Session, path: str, body: dict) -> str:
     if path == "/name":
         session.names[int(body["speaker"])] = str(body["name"])[:30]
         return ""
+    if path == "/rule":
+        session.add_rule(str(body.get("text") or ""))
+        return "Rule added for this session."
+    if path == "/report":
+        session.write_report()
+        return ""
     if path == "/session":
-        return f"Added {session.add_session(str(body.get('text', ''))):,} lines from that session."
+        before = len(session.history)
+        session.add_session(str(body.get("text", "")))
+        minutes = played(session.when[before:])[1]
+        size = f"about {amount(sum(map(len, session.history[before:])) / CHARS_PER_TOKEN)} tokens"
+        return f"Added {minutes / 60:.1f} hours of play ({size})." if minutes else f"Added that session ({size})."
     if path == "/rules":
-        if body.get("builtin"):
+        if body.get("title"):  # a game already loaded, picked in the menu
+            if not (book := session.books.get(str(body["title"]))):
+                raise ValueError("That game is not loaded.")
+        elif body.get("builtin"):
             book = rules.dnd()
         elif body.get("url"):
             book = rules.fetch(str(body["url"]).strip())
@@ -243,6 +359,9 @@ def serve(session: Session, port: int) -> None:
             if self.path == "/log":
                 return self._reply(200, "text/plain; charset=utf-8", ("\n".join(session.saved()) + "\n").encode("utf-8"),
                                    {"Content-Disposition": 'attachment; filename="table-judge-log.txt"'})
+            if self.path == "/report":
+                return self._reply(200, "text/markdown; charset=utf-8", session.report_text().encode("utf-8"),
+                                   {"Content-Disposition": 'attachment; filename="table-judge-report.md"'})
             return super().do_GET()
 
         def do_POST(self):
