@@ -2,7 +2,7 @@
   --page: #f6f7f8; --surface: #fff; --surface-2: #f3f4f6; --strip: #eceef1; --border: #e4e6ea;
   --text: #15171a; --text-2: #555b65; --text-3: #868c96; --accent: #2f5bd3; --ink: #15171a;
   --success: #2d7a4b; --danger: #b4362a; --fall: #c2571b; --history: #6f52b8; --directory: #1c6f64;
-  --mark: #ffe680; --marked: #fff5c2;
+  --mark: #ffe680; --marked: #fff5c2; --round: 6px;
   --arrive: cubic-bezier(.16, 1, .3, 1);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 }
@@ -35,7 +35,7 @@ h1 { margin: 0; font-size: clamp(27px, 4vw, 40px); line-height: 1.2; letter-spac
 h1 span:first-child { font-weight: 400; color: var(--text-2); }
 .lead { max-width: 620px; margin: 8px auto 0; text-wrap: balance; }
 .ears { max-width: 620px; margin: 20px auto 0; padding: 16px 20px 12px; background: rgb(255 255 255 / .85);
-  border: 1px solid #fff; box-shadow: 0 12px 32px rgb(47 91 211 / .14); }
+  border: 1px solid #fff; border-radius: var(--round); box-shadow: 0 12px 32px rgb(47 91 211 / .14); }
 .voice { display: flex; align-items: center; justify-content: center; gap: 22px; height: 60px; }
 .orb { flex: none; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; color: #fff;
   background: linear-gradient(135deg, var(--accent), var(--history)); transform: scale(calc(1 + var(--level, 0) * .14));
@@ -53,7 +53,7 @@ main { max-width: 1168px; margin: 0 auto; padding: 0 24px 24px; }
 h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--text-3); margin: 0 0 14px; }
 .lead, .muted { color: var(--text-2); }
 .columns { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-.card { background: var(--surface); border: 1px solid var(--border); padding: 22px; min-width: 0;
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--round); padding: 22px; min-width: 0;
   box-shadow: 0 8px 24px rgb(20 23 26 / .06); }
 /* Both columns are one height: the judge sets it, and the list of lines scrolls inside it. */
 .columns .card { display: flex; flex-direction: column; min-height: 580px; }
@@ -68,8 +68,8 @@ footer { max-width: 760px; margin: 0 auto; padding: 0 24px 36px; font-size: 12px
 #quiet { margin: auto; max-width: 28ch; text-align: center; }
 @media (max-width: 760px) { #lines { contain: none; max-height: 55vh; } #quiet { margin-block: 48px; } }
 #lines li { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 10px; padding: 9px 8px;
-  border-top: 1px solid var(--border); }
-.face { width: 32px; height: 32px; display: grid; place-items: center; background: var(--c);
+  border-top: 1px solid var(--border); border-radius: var(--round); }
+.face { width: 32px; height: 32px; border-radius: var(--round); display: grid; place-items: center; background: var(--c);
   color: #fff; font-size: 12px; font-weight: 700; }
 .who { display: block; font: inherit; font-weight: 700; font-size: 13px; color: var(--c); border: 0; background: none;
   padding: 0; cursor: pointer; }
@@ -100,7 +100,7 @@ footer { max-width: 760px; margin: 0 auto; padding: 0 24px 36px; font-size: 12px
 .thinking p { margin: 0; }
 .reading { font-size: 20px; font-weight: 700; }
 .secs { font-variant-numeric: tabular-nums; }
-.sweep { height: 4px; margin-top: 10px; animation: sweep 1.4s linear infinite;
+.sweep { height: 4px; margin-top: 10px; border-radius: var(--round); animation: sweep 1.4s linear infinite;
   background: linear-gradient(90deg, var(--surface-2) 30%, var(--accent) 50%, var(--surface-2) 70%) 0 0 / 250% 100%; }
 @keyframes sweep { from { background-position: 100% 0; } to { background-position: 0 0; } }
 @property --turn { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
@@ -133,13 +133,13 @@ footer { max-width: 760px; margin: 0 auto; padding: 0 24px 36px; font-size: 12px
 @keyframes ring { from { opacity: .7; transform: scale(1); } to { opacity: 0; transform: scale(1.8); } }
 @keyframes slide { from { opacity: 0; transform: translateX(-12px); } }
 
-blockquote { margin: 12px 0; padding: 12px 14px; background: var(--surface-2); }
+blockquote { margin: 12px 0; padding: 12px 14px; background: var(--surface-2); border-radius: var(--round); }
 mark { color: inherit; padding: 0 2px; -webkit-box-decoration-break: clone; box-decoration-break: clone;
   background: linear-gradient(var(--mark), var(--mark)) no-repeat 0 60% / 100% 100%; }
 cite { display: block; margin-top: 6px; font-size: 13px; font-style: normal; color: var(--text-3); }
 .evidence { list-style: none; margin: 8px 0 0; padding: 0; font-size: 13.5px; }
 .evidence li > * { display: block; width: 100%; font: inherit; text-align: left; color: var(--text-2);
-  padding: 5px 8px; border: 0; background: none; }
+  padding: 5px 8px; border: 0; border-radius: var(--round); background: none; }
 .evidence button { cursor: pointer; }
 .evidence button:hover { background: var(--marked); }
 .evidence b { color: var(--text); margin-right: 8px; font-variant-numeric: tabular-nums; }
@@ -155,8 +155,8 @@ cite { display: block; margin-top: 6px; font-size: 13px; font-style: normal; col
 /* Forms and buttons */
 form { display: flex; gap: 8px; margin-top: 20px; }
 #ask { margin-top: 14px; }
-input { flex: 1; min-width: 0; font: inherit; padding: 9px 12px; border: 1px solid var(--border); border-radius: 0; caret-color: var(--accent); }
-.btn { font: inherit; font-weight: 600; padding: 9px 16px; border-radius: 0; border: 1px solid var(--border); background: var(--surface); cursor: pointer;
+input { flex: 1; min-width: 0; font: inherit; padding: 9px 12px; border: 1px solid var(--border); border-radius: var(--round); caret-color: var(--accent); }
+.btn { font: inherit; font-weight: 600; padding: 9px 16px; border-radius: var(--round); border: 1px solid var(--border); background: var(--surface); cursor: pointer;
   transition: border-color .15s, box-shadow .15s, transform .1s; }
 .btn:hover { border-color: #c3c8d1; box-shadow: 0 3px 10px rgb(20 23 26 / .1); }
 .btn:active { transform: translateY(1px); box-shadow: none; }
