@@ -27,6 +27,30 @@ def test_saying_judge_asks_a_question():
     assert CALL.match("Hey judge, can I?").group(1) == "can I?"
 
 
+def test_words_show_while_they_are_spoken_and_voice_has_a_loudness():
+    listen = pytest.importorskip("tablejudge.listen", reason="needs moonshine_voice")
+    heard, saying = [], []
+    on_event = listen._listener(lambda *line: heard.append(line), saying.append)
+    line = type("Line", (), {"line_id": 7, "text": " Judge, was ", "speaker_spans": []})()
+    on_event(type("LineTextChanged", (), {"line": line})())
+    line.text = "Judge, was that legal?"
+    on_event(type("LineCompleted", (), {"line": line})())
+    on_event(type("LineSpeakersChanged", (), {"line": line})())
+    assert saying == ["Judge, was", ""]
+    assert heard == [(7, None, "Judge, was that legal?")] * 2
+    assert listen.loudness([0.0] * 100) == 0.0
+    assert 0.3 < listen.loudness([0.05, -0.05] * 50) < listen.loudness([0.2, -0.2] * 50) <= 1.0
+
+
+def test_the_voice_bars_hear_every_block_the_microphone_gets(monkeypatch):
+    listen = pytest.importorskip("tablejudge.listen", reason="needs moonshine_voice")
+    levels, passed = [], []
+    monkeypatch.setattr(listen.MicTranscriber, "_open_input_stream", lambda self, rate, callback: callback)
+    callback = listen._Measured(levels.append)._open_input_stream(16000, lambda *block: passed.append(block))
+    callback([0.2, -0.2], 2, None, None)
+    assert levels == [listen.loudness([0.2, -0.2])] and passed == [([0.2, -0.2], 2, None, None)]
+
+
 def test_a_revised_line_is_replaced_not_repeated():
     session = Session(["DM: earlier."])
     session.heard(1, None, "Fireball.")

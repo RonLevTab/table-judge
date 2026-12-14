@@ -63,6 +63,9 @@ class Session:
         self.shelf: dict[str, tuple] = {}  # the games put away, so that switching back loses nothing
         self.lock = threading.Lock()
         self.client = None
+        self.listening = False  # true once the microphone is on, so the page can say so
+        self.level = 0.0  # how loud the microphone is right now, 0 to 1
+        self.saying = ""  # the words of a line that is still being spoken
 
     def use(self, book: rules.Book) -> None:
         """Change games. Each game keeps its own log; a game not seen before starts with an empty one."""
@@ -98,6 +101,16 @@ class Session:
     def log(self) -> list[str]:
         with self.lock:
             return self.history + [f"{self.name(x['speaker'])}: {x['text']}" for x in self.live]
+
+    def loud(self, level: float) -> None:
+        self.level = level
+
+    def hearing(self, words: str) -> None:
+        self.saying = words
+
+    def ears(self) -> dict:
+        """What the page asks for many times a second, to show the voice as it comes in."""
+        return {"level": round(self.level, 3), "words": self.saying}
 
     def heard(self, line_id: int, speaker: int | None, text: str) -> None:
         with self.lock:
@@ -153,7 +166,7 @@ class Session:
             rulings = [r | {"question": self.worded(r["line"], r["said"])} if r.get("line") in spoken else r
                        for r in self.rulings]
         return {"book": {"title": self.book.title, "builtin": self.book.builtin}, "history": len(self.history),
-                "lines": live, "rulings": rulings,
+                "lines": live, "rulings": rulings, "listening": self.listening,
                 "characters": len(self.book.text) + sum(map(len, self.history))}
 
 
@@ -197,6 +210,8 @@ def serve(session: Session, port: int) -> None:
                 return self.send_error(403)
             if self.path == "/state":
                 return self._send(session.state())
+            if self.path == "/ears":
+                return self._send(session.ears())
             if self.path == "/log":
                 return self._reply(200, "text/plain; charset=utf-8", ("\n".join(session.log()) + "\n").encode("utf-8"),
                                    {"Content-Disposition": 'attachment; filename="table-judge-log.txt"'})
@@ -249,7 +264,8 @@ def main() -> None:
     session = Session(history, book)
     if not args.no_mic:
         from . import listen
-        listen.microphone(session.heard)
+        listen.microphone(session.heard, saying=session.hearing, level=session.loud)
+        session.listening = True
         print("Listening. Say 'Judge, ...' to ask.", flush=True)
     serve(session, args.port)
 

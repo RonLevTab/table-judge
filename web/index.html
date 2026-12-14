@@ -9,13 +9,46 @@
 </head>
 <body>
 <header class="strip">
-  <span class="brand">Table Judge</span>
-  <span class="end">Ears: Moonshine, on this computer. Judge: subq-savant-1.4.</span>
+  <div class="inner">
+    <span class="brand">
+      <svg viewBox="0 0 64 64" fill="currentColor" aria-hidden="true"><rect x="4" y="52" width="34" height="8" rx="3"/><g transform="rotate(28 56 39)"><rect x="22" y="36.5" width="36" height="5" rx="2.5"/><rect x="11" y="26" width="14" height="26" rx="4"/></g></svg>
+      Table Judge
+    </span>
+    <span class="end">Ears: Moonshine, on this computer. Judge: subq-savant-1.4.</span>
+  </div>
 </header>
-<main>
-  <h1>Say <q>Judge, was that legal?</q></h1>
+
+<section class="hero">
+  <h1><span>Current game:</span> <span id="game">D&amp;D</span></h1>
   <p class="lead" id="lead">It listens to your game, then answers from the whole rulebook and everything said so far.</p>
-  <section class="card setup">
+  <div class="ears off" id="ears">
+    <div class="voice" aria-hidden="true">
+      <span class="orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>
+      <span class="wave" id="wave"></span>
+    </div>
+    <p class="saying" id="saying"></p>
+  </div>
+  <a class="change" href="#setup">Change game, or add an earlier session</a>
+</section>
+
+<main>
+  <div class="columns">
+    <section class="card">
+      <h2>What was said</h2>
+      <p class="muted" id="earlier" hidden></p>
+      <ol id="lines" aria-live="polite"></ol>
+      <p class="muted" id="quiet">Nothing heard yet. Click a speaker's name to rename them.</p>
+    </section>
+    <section class="card" aria-live="polite">
+      <h2>The judge</h2>
+      <div id="ruling"></div>
+      <form id="ask">
+        <input id="question" placeholder="Or type a question" autocomplete="off">
+        <button class="btn primary">Ask the judge</button>
+      </form>
+    </section>
+  </div>
+  <section class="card setup" id="setup">
     <div>
       <h2>Game rules</h2>
       <p id="book">Dungeons &amp; Dragons, the free rules. Built in.</p>
@@ -39,22 +72,6 @@
     </div>
     <p class="note" id="note" role="status"></p>
   </section>
-  <div class="columns">
-    <section class="card">
-      <h2>What was said</h2>
-      <p class="muted" id="earlier" hidden></p>
-      <ol id="lines" aria-live="polite"></ol>
-      <p class="muted" id="quiet">Nothing heard yet. Click a speaker's name to rename them.</p>
-    </section>
-    <section class="card" aria-live="polite">
-      <h2>The judge</h2>
-      <div id="ruling"><p class="muted">No question yet.</p></div>
-      <form id="ask">
-        <input id="question" placeholder="Or type a question" autocomplete="off">
-        <button class="btn primary">Ask the judge</button>
-      </form>
-    </section>
-  </div>
 </main>
 <footer>
   Rulings are written by AI and can be wrong; your game master decides. This work includes material from the System
@@ -62,6 +79,22 @@
   https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International
   License, available at https://creativecommons.org/licenses/by/4.0/legalcode.
 </footer>
+
+<template id="gavel">
+  <svg class="gavel" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">
+    <rect x="4" y="52" width="34" height="8" rx="3"/>
+    <g class="arm"><rect x="22" y="36.5" width="36" height="5" rx="2.5"/><rect x="11" y="26" width="14" height="26" rx="4"/></g>
+  </svg>
+</template>
+<template id="mark-yes">
+  <svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><circle class="ring" cx="24" cy="24" r="22"/><circle class="disc" cx="24" cy="24" r="23"/><path pathLength="1" d="M13 25l8 8 14-16"/></svg>
+</template>
+<template id="mark-no">
+  <svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><circle class="ring" cx="24" cy="24" r="22"/><circle class="disc" cx="24" cy="24" r="23"/><path pathLength="1" d="M16 16l16 16M32 16L16 32"/></svg>
+</template>
+<template id="mark-unclear">
+  <svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><circle class="ring" cx="24" cy="24" r="22"/><circle class="disc" cx="24" cy="24" r="23"/><path pathLength="1" d="M17 19c0-4 3-7 7-7s7 2.500 7 6.500c0 5-7 5-7 10"/><circle class="dot" cx="24" cy="36" r="3"/></svg>
+</template>
 <script src="app.js"></script>
 </body>
 </html>
