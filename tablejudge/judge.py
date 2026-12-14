@@ -49,8 +49,10 @@ Answer with JSON:
 summary: three or four plain sentences: where the game stands and what happened tonight;
 tonight: what happened tonight, in order, one short sentence each (at most 8);
 players: each player character, with "name", "highlight" (their best or most memorable moment, from tonight if \
-they had one and otherwise from earlier play, one vivid sentence), "did" (what they did tonight, one sentence) and \
-"left" (spell slots, features, items and conditions as they stand now, one or two sentences);
+they had one and otherwise from earlier play, one vivid sentence), "did" (what they did tonight, one sentence), \
+"spent" (one short entry for every single use of something that runs out, since it was last restored, in log order: \
+a thing used three times is three entries) and "left" (what remains after everything in "spent": spell slots, \
+features, items and conditions as they stand now, one or two sentences);
 stars: three awards, with winners you pick among the player characters: "Star of the night", "Boldest move" and \
 "Best line". Each has "award", "who", "why" (one sentence) and "quote" (words that winner said, copied exactly \
 from one log line);
@@ -62,16 +64,35 @@ ANY_GAME_REPORT = REPORT.replace(
     "spell slots, features, items and conditions", "what they hold, what they have used up and what affects them")
 
 _STRINGS = {"type": "array", "items": {"type": "string"}}
-def _each(*keys: str) -> dict:
+def _each(*keys: str, lists: tuple[str, ...] = ()) -> dict:
     return {"type": "array", "items": {"type": "object", "additionalProperties": False, "required": list(keys),
-                                       "properties": {key: {"type": "string"} for key in keys}}}
+                                       "properties": {key: _STRINGS if key in lists else {"type": "string"} for key in keys}}}
 
 
 REPORT_SCHEMA = {"type": "json_schema", "json_schema": {"name": "report", "strict": True, "schema": {
     "type": "object", "additionalProperties": False,
     "required": ["summary", "tonight", "players", "stars", "house_rules"],
-    "properties": {"summary": {"type": "string"}, "tonight": _STRINGS, "players": _each("name", "highlight", "did", "left"),
+    "properties": {"summary": {"type": "string"}, "tonight": _STRINGS, "players": _each("name", "highlight", "did", "spent", "left", lists=("spent",)),
                    "stars": _each("award", "who", "why", "quote"), "house_rules": _STRINGS}}}}
+
+
+# Asked when a game has grown too long to send whole: the notes then stand in for the older part.
+SUMMARY = """=== NOTES, asked now ===
+This time it is not a ruling. The log above is getting too long to carry. Write the notes that will replace it, so \
+that every later question can still be answered from your notes and the lines that follow them.
+
+Answer with JSON:
+lines: one self-contained note each:
+- every house rule the table agreed, with the words that agreed it copied exactly;
+- for each player character, every use of something that runs out, since it was last restored, counted out one by \
+one, and what is left;
+- what each character holds, is attuned to, concentrates on or is affected by;
+- the story facts and open threads a later question could depend on.
+Say only what the log supports."""
+
+SUMMARY_SCHEMA = {"type": "json_schema", "json_schema": {"name": "notes", "strict": True, "schema": {
+    "type": "object", "additionalProperties": False, "required": ["lines"],
+    "properties": {"lines": {"type": "array", "items": {"type": "string"}}}}}}
 
 
 def numbered(log: list[str]) -> str:
@@ -119,6 +140,17 @@ def report(client, log: list[str], first: int, book: rules.Book | None = None, *
         wanted = rules.flatten(quote).strip(" .")
         star["quote"] = quote if len(wanted) >= 8 and any(wanted in line for line in lines) else ""
     return written | {"seconds": out["seconds"], "tokens": out["usage"].get("prompt_tokens")}
+
+
+def summarize(client, log: list[str], book: rules.Book | None = None, *, effort: str = "medium") -> list[str]:
+    """Notes that stand in for these lines of the log. Raises ValueError if they cannot be read."""
+    book = book or rules.dnd()
+    out = client.chat([*messages(log, "", book)[:2], {"role": "user", "content": SUMMARY}], tag="summary",
+                      response_format=SUMMARY_SCHEMA, effort=effort, max_tokens=32000, cache_key=_cache(book))
+    try:
+        return [" ".join(line.split()) for line in json.loads(out["content"])["lines"] if line.strip()]
+    except (json.JSONDecodeError, KeyError) as exc:
+        raise ValueError("the notes could not be read") from exc
 
 
 def ask(client, log: list[str], question: str, *, effort: str = "low", tag: str = "judge",

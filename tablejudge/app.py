@@ -52,6 +52,20 @@ CREDITS = (f"{rules.ATTRIBUTION}\n\nSpeech recognition and speaker identificatio
            "(MIT licence).\nNot affiliated with or endorsed by Wizards of the Coast, Moonshine AI or Subquadratic.\n")
 RULE = "Table rule"  # who a rule written down by hand is from, in the log
 CHARS_PER_TOKEN = 3.73  # measured on the demonstration's requests
+WINDOW = 4_000_000  # tokens SubQ Savant reads in one request (docs.subq.ai, models)
+FULL = 0.8  # past this share of the window, older sessions are summarized before the next question
+KEPT_NIGHTS = 2  # the latest game nights are never summarized
+HISTORY_LIMIT = 3 * rules.LIMIT  # characters of earlier sessions that can be added to one game
+CHUNK = 2 * rules.LIMIT  # characters summarized in one request, so that rules and lines fit the window
+
+# What a player can collect: (id, name, how). The last three are picked by SubQ Savant in the game report.
+AWARDS = ["Star of the night", "Boldest move", "Best line"]
+BADGES = [("hawk", "Rules hawk", "Ask the judge a question"),
+          ("eye", "Sharp eye", "Ask about a move that is not allowed"),
+          ("regular", "Regular", "Play 5 game nights"),
+          ("star", AWARDS[0], "Picked by Savant in the report"),
+          ("bold", AWARDS[1], "Picked by Savant in the report"),
+          ("line", AWARDS[2], "Picked by Savant in the report")]
 
 
 SEAT = "At the table: "  # how a saved log names a player: "At the table: Theo, wizard"
@@ -77,6 +91,18 @@ def short(text: str, most: int = 90) -> str:
             break
         out += f"{sentence} "
     return out.strip() or text[:most].rsplit(" ", 1)[0] + "…"
+
+
+def chunks(lines: list[str], most: int) -> list[list[str]]:
+    """The lines in pieces of at most this many characters."""
+    out, size = [[]], 0
+    for line in lines:
+        if out[-1] and size + len(line) > most:
+            out.append([])
+            size = 0
+        out[-1].append(line)
+        size += len(line)
+    return out
 
 
 def speakers_in(lines: list[str]) -> set[str]:
@@ -126,7 +152,10 @@ class Session:
         self.mic = None  # Moonshine's microphone, once it has been turned on
         self.starting, self.mic_error = False, ""
         self.written = 0  # rules written by hand, to number them
-        self.counted: tuple = (None, Counter())  # words said by each speaker in earlier sessions
+        self.counted: tuple = (None,)  # what has been counted in the earlier sessions, see earlier()
+        self.summary: dict | None = None  # {lines, covers}: notes sent in place of the oldest lines
+        self.shrinking, self.shrink_error = False, ""
+        self.shrink_lock = threading.Lock()
         self.shelf: dict[str, tuple] = {}  # the games put away, so that switching back loses nothing
         self.lock = threading.Lock()
         self.client = None
@@ -138,11 +167,11 @@ class Session:
         """Change games. Each game keeps its own log; a game not seen before starts with an empty one."""
         with self.lock:
             self.shelf[self.book.title] = (self.history, self.live, self.names, self.rulings, self.known, self.when,
-                                           self.report, self.roster)
+                                           self.report, self.roster, self.summary)
             self.books[book.title] = book
             self.book = book
             (self.history, self.live, self.names, self.rulings, self.known, self.when, self.report,
-             self.roster) = self.shelf.pop(book.title, ([], [], {}, [], set(), [], None, []))
+             self.roster, self.summary) = self.shelf.pop(book.title, ([], [], {}, [], set(), [], None, [], None))
 
     def add_session(self, text: str) -> int:
         """Lines of an earlier session, one 'Name: words' each, placed before what has been said today."""
@@ -154,8 +183,8 @@ class Session:
             self.add_player(player["name"], player["role"])
         said, when = unstamped(lines)
         with self.lock:
-            if sum(map(len, self.history)) + sum(map(len, said)) > rules.LIMIT:
-                raise ValueError("That is more than can be read in one question.")
+            if sum(map(len, self.history)) + sum(map(len, said)) > HISTORY_LIMIT:
+                raise ValueError("That is more than one game can hold.")
             self.history = self.history + said
             self.when = self.when + when
             self.known = self.known | speakers_in(said)
@@ -210,6 +239,12 @@ class Session:
         listed = ", ".join(f"{p['name']} ({p['role']})" if p["role"] else p["name"] for p in self.roster)
         return [f"{SEAT}{listed}."] if listed else []
 
+    def ruled_note(self) -> list[str]:
+        """What the judge has ruled tonight, so that the report does not call it open."""
+        with self.lock:
+            done = [r for r in self.rulings if not r.get("waiting") and "lines" in r]
+        return [f"The judge ruled '{r['verdict']}' on \"{r['question']}\": {r['why']}" for r in done]
+
     def news(self) -> list[dict]:
         """The last things that happened: tonight's moves and rulings, or else how the last night ended."""
         history, items = self.history, []
@@ -228,6 +263,127 @@ class Session:
                 if colon and not introduced(said):
                     items.append({"who": who, "text": short(said), "when": when, "verdict": ""})
         return items[-8:]
+
+    def sent(self, log: list[str], times: list[str | None]) -> tuple[list[str], list[str | None], int, int]:
+        """The log as the judge is sent it, and when each line was said. Also how many notes stand at its start,
+        and how many lines of the whole log they replace."""
+        if not self.summary:
+            return log, times, 0, 0
+        notes, covers = self.summary["lines"], self.summary["covers"]
+        return notes + log[covers:], [None] * len(notes) + times[covers:], len(notes), covers
+
+    def parts(self) -> dict[str, int]:
+        """About how many tokens of the next question each part takes."""
+        s = self.summary
+        old = self.history[s["covers"]:] if s else self.history
+        characters = {"rules": len(self.book.text), "summary": sum(map(len, s["lines"])) if s else 0,
+                      "earlier": sum(map(len, old)), "tonight": sum(len(x["text"]) for x in list(self.live))}
+        return {part: round(n / CHARS_PER_TOKEN) for part, n in characters.items()}
+
+    def earlier(self) -> tuple[Counter, dict[str, set], int]:
+        """Of the earlier sessions: words said by each, the nights each spoke, and where the latest nights begin."""
+        history = self.history
+        if self.counted[0] is not history:  # they change rarely and are long: count them once
+            words, nights = Counter(), {}
+            for line, when in zip(history, self.when):
+                who, colon, said = line.partition(": ")
+                if colon:
+                    words[who] += len(said.split())
+                    if when:
+                        nights.setdefault(who.casefold(), set()).add(when[:10])
+            dates = sorted({w[:10] for w in self.when if w})
+            if not dates:  # no times: keep the last quarter
+                cut = len(history) * 3 // 4
+            elif len(dates) <= KEPT_NIGHTS:
+                cut = 0
+            else:
+                cut = next(i for i, w in enumerate(self.when) if w and w[:10] >= dates[-KEPT_NIGHTS])
+            self.counted = (history, words, nights, cut)
+        return self.counted[1:]
+
+    def can_summarize(self) -> bool:
+        return self.earlier()[2] > (self.summary or {}).get("covers", 0)
+
+    def summarize(self) -> None:
+        """Have SubQ write notes to send in place of all but the latest nights. The whole log is kept."""
+        with self.shrink_lock:
+            book, history, before, cut = self.book, self.history, self.summary, self.earlier()[2]
+            covers = before["covers"] if before else 0
+            if cut <= covers:
+                return
+            self.client = self.client or SubQ(idle_s=180, total_s=600)
+            old = (before["lines"] if before else []) + history[covers:cut]
+            notes = [note for piece in chunks(old, CHUNK) for note in judge.summarize(self.client, piece, book)]
+            if not notes:
+                raise ValueError("the notes came back empty")
+            if self.book is book:
+                self.summary = {"lines": [f"Earlier play: {note}" for note in notes], "covers": cut}
+
+    def make_room(self) -> None:
+        """Before a question: summarize if the game has nearly filled what can be read."""
+        if sum(self.parts().values()) > FULL * WINDOW and self.can_summarize():
+            self.shrinking = True
+            try:
+                self.summarize()
+            finally:
+                self.shrinking = False
+
+    def shorten(self, undo: bool = False) -> None:
+        """Summarize the older sessions when asked to, or go back to sending the whole log."""
+        if undo:
+            if (sum(map(len, self.history)) + len(self.book.text)) / CHARS_PER_TOKEN > FULL * WINDOW:
+                raise ValueError("The whole log no longer fits.")
+            self.summary = None
+            return
+        if self.shrinking:
+            return
+        if not self.can_summarize():
+            raise ValueError("There is nothing old enough to summarize: the last two game nights are always kept.")
+        self.shrinking, self.shrink_error = True, ""
+
+        def work() -> None:
+            try:
+                self.summarize()
+            except Exception as exc:
+                self.shrink_error = f"The summary could not be written: {exc}"[:200]
+            finally:
+                self.shrinking = False
+
+        threading.Thread(target=work, daemon=True).start()
+
+    def memory(self) -> dict:
+        """How full the next question is, for the meter."""
+        s = self.summary
+        return {"window": WINDOW, "full": FULL, "parts": self.parts(), "busy": self.shrinking,
+                "error": self.shrink_error, "can": self.can_summarize(),
+                "summarized": {"notes": len(s["lines"]), "replaced": s["covers"]} if s else None}
+
+    def badges(self) -> dict:
+        """What each player has collected: from the log and the rulings, and the awards in the report."""
+        _, nights, _ = self.earlier()
+        history = self.history
+        with self.lock:
+            live, rulings = list(self.live), list(self.rulings)
+        names = [p["name"] for p in self.roster]
+        listed = {n.casefold() for n in names}
+        names += [v["name"] for v in self.players() if v["name"].casefold() not in listed | {"dm"}
+                  and not v["name"].startswith("Speaker ")]
+        who = [self.who(x).casefold() for x in live]
+        stars = {(s["award"], s["who"].casefold()) for s in (self.report or {}).get("stars", [])}
+        players = []
+        for name in names:
+            me = name.casefold()
+            asked = {i for i, x in enumerate(live) if who[i] == me and CALL.match(x["text"])}
+            earned = ["hawk"] if asked else []
+            if any(r.get("verdict") == "no" and r.get("after", 0) - len(history) - 1 in asked for r in rulings):
+                earned.append("eye")
+            mine = {x["when"][:10] for i, x in enumerate(live) if who[i] == me}
+            if len(nights.get(me, set()) | mine) >= 5:
+                earned.append("regular")
+            earned += [badge for badge, award, _ in BADGES if (award, me) in stars]
+            players.append({"name": name, "earned": earned})
+        return {"kinds": [{"id": badge, "name": label, "how": how} for badge, label, how in BADGES],
+                "players": players}
 
     def add_rule(self, text: str) -> None:
         """A house rule written down by hand. It goes into the log, where the judge reads it like one said aloud."""
@@ -319,11 +475,17 @@ class Session:
                 self.client = self.client or SubQ(idle_s=180, total_s=600)
                 asked = ("Judge the question below. If it asks whether a move was allowed, 'yes' means allowed.\n"
                          + ruling["question"])
-                result = judge.ask(self.client, heard_log + self.table_note(), asked, book=book)
+                kept, notes, covers = heard_log, 0, 0
+                if self.book is book:
+                    self.make_room()
+                    kept, times, notes, covers = self.sent(heard_log, times)
+                result = judge.ask(self.client, kept + self.table_note(), asked, book=book)
                 result["tokens"] = result.pop("usage", {}).get("prompt_tokens")
-                result["evidence"] = [{"n": n, "text": heard_log[n - 1], "when": times[n - 1]}
-                                      for n in result["lines"] if n <= len(heard_log)]
-                if (said_at := result.get("said_at")) and said_at <= len(heard_log):
+                # Line numbers as in the whole log. A note standing in for older lines has none (0).
+                result["evidence"] = [{"n": n - notes + covers if n > notes else 0, "text": kept[n - 1], "when": times[n - 1]}
+                                      for n in result["lines"] if n <= len(kept)]
+                result["lines"] = [e["n"] for e in result["evidence"] if e["n"]]
+                if (said_at := result.get("said_at")) and said_at <= len(kept):
                     result["said_when"] = times[said_at - 1]
                 ruling.update(result, waiting=False)
             except Exception as exc:
@@ -333,15 +495,8 @@ class Session:
 
     def stats(self) -> dict:
         """What code can count about the game itself."""
-        history, live = self.history, list(self.live)
-        if self.counted[0] is not history:  # earlier sessions change rarely and are long: count them once
-            words = Counter()
-            for line in history:
-                who, colon, said = line.partition(": ")
-                if colon:
-                    words[who] += len(said.split())
-            self.counted = (history, words)
-        words = self.counted[1].copy()
+        live = list(self.live)
+        words = self.earlier()[0].copy()
         for x in live:
             words[self.who(x)] += len(x["text"].split())
         del words[RULE]
@@ -350,9 +505,8 @@ class Session:
         if len(words) > 5:
             top.append(("Others", total - sum(n for _, n in top)))
         nights, earlier = played(self.when)
-        characters = len(self.book.text) + sum(map(len, history)) + sum(len(x["text"]) for x in live)
         return {"nights": nights, "earlier_minutes": earlier, "tonight_minutes": played([x["when"] for x in live])[1],
-                "tokens": round(characters / CHARS_PER_TOKEN),
+                "tokens": sum(self.parts().values()),
                 "talk": [{"who": who, "share": n / total} for who, n in top],
                 "rulings": Counter(r["verdict"] for r in self.rulings if not r.get("waiting"))}
 
@@ -368,11 +522,17 @@ class Session:
             last = next((w for w in reversed(self.when) if w), None)
             first = next((i + 1 for i, w in enumerate(self.when) if last and w and w[:10] == last[:10]), 1)
         report = self.report = {"waiting": True}
+        notes = self.table_note() + self.ruled_note()  # after the log, so that no line number moves
 
         def work() -> None:
             try:
                 self.client = self.client or SubQ(idle_s=180, total_s=600)
-                report.update(judge.report(self.client, log + self.table_note(), first, book), waiting=False)
+                kept, start = log, first
+                if self.book is book:
+                    self.make_room()
+                    kept, _, noted, covers = self.sent(log, log)
+                    start = max(noted + 1, first - covers + noted)
+                report.update(judge.report(self.client, kept + notes, start, book), waiting=False)
             except Exception as exc:
                 report.update(waiting=False, error=f"The report could not be written: {exc}"[:200])
 
@@ -387,7 +547,7 @@ class Session:
                "", "## Characters"]
         for p in r["players"]:
             out += ["", f"### {p['name']}", f"- Highlight: {p.get('highlight', '')}", f"- Tonight: {p['did']}",
-                    f"- Has left: {p['left']}"]
+                    f"- Used so far: {'; '.join(p.get('spent') or []) or 'nothing'}", f"- Has left: {p['left']}"]
         out += ["", "## Stars"]
         for s in r.get("stars", []):
             said = f' ("{s["quote"]}")' if s.get("quote") else ""
@@ -407,7 +567,7 @@ class Session:
                 "lines": live, "rulings": rulings, "listening": self.listening,
                 "characters": len(self.book.text) + sum(map(len, self.history)),
                 "games": list(self.books), "rules": self.rules_written(), "stats": self.stats(),
-                "roster": list(self.roster), "news": self.news(),
+                "roster": list(self.roster), "news": self.news(), "memory": self.memory(), "badges": self.badges(),
                 "starting": self.starting, "mic_error": self.mic_error, "players": self.players(),
                 "report": self.report.copy() if self.report else None}
 
@@ -431,6 +591,9 @@ def change(session: Session, path: str, body: dict) -> str:
             return ""
         session.add_player(str(body.get("name") or ""), str(body.get("role") or ""))
         return ""
+    if path == "/summarize":
+        session.shorten(undo=bool(body.get("undo")))
+        return "Sending the whole log again." if body.get("undo") else ""
     if path == "/mic":
         session.switch_mic(bool(body.get("on")))
         return ""

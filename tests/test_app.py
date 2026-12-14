@@ -238,7 +238,7 @@ def test_the_report_is_asked_for_after_the_whole_log(monkeypatch):
         def chat(self, messages, **how):
             asked.append(messages)
             written = {"summary": "Fine.", "tonight": ["A fight."], "house_rules": [],
-                       "players": [{"name": "Theo", "highlight": "The web.", "did": "Web.", "left": "Nothing."}],
+                       "players": [{"name": "Theo", "highlight": "The web.", "did": "Web.", "spent": ["Web", "Web"], "left": "Nothing."}],
                        "stars": [{"award": "Best line", "who": "DM", "why": "Short.", "quote": "\u201cLast night.\u201d"},
                                  {"award": "Boldest move", "who": "Theo", "why": "Brave.", "quote": "I never said this."}]}
             return {"content": json.dumps(written), "seconds": 3.0, "usage": {"prompt_tokens": 1000}}
@@ -247,6 +247,7 @@ def test_the_report_is_asked_for_after_the_whole_log(monkeypatch):
         Session([]).write_report()
     session = Session(["[2026-09-03 19:00] DM: Old night.", "[2026-09-10 19:00] DM: Last night."])
     session.client = Client()
+    session.rulings.append({"question": "Was that legal?", "verdict": "no", "why": "No slot.", "lines": [], "waiting": False})
     session.write_report()
     for _ in range(100):
         if not session.report["waiting"]:
@@ -254,10 +255,11 @@ def test_the_report_is_asked_for_after_the_whole_log(monkeypatch):
         time.sleep(0.02)
     assert session.report["summary"] == "Fine." and session.report["tokens"] == 1000
     assert "1. DM: Old night." in asked[0][1]["content"]
+    assert "3. The judge ruled 'no' on \"Was that legal?\": No slot." in asked[0][1]["content"]
     assert "from log line 2 on" in asked[0][2]["content"]  # nothing said tonight: the last night is reported
     assert [s["quote"] for s in session.report["stars"]] == ["Last night.", ""]  # only words really said are quoted
     text = session.report_text()
-    assert "### Theo" in text and "- Highlight: The web." in text and 'Best line: DM. Short. ("Last night.")' in text
+    assert "### Theo" in text and "- Highlight: The web." in text and "- Used so far: Web; Web" in text and 'Best line: DM. Short. ("Last night.")' in text
 
 
 def test_players_are_listed_beside_the_log_and_saved_with_it():
@@ -287,6 +289,66 @@ def test_the_ticker_runs_moves_and_rulings_not_questions_or_introductions():
     session.heard(3, 0, "Then I run.")
     assert [(x["who"], x["verdict"]) for x in session.news()] == [("Theo", ""), ("New rule", ""), ("Judge", "no"), ("Theo", "")]
     assert app.short("One. " + "word " * 40) == "One."
+
+
+def nights(*days):
+    return [f"[2026-09-{day:02d} 19:00] Theo: Night {day}." for day in days]
+
+
+def waited(done):
+    for _ in range(200):
+        if done():
+            return
+        time.sleep(0.02)
+    raise AssertionError("took too long")
+
+
+def test_notes_stand_in_for_all_but_the_latest_nights(monkeypatch):
+    asked = []
+    monkeypatch.setattr(judge, "summarize", lambda client, log, book: asked.append(log) or ["Theo has no slots."])
+    session = Session(nights(1, 2, 3, 4))
+    session.client = object()
+    assert session.can_summarize() and session.memory()["summarized"] is None
+    session.shorten()
+    waited(lambda: not session.shrinking)
+    assert asked == [["Theo: Night 1.", "Theo: Night 2."]] and len(session.log()) == 4  # the whole log is kept
+    kept, times, notes, covers = session.sent(session.log(), session.times())
+    assert kept == ["Earlier play: Theo has no slots.", "Theo: Night 3.", "Theo: Night 4."]
+    assert times[0] is None and (notes, covers) == (1, 2)
+    assert session.memory()["summarized"] == {"notes": 1, "replaced": 2} and not session.can_summarize()
+
+    def fake(client, log, question, book):
+        return {"verdict": "no", "why": "", "quote": "", "lines": [1, 3], "usage": {}, "said_at": None}
+
+    monkeypatch.setattr(judge, "ask", fake)
+    session.ask("Any slot left?")
+    waited(lambda: not session.rulings[-1]["waiting"])
+    # a note has no line of its own; the other line is numbered as in the whole log
+    assert [e["n"] for e in session.rulings[-1]["evidence"]] == [0, 4] and session.rulings[-1]["lines"] == [4]
+    session.shorten(undo=True)
+    assert session.memory()["summarized"] is None
+
+
+def test_a_nearly_full_game_is_summarized_before_the_next_question(monkeypatch):
+    monkeypatch.setattr(judge, "summarize", lambda client, log, book: ["Short."])
+    monkeypatch.setattr(app, "WINDOW", 100)
+    session = Session(nights(1, 2, 3))
+    session.client = object()
+    session.make_room()
+    assert session.summary["covers"] == 1 and not session.shrinking
+    with pytest.raises(ValueError):
+        session.shorten(undo=True)  # the whole log no longer fits
+    assert app.chunks(["abc", "de", "f"], 4) == [["abc"], ["de", "f"]]
+
+
+def test_badges_are_earned_at_the_table():
+    session = Session(nights(1, 2, 3, 4) + ["At the table: Theo, wizard", "At the table: Bram, fighter"])
+    session.heard(1, 0, "I am Theo the wizard.")
+    session.live.append({"id": 2, "speaker": 0, "text": "Judge, can I cast that?", "when": "2026-09-05 19:00"})
+    session.rulings.append({"verdict": "no", "after": len(session.log()), "waiting": False})
+    session.report = {"stars": [{"award": "Best line", "who": "bram"}]}
+    earned = {p["name"]: p["earned"] for p in session.badges()["players"]}
+    assert earned == {"Theo": ["hawk", "eye", "regular"], "Bram": ["line"]}
 
 
 def test_the_microphone_can_be_turned_off_and_on(monkeypatch):

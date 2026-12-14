@@ -31,10 +31,9 @@
     return bar;
   });
   let listening = null, target = 0, level = 0, words = "";  // null until the app has said
-  let starting = false, micError = "", stats = null, voices = "", reported = "", told = "", roster = [];
-  // "34 minutes" or "30 hours", and "508K"
-  const lasting = (minutes) => minutes >= 90 ? `${Math.round(minutes / 60)} hours` : `${minutes} minutes`;
-  const amount = (n) => n >= 1000 ? `${Math.round(n / 1000)}K` : `${n}`;
+  let starting = false, micError = "", stats = null, voices = "", reported = "", told = "", roster = [], collected = "";
+  // "508K" or "3.5M"
+  const amount = (n) => n >= 1e6 ? `${+(n / 1e6).toFixed(1)}M` : n >= 1000 ? `${Math.round(n / 1000)}K` : `${n}`;
 
   function say() {
     if (listening === null) return;
@@ -178,7 +177,7 @@
     since = Date.now();
     const box = el("div", undefined, "thinking");
     const words = el("div");
-    const what = el("p", `About ${amount(stats.tokens)} tokens: the whole rulebook and your whole game · `, "muted");
+    const what = el("p", `About ${amount(stats.tokens)} tokens: the whole rulebook and your game so far · `, "muted");
     const secs = el("span", "0 s", "secs");
     secs.setAttribute("aria-hidden", "true");  // a screen reader should not count along
     what.append(secs);
@@ -279,6 +278,8 @@
     drawRules(state);
     drawNews(state);
     drawNumbers();
+    drawMemory(state.memory);
+    drawBadges(state.badges);
     drawReport(state);
   }
 
@@ -295,12 +296,6 @@
       li.append(pick);
       return li;
     }));
-    const { nights, earlier_minutes: minutes } = state.stats;
-    $("past").textContent = !state.history ? "No earlier sessions yet."
-      : minutes ? `${lasting(minutes)} of earlier play, over ${nights} game night${nights === 1 ? "" : "s"}.`
-        : "Earlier sessions added.";
-    $("earlier").hidden = !state.history;
-    $("earlier").textContent = minutes ? `${lasting(minutes)} of earlier play, then tonight:` : "Earlier sessions, then tonight:";
   }
 
   // The players on the list, each with the voice heard under that name, then any voice not on the list.
@@ -375,12 +370,10 @@
   }
 
   function drawNumbers() {
-    const calls = stats.rulings, total = (calls.yes || 0) + (calls.no || 0) + (calls.unclear || 0);
+    const calls = stats.rulings;
     $("s-nights").textContent = stats.nights + (stats.tonight_minutes || $("lines").children.length ? 1 : 0);
     const minutes = stats.earlier_minutes + stats.tonight_minutes;
     $("s-hours").textContent = minutes >= 90 ? Math.round(minutes / 60) : (minutes / 60).toFixed(1);
-    $("s-tokens").textContent = amount(stats.tokens);
-    $("s-rulings").textContent = total;
     const most = Math.max(...stats.talk.map((t) => t.share), 0);
     const talk = $("talk");
     stats.talk.forEach((t, i) => {
@@ -400,20 +393,83 @@
     }));
   }
 
-  const listed = (items, numbered) => {
-    const list = el("ol");
-    items.forEach((text, i) => {
+  // How full the next question is, of all that SubQ Savant can read at once.
+  const PARTS = [["rules", "Rulebook"], ["summary", "Summary notes"], ["earlier", "Earlier sessions"], ["tonight", "Tonight"]];
+  function drawMemory(memory) {
+    const used = Object.values(memory.parts).reduce((a, b) => a + b, 0), share = used / memory.window;
+    const percent = share < 0.01 ? "under 1%" : `${Math.round(share * 100)}%`;
+    $("m-used").textContent = amount(used);
+    $("m-of").textContent = `of ${amount(memory.window)} tokens, ${percent} full`;
+    const shown = PARTS.filter(([part]) => memory.parts[part]);
+    const mark = el("s");
+    mark.style.left = `${memory.full * 100}%`;
+    $("meter").replaceChildren(...shown.map(([part]) => {
+      const piece = el("i", undefined, part);
+      piece.style.width = `${(memory.parts[part] / memory.window) * 100}%`;
+      return piece;
+    }), mark);
+    $("meter").setAttribute("aria-label", `${percent} full`);
+    $("legend").replaceChildren(...[...shown, ["free", "Free"]].map(([part, name]) => {
       const li = el("li");
-      li.append(el("i", numbered ? String(i + 1).padStart(2, "0") : "\u25aa"), el("span", text));
-      list.append(li);
-    });
-    return list;
+      li.append(el("i", undefined, part), name, el("b", amount(part === "free" ? Math.max(memory.window - used, 0) : memory.parts[part])));
+      return li;
+    }));
+    const done = memory.summarized;
+    $("m-note").textContent = memory.error ? memory.error : memory.busy ? "Writing notes on the older sessions…"
+      : done ? `${done.replaced.toLocaleString("en")} older lines are sent as ${done.notes} notes. The whole log is kept.`
+      : `This is what SubQ Savant reads for every question. Past ${Math.round(memory.full * 100)}% full, older sessions are summarized by themselves.`;
+    $("summarize").disabled = memory.busy || !memory.can;
+    $("whole").hidden = !done || memory.busy;
+    $("full").textContent = memory.busy ? "Making room: writing notes on the older sessions…"
+      : share > memory.full ? `This is a long game: Savant's memory is ${percent} full. Older sessions will be summarized before the next question.` : "";
+  }
+
+  // Each player's badges, one column per badge: collected, or still to get.
+  const ICONS = {
+    hawk: "M14 4l6 6M12 6l6 6M9 9l6 6M12 12l-8 8",
+    eye: "M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z",
+    regular: "M4 6h16v14H4zM4 10h16M9 3v5M15 3v5",
+    star: "M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17l-5.4 2.8 1.1-6.1-4.5-4.3 6.1-.8z",
+    bold: "M13 2L5 14h6l-1 8 9-13h-6z",
+    line: "M4 5h16v11H10l-5 4v-4H4z",
   };
-  const part = (title, items, numbered) => {
-    const box = el("div");
-    box.append(el("h3", title), items.length ? listed(items, numbered) : el("p", "Nothing to note.", "muted"));
-    return box;
-  };
+  function icon(badge) {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    const path = document.createElementNS(svg.namespaceURI, "path");
+    path.setAttribute("d", ICONS[badge]);
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    svg.append(path);
+    return svg;
+  }
+  function drawBadges(badges) {
+    $("s-badges").textContent = badges.players.reduce((n, p) => n + p.earned.length, 0);
+    const now = JSON.stringify(badges);
+    if (now === collected) return;
+    collected = now;
+    $("nobadges").hidden = badges.players.length > 0;
+    $("collection").hidden = !badges.players.length;
+    const head = el("tr"), first = el("th", "Player");
+    first.scope = "col";
+    head.append(first, ...badges.kinds.map((kind) => {
+      const th = el("th");
+      th.scope = "col";
+      th.append(el("b", kind.name), el("small", kind.how));
+      return th;
+    }));
+    $("collection").replaceChildren(head, ...badges.players.map((player) => {
+      const tr = el("tr"), name = el("th", player.name);
+      name.scope = "row";
+      tr.append(name, ...badges.kinds.map((kind) => {
+        const got = player.earned.includes(kind.id), cell = el("td"), mark = el("span", undefined, got ? "badge got" : "badge");
+        mark.title = `${player.name}: ${kind.name}, ${got ? "collected" : "not yet"}`;
+        mark.append(icon(kind.id), el("span", got ? "Collected" : "Not yet", "unseen"));
+        cell.append(mark);
+        return cell;
+      }));
+      return tr;
+    }));
+  }
 
   function drawReport(state) {
     const r = state.report;
@@ -429,7 +485,7 @@
     if (r.waiting) {
       const thinking = el("div", undefined, "thinking"), words = el("div");
       words.append(el("p", "Savant is reading your game…", "reading"),
-        el("p", `About ${amount(state.stats.tokens)} tokens. This takes a minute or so.`, "muted"), el("div", undefined, "sweep"));
+        el("p", `About ${amount(state.stats.tokens)} tokens. A long game takes a few minutes.`, "muted"), el("div", undefined, "sweep"));
       thinking.append(gavel(), words);
       return box.replaceChildren(thinking);
     }
@@ -446,19 +502,15 @@
       card.style.setProperty("--c", byName.has(p.name.toLowerCase()) ? colour(byName.get(p.name.toLowerCase())) : "var(--band)");
       card.append(el("h3", p.name));
       if (p.highlight) card.append(el("p", p.highlight, "highlight"));
-      for (const [label, text] of [["Tonight", p.did], ["Has left", p.left]]) {
-        const line = el("p");
-        line.append(el("small", label), text);
-        card.append(line);
-      }
+      const left = el("p");
+      left.append(el("small", "Has left"), p.left);
+      card.append(left);
       players.append(card);
     }
-    const parts = el("div", undefined, "parts");
-    parts.append(part("Tonight", r.tonight, true), part("House rules", r.house_rules, false));
     const foot = el("p", r.sample ? "Mock data, made up to show the layout. SubQ Savant did not write this."
       : `Written by SubQ Savant after reading ${r.tokens ? `${amount(r.tokens)} tokens` : "the whole game"}`
       + `${r.seconds ? `, in ${Math.round(r.seconds)} seconds` : ""}. It can be wrong: check what matters.`, "foot");
-    box.replaceChildren(el("p", r.summary, "summary"), stars, players, parts, foot);
+    box.replaceChildren(el("p", r.summary, "summary"), stars, players, foot);
   }
 
   // Load rules or a session, and say in words how it went.
@@ -518,6 +570,8 @@
     $("ruletext").value = "";
   };
   $("mic").onclick = () => post("/mic", { on: !listening });
+  $("summarize").onclick = () => change("/summarize", {}, "");
+  $("whole").onclick = () => change("/summarize", { undo: true }, "");
   $("write").onclick = () => change("/report", {}, "");
   $("theme").onclick = () => {
     const root = document.documentElement;

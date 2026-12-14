@@ -20,6 +20,7 @@
     <nav aria-label="Parts of the page">
       <a href="#table">At the table</a>
       <a href="#houserules">Rules</a>
+      <a href="#badges">Badges</a>
       <a href="#numbers">Numbers</a>
       <a href="#report">Report</a>
     </nav>
@@ -35,7 +36,6 @@
       <div>
         <p class="eyebrow">Tonight&rsquo;s game</p>
         <h1 id="game">Dungeons &amp; Dragons</h1>
-        <p class="history" id="past">No earlier sessions yet.</p>
         <div class="row">
           <button class="btn primary" id="changegame" type="button">Change game</button>
           <label class="btn">Add an earlier session<input class="unseen" type="file" id="sessionfile" accept=".txt,.md"></label>
@@ -52,6 +52,7 @@
         <p class="hint">Each player says once: &ldquo;I am Theo, the wizard.&rdquo;</p>
       </div>
       <p class="note" id="note" role="status"></p>
+      <p class="note" id="full" role="status"></p>
     </div>
   </section>
   <div class="divider"></div>
@@ -69,7 +70,6 @@
       <div class="columns">
         <section class="card">
           <h2>What was said</h2>
-          <p class="muted" id="earlier" hidden></p>
           <ol id="lines" aria-live="polite"></ol>
           <p class="muted" id="quiet">Nothing heard yet.</p>
         </section>
@@ -103,6 +103,16 @@
     <div class="ticker"><div class="track" id="news"></div></div>
   </section>
 
+  <section class="zone zone-badges" id="badges">
+    <div class="wrap">
+      <p class="eyebrow">Badges</p>
+      <h2 class="big">Collect them at the table.</h2>
+      <div class="shelf"><table id="collection"></table></div>
+      <p class="muted" id="nobadges">Add a player to start collecting.</p>
+    </div>
+  </section>
+  <div class="divider"></div>
+
   <section class="zone zone-numbers" id="numbers">
     <div class="wrap">
       <p class="eyebrow">The game in numbers</p>
@@ -110,8 +120,7 @@
       <dl class="stats">
         <div><dt>Game nights</dt><dd id="s-nights">0</dd></div>
         <div><dt>Hours of play</dt><dd id="s-hours">0</dd></div>
-        <div><dt>Tokens read for each question</dt><dd id="s-tokens">0</dd></div>
-        <div><dt>Rulings tonight</dt><dd id="s-rulings">0</dd></div>
+        <div><dt>Badges collected</dt><dd id="s-badges">0</dd></div>
       </dl>
       <div class="charts">
         <figure>
@@ -124,6 +133,17 @@
           <ul id="calls"></ul>
         </figure>
       </div>
+      <figure class="memory">
+        <figcaption>Game memory</figcaption>
+        <p class="used"><b id="m-used">0</b> <span id="m-of"></span></p>
+        <div class="meter" id="meter" role="img"></div>
+        <ul class="legend" id="legend"></ul>
+        <p class="muted" id="m-note"></p>
+        <div class="row">
+          <button class="btn small" id="summarize" type="button">Summarize older sessions now</button>
+          <button class="btn small" id="whole" type="button" hidden>Send the whole log again</button>
+        </div>
+      </figure>
     </div>
   </section>
   <div class="divider"></div>

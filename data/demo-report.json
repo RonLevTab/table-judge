@@ -1,43 +1,87 @@
 {
  "waiting": false,
  "house_rules": [
-  "At this table, drinking a potion takes your whole action, not a bonus action.",
-  "Flanking an enemy gives you advantage on melee attacks."
+  "Drinking a potion takes your whole action, not a bonus action.",
+  "Flanking an enemy gives advantage on melee attacks."
  ],
  "players": [
   {
-   "did": "Mira asked whether Bram could drink the potion as a bonus action.",
-   "left": "Mira has two level 1 spell slots left; her level 2 and level 3 slots are spent. She kept concentration after taking damage in the current fight, but the log does not identify the spell.",
-   "name": "Mira"
+   "did": "Tonight he challenged Theo's slot count, then tried a bonus-action healing potion before two attacks; the judge allowed the attacks but not the potion.",
+   "highlight": "Bram has been the front-line grinder, using Action Surge and Second Wind to keep swinging through long fights.",
+   "left": "After the last Short Rest his Second Wind and Action Surge uses are restored, and he still carries the undrunk healing potion; he is attuned to the Cloak of Protection, Bracers of Archery, and Amulet of Health. No conditions are logged.",
+   "name": "Bram",
+   "spent": [
+    "Second Wind",
+    "Action Surge",
+    "Second Wind",
+    "Action Surge",
+    "Second Wind"
+   ]
   },
   {
-   "did": "Theo cast Fireball at the ghouls using a third-level spell slot.",
-   "left": "Theo has no level 1 or level 2 spell slots left, and both level 3 slots were already spent on Fireball and Fly since the last long rest. No Arcane Recovery is recorded, so the level 3 slot for tonight's Fireball is not accounted for.",
-   "name": "Theo"
+   "did": "Tonight she questioned Bram's bonus-action potion, which led the judge to enforce the potion house rule.",
+   "highlight": "Mira has been the party's anchor, throwing out Spirit Guardians, Aid, and Bless in the long dungeon fights.",
+   "left": "Strictly counting since the last Long Rest, she has no 3rd-level slots left (the log records three 3rd-level casts, one more than a level 5 Cleric has), no 2nd-level slots, and two 1st-level slots; exact slot legality is unclear because some casts do not state a level. Channel Divinity is not recorded as used.",
+   "name": "Mira",
+   "spent": [
+    "Spirit Guardians (3rd-level slot)",
+    "Aid (3rd-level slot)",
+    "Spirit Guardians (3rd-level slot)",
+    "Hold Person (slot level not stated)",
+    "Hold Person (slot level not stated)",
+    "Spiritual Weapon (2nd-level slot)",
+    "Bless (1st-level slot)",
+    "Guiding Bolt (1st-level slot)"
+   ]
   },
   {
-   "did": "Bram declared drinking a healing potion as a bonus action and then made two longsword attacks.",
-   "left": "After the last Short Rest, Bram has all three Second Wind uses and his Action Surge available. He remains attuned to the Cloak of Protection, Bracers of Archery, and Amulet of Health; his potion use conflicts with the table's house rule that potions take a whole action.",
-   "name": "Bram"
+   "did": "Tonight he tried to cast Fireball with a third-level slot, but the judge ruled he had none left after his earlier Fireball and Fly.",
+   "highlight": "Theo brought the big magic, casting Fireball and Fly and then falling back on Magic Missile and cantrips.",
+   "left": "He has no 1st-, 2nd-, or 3rd-level spell slots left, and the attempted Fireball tonight was ruled invalid; cantrips remain available. No conditions are logged.",
+   "name": "Theo",
+   "spent": [
+    "Fireball (3rd-level slot)",
+    "Fly (3rd-level slot)",
+    "Web (2nd-level slot)",
+    "Web (2nd-level slot)",
+    "Web (2nd-level slot)",
+    "Magic Missile (1st-level slot)",
+    "Magic Missile (1st-level slot)",
+    "Magic Missile (1st-level slot)",
+    "Sleep (1st-level slot)"
+   ]
   }
  ],
- "remember": [
-  "Resolve Mira's question about Bram's potion: under the table house rule, it should take Bram's whole action, not a bonus action.",
-  "Check Theo's third-level slot: the log shows both were already used since the last long rest unless Arcane Recovery was used.",
-  "Continue the ghoul fight and track concentration saves for anyone damaged.",
-  "Keep the two house rules in force: potions cost an action, and flanking grants advantage on melee attacks.",
-  "Bram is attuned to three magic items, so any new attunement would require dropping one."
+ "stars": [
+  {
+   "award": "Star of the night",
+   "quote": "Judge, is Bram allowed to do that?",
+   "who": "Mira",
+   "why": "She caught the illegal bonus-action potion and made the table check it."
+  },
+  {
+   "award": "Boldest move",
+   "quote": "I drink a healing potion as a bonus action, then I attack twice.",
+   "who": "Bram",
+   "why": "He tried to drink a potion and still get two attacks in the same turn."
+  },
+  {
+   "award": "Best line",
+   "quote": "I am Theo, the wizard, I brought snacks, and I would like to set something on fire.",
+   "who": "Theo",
+   "why": "The roll-call line summed up the wizard's whole approach."
+  }
  ],
- "summary": "The party is level 5 and still in the dungeon. Tonight a ghoul lunged at Theo, Theo cast Fireball with a third-level slot, Bram declared a bonus-action healing potion and two longsword attacks, and Mira questioned the potion. The table has two house rules: potions take a whole action, and flanking grants advantage on melee attacks. Theo's remaining slot and Bram's potion use need to be resolved against those rules.",
+ "summary": "The party is in the middle of a fight with a big ghoul, and tonight's session opened with a roll call and a new flanking house rule. Theo tried to cast Fireball, but the judge ruled he had no third-level slot left after earlier Fireball and Fly casts since the last Long Rest. Bram then tried to drink a healing potion as a bonus action and attack twice; the judge allowed the attacks but not the potion, because the table's house rule makes drinking a potion a full action. No further combat resolution is logged after those rulings.",
  "tonight": [
-  "The table agreed that flanking grants advantage on melee attacks and did a quick roll call.",
-  "The DM had a large ghoul lunge at Theo.",
-  "Theo cast Fireball on the ghouls using a third-level spell slot.",
-  "Bram asked whether Theo still had a third-level slot.",
-  "The DM moved on to Bram's turn.",
-  "Bram declared drinking a healing potion as a bonus action and making two longsword attacks.",
-  "Mira asked whether Bram was allowed to do that."
+  "The table agreed that flanking an enemy gives advantage on melee attacks.",
+  "The players introduced Mira the Cleric, Theo the Wizard, and Bram the Fighter.",
+  "A big ghoul lunged at the party and Theo got the turn.",
+  "Theo tried to cast Fireball with a third-level slot.",
+  "Bram challenged whether Theo still had a third-level slot, and the judge ruled he did not, since both had gone to Fireball and Fly after the last Long Rest.",
+  "Bram tried to drink a healing potion as a bonus action and then attack twice.",
+  "Mira challenged that, and the judge ruled the potion was illegal under the potion house rule while the two attacks were fine."
  ],
- "seconds": 100.7,
- "tokens": 508279
+ "seconds": 340.0,
+ "tokens": 508566
 }
