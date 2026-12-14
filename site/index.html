@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rules Lawyer: a judge that listens to your D&amp;D game</title>
+<meta name="description" content="Say &quot;Judge, was that legal?&quot; It answers from the whole rulebook and everything said at your table.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='13' font-size='13'>&#x2696;</text></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="strip">
+  <span class="brand">Rules Lawyer</span>
+  <span class="end">A recording of a real run. Nothing here is live.</span>
+</header>
+<main>
+  <h1>Say <q>Judge, was that legal?</q></h1>
+  <p class="lead">Rules Lawyer listens to your Dungeons &amp; Dragons game, then answers from the whole rulebook and everything said so far.</p>
+
+  <div class="player">
+    <button id="play" class="btn primary big" type="button">&#9654; Play the game night</button>
+    <input id="seek" type="range" min="0" max="100" step="0.1" value="0" aria-label="Position in the recording">
+    <span id="clock" class="muted">0:00</span>
+    <button id="skip" class="btn" type="button">Show everything</button>
+  </div>
+  <p class="muted">Sound on. Every voice is AI-generated. Before this scene it had already heard <b id="earlier"></b> lines of earlier sessions.</p>
+
+  <div class="columns">
+    <section class="card">
+      <h2>What it hears</h2>
+      <ol id="lines"></ol>
+      <p class="muted" id="quiet">Press play to hear the table.</p>
+    </section>
+    <section class="card" aria-live="polite">
+      <h2>The judge</h2>
+      <p class="muted" id="waiting">No question yet.</p>
+      <div id="rulings"></div>
+    </section>
+  </div>
+
+  <section class="card below">
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li><b>It listens on your computer.</b> Speech becomes lines of text, with who said what. No audio is saved or sent.</li>
+      <li><b>You ask.</b> &ldquo;Judge, does Theo still have a slot for that?&rdquo;</li>
+      <li><b>SubQ Savant reads everything at once:</b> the 364-page rulebook and the whole game log, <span id="tokens"></span> tokens in one request. It answers, and code checks the quoted words.</li>
+    </ol>
+  </section>
+
+  <section class="card below">
+    <h2>Does it need to read everything? We measured</h2>
+    <table>
+      <thead><tr><th>How the players talk</th><th>Reads everything</th><th>Can only search</th></tr></thead>
+      <tbody>
+        <tr><td>Tidy: &ldquo;I cast Web.&rdquo;</td><td>21 of 24</td><td>21 of 24</td></tr>
+        <tr><td>Natural: &ldquo;You know what? Web.&rdquo;</td><td><b>22 of 24</b></td><td>19 of 24</td></tr>
+      </tbody>
+    </table>
+    <p>The whole difference is one house rule, worded as &ldquo;knock back a vial&rdquo; instead of &ldquo;drink a potion&rdquo;. Reading everything found it all three times it was asked about; searching never did. On everything else they tied.</p>
+  </section>
+
+  <p class="links"><a href="rules-lawyer.mp4">Watch the 2-minute video</a> &middot; <a href="https://github.com/RonLevTab/rules-lawyer" rel="noreferrer">Code on GitHub</a></p>
+</main>
+<footer>
+  Rulings are written by AI and can be wrong; your game master decides. This work includes material from the System
+  Reference Document 5.2.1 (&ldquo;SRD 5.2.1&rdquo;) by Wizards of the Coast LLC, available at
+  https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International
+  License, available at https://creativecommons.org/licenses/by/4.0/legalcode. Not affiliated with or endorsed by
+  Wizards of the Coast, Moonshine AI or Subquadratic.
+</footer>
+<audio id="audio" src="replay.mp3" preload="auto"></audio>
+<script src="data.js"></script>
+<script src="replay.js"></script>
+</body>
+</html>
