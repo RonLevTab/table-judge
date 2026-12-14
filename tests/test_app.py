@@ -1,8 +1,10 @@
 """What the app makes of what it hears, and what the quote check accepts."""
 
+import threading
+
 import pytest
 
-from tablejudge import judge, rules, subq
+from tablejudge import app, judge, rules, subq
 from tablejudge.app import CALL, Session, introduced, local
 
 
@@ -17,11 +19,11 @@ def test_names_are_learned_from_introductions_only():
 
 def test_saying_judge_asks_a_question():
     session, asked = Session([]), []
-    session.ask = asked.append
+    session.ask = lambda said, line: asked.append((said, line))
     session.heard(1, 0, "I am Theo the wizard.")
     session.heard(2, 0, "Judge's Bram allowed to do that.")
     session.heard(3, 0, "The judge in town hates us.")
-    assert asked == ["Theo asks: Is Bram allowed to do that."]
+    assert asked == [("Is Bram allowed to do that.", 2)]
     assert CALL.match("Hey judge, can I?").group(1) == "can I?"
 
 
@@ -30,6 +32,29 @@ def test_a_revised_line_is_replaced_not_repeated():
     session.heard(1, None, "Fireball.")
     session.heard(1, 1, "Fireball!")
     assert session.log() == ["DM: earlier.", "Speaker 2: Fireball!"]
+
+
+def test_a_corrected_speaker_renames_the_question_and_what_is_sent(monkeypatch):
+    sent, done = [], threading.Event()
+
+    def fake(client, log, question, book=None):
+        sent.append((log[-1], question))
+        done.set()
+        return {"verdict": "no", "why": "", "quote": "", "lines": []}
+
+    monkeypatch.setattr(judge, "ask", fake)
+    monkeypatch.setattr(app, "SETTLE", 0.3)
+    session = Session([])
+    session.client = object()
+    session.heard(1, 3, "I am Theo the wizard.")
+    session.heard(2, 1, "This is Bram the fighter.")
+    session.heard(3, 3, "Judge, can I do that?")  # first taken for Theo
+    session.heard(3, 1, "Judge, can I do that?")  # then corrected to Bram
+    assert done.wait(5)
+    line, question = sent[0]
+    assert line == "Bram: Judge, can I do that?"
+    assert question.endswith("Bram asks: can I do that?")
+    assert session.state()["rulings"][0]["question"] == "Bram asks: can I do that?"
 
 
 def test_quotes_are_checked_against_the_book():

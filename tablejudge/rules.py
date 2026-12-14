@@ -164,8 +164,10 @@ def fetch(url: str) -> Book:
                 data += chunk
                 if len(data) > MOST_BYTES:
                     raise ValueError("That file is too big.")
+    except httpx.HTTPStatusError as exc:
+        raise ValueError(f"The link could not be opened: the site answered with error {exc.response.status_code}.") from exc
     except httpx.HTTPError as exc:
-        raise ValueError(f"The link could not be opened ({type(exc).__name__}).") from exc
+        raise ValueError("The link could not be opened. Check the address and your internet connection.") from exc
     name = url.split("?")[0].rstrip("/").rsplit("/", 1)[-1]
     return load(name, bytes(data), r.headers.get("content-type", ""))
 

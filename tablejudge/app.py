@@ -15,6 +15,7 @@ import difflib
 import json
 import re
 import threading
+import time
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -22,6 +23,8 @@ from . import judge, rules
 from .subq import SubQ
 
 WEB = Path(__file__).resolve().parent.parent / "web"
+# Moonshine often corrects who spoke about a second after a line ends, so a spoken question waits this long.
+SETTLE = 1.5
 CALL = re.compile(r"^\W*(?:hey |okay |ok |so )?judge\b[\s,.:!?-]*(.*)$", re.IGNORECASE)
 
 # How a player introduces themselves at the start: "Mira here", "I am Theo, the wizard", "I am the Dungeon Master".
@@ -107,21 +110,35 @@ class Session:
             self.live.append({"id": line_id, "speaker": speaker, "text": text})
         if called := CALL.match(text):  # "Judge, was that legal?"
             said = re.sub(r"^'s\b", "Is", called.group(1))  # "Judge's Bram allowed" is "Judge, is Bram allowed"
-            self.ask(f"{self.name(speaker)} asks: {said or 'Was that last move legal?'}")
+            self.ask(said or "Was that last move legal?", line_id)
 
-    def ask(self, question: str) -> None:
+    def worded(self, line_id: int, said: str) -> str:
+        """A spoken question, under the name its speaker has now."""
+        return f"{self.name(next((x['speaker'] for x in self.live if x['id'] == line_id), None))} asks: {said}"
+
+    def ask(self, question: str, line_id: int | None = None) -> None:
+        """Put a question to the judge. A spoken one also names the line that asked it."""
         log, book = self.log(), self.book
         ruling = {"question": question, "waiting": True, "after": len(log)}
+        if line_id is not None:
+            ruling.update(question=self.worded(line_id, question), line=line_id, said=question)
         with self.lock:
             self.rulings.append(ruling)
 
         def work() -> None:
             try:
+                heard_log = log
+                if line_id is not None:
+                    time.sleep(SETTLE)
+                    if self.book is book:  # still the same game: take the names as they are now
+                        heard_log = self.log()[:len(log)]
+                        ruling["question"] = self.worded(line_id, question)
                 self.client = self.client or SubQ(idle_s=180, total_s=600)
-                asked = ("Judge the question below. If it asks whether a move was allowed, 'yes' means allowed.\n" + question)
-                result = judge.ask(self.client, log, asked, book=book)
+                asked = ("Judge the question below. If it asks whether a move was allowed, 'yes' means allowed.\n"
+                         + ruling["question"])
+                result = judge.ask(self.client, heard_log, asked, book=book)
                 result["tokens"] = result.pop("usage", {}).get("prompt_tokens")
-                result["evidence"] = [{"n": n, "text": log[n - 1]} for n in result["lines"]]
+                result["evidence"] = [{"n": n, "text": heard_log[n - 1]} for n in result["lines"]]
                 ruling.update(result, waiting=False)
             except Exception as exc:
                 ruling.update(waiting=False, verdict="unclear", why=f"The judge could not be reached: {exc}"[:200])
@@ -132,8 +149,11 @@ class Session:
         with self.lock:
             live = [{"n": len(self.history) + i + 1, "speaker": x["speaker"], "who": self.name(x["speaker"]),
                      "text": x["text"]} for i, x in enumerate(self.live)]
+            spoken = {x["id"] for x in self.live}
+            rulings = [r | {"question": self.worded(r["line"], r["said"])} if r.get("line") in spoken else r
+                       for r in self.rulings]
         return {"book": {"title": self.book.title, "builtin": self.book.builtin}, "history": len(self.history),
-                "lines": live, "rulings": self.rulings,
+                "lines": live, "rulings": rulings,
                 "characters": len(self.book.text) + sum(map(len, self.history))}
 
 
@@ -160,7 +180,7 @@ def change(session: Session, path: str, body: dict) -> str:
         else:
             book = rules.load(str(body.get("name", "rules")), base64.b64decode(body.get("data", ""), validate=True))
         session.use(book)
-        return f"Now judging by the rules of {book.title}."
+        return f"Now using this rulebook: {book.title}."
     raise LookupError(path)
 
 

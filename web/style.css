@@ -5,6 +5,7 @@
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }  /* .row .btn would show hidden buttons */
 body { margin: 0; background: var(--page); color: var(--text); font-size: 15px; line-height: 1.5; }
 .strip { display: flex; justify-content: space-between; gap: 12px; padding: 12px 24px; background: var(--strip); }
 .brand { font-weight: 700; }
