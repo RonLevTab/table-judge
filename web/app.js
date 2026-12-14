@@ -31,7 +31,7 @@
     return bar;
   });
   let listening = null, target = 0, level = 0, words = "";  // null until the app has said
-  let starting = false, micError = "", stats = null, voices = "", reported = "";
+  let starting = false, micError = "", stats = null, voices = "", reported = "", told = "", roster = [];
   // "34 minutes" or "30 hours", and "508K"
   const lasting = (minutes) => minutes >= 90 ? `${Math.round(minutes / 60)} hours` : `${minutes} minutes`;
   const amount = (n) => n >= 1000 ? `${Math.round(n / 1000)}K` : `${n}`;
@@ -94,9 +94,26 @@
 
   // Lines are updated where they are: who spoke can be corrected, and only a new line should move.
   const colour = (speaker) => speaker === null ? "var(--text-3)" : COLOURS[speaker % COLOURS.length];
+  // The colour a name has: that of the voice heard under it.
+  let byName = new Map();
+  let naming = null;  // the voice being named
   function rename(speaker, was) {
-    const name = window.prompt("Who is this?", was);
-    if (name && speaker !== null) post("/name", { speaker, name });
+    if (speaker === null) return;
+    naming = speaker;
+    $("voicetext").value = "";
+    $("choices").replaceChildren(...[...roster.map((p) => p.name), "DM"].map((name) => {
+      const li = el("li"), pick = el("button", name, "btn");
+      pick.type = "button";
+      pick.onclick = () => heardAs(name);
+      li.append(pick);
+      return li;
+    }));
+    $("voicetitle").textContent = `Who is ${was}?`;
+    $("voicedialog").showModal();
+  }
+  function heardAs(name) {
+    if (name.trim()) post("/name", { speaker: naming, name: name.trim() });
+    $("voicedialog").close();
   }
 
   function fill(li, x) {
@@ -253,29 +270,80 @@
     $("mic").textContent = starting ? "Starting…" : listening ? "Turn off microphone" : "Turn on microphone";
     say();
     $("quiet").hidden = state.lines.length > 0;
+    roster = state.roster;
+    byName = new Map(state.players.map((p) => [p.name.toLowerCase(), p.speaker]));
     drawSetup(state);
     drawLines(state);
-    drawVoices(state);
+    drawPlayers(state);
     drawRuling(state);
+    drawRules(state);
+    drawNews(state);
     drawNumbers();
     drawReport(state);
   }
 
   function drawSetup(state) {
-    const games = $("games");
-    if (games.dataset.all !== state.games.join("|")) {
-      games.dataset.all = state.games.join("|");
-      games.replaceChildren(...state.games.map((title) => new Option(title, title)));
-    }
-    games.value = state.book.title;
     $("game").textContent = state.book.title;
+    $("games").replaceChildren(...state.games.map((title) => {
+      const li = el("li"), pick = el("button", title, "btn");
+      pick.type = "button";
+      pick.setAttribute("aria-pressed", String(title === state.book.title));
+      pick.onclick = () => {
+        $("gamedialog").close();
+        change("/rules", { title }, "");
+      };
+      li.append(pick);
+      return li;
+    }));
     const { nights, earlier_minutes: minutes } = state.stats;
     $("past").textContent = !state.history ? "No earlier sessions yet."
       : minutes ? `${lasting(minutes)} of earlier play, over ${nights} game night${nights === 1 ? "" : "s"}.`
         : "Earlier sessions added.";
     $("earlier").hidden = !state.history;
     $("earlier").textContent = minutes ? `${lasting(minutes)} of earlier play, then tonight:` : "Earlier sessions, then tonight:";
-    // The rules written here, then any the report found being said at the table.
+  }
+
+  // The players on the list, each with the voice heard under that name, then any voice not on the list.
+  function drawPlayers(state) {
+    const now = JSON.stringify([state.roster, state.players.map((p) => [p.speaker, p.name])]);
+    if (now === voices) return;
+    voices = now;
+    const tag = (name, under, speaker, remove) => {
+      const li = el("li", undefined, "seat");
+      li.style.setProperty("--c", speaker === undefined ? "var(--text-3)" : colour(speaker));
+      const face = el("span", initial(name), "face");
+      face.setAttribute("aria-hidden", "true");
+      const words = el(speaker === undefined ? "div" : "button", undefined, "seatname");
+      words.append(el("b", name), el("small", under));
+      if (speaker !== undefined) {
+        words.type = "button";
+        words.title = "Correct who this voice is";
+        words.onclick = () => rename(speaker, name);
+      }
+      li.append(face, words);
+      if (remove) {
+        const off = el("button", "\u00d7", "off-list");
+        off.type = "button";
+        off.setAttribute("aria-label", `Take ${name} off the list`);
+        off.onclick = remove;
+        li.append(off);
+      }
+      return li;
+    };
+    const taken = new Set();
+    const seats = state.roster.map((p) => {
+      const voice = state.players.find((v) => v.name.toLowerCase() === p.name.toLowerCase());
+      if (voice) taken.add(voice.speaker);
+      const under = [p.role, voice ? "voice learnt" : "not heard yet"].filter(Boolean).join(" \u00b7 ");
+      return tag(p.name, under, voice && voice.speaker, () => post("/player", { remove: p.name }));
+    });
+    for (const v of state.players) if (!taken.has(v.speaker)) seats.push(tag(v.name, v.name === "DM" ? "runs the game" : "heard, not on the list", v.speaker));
+    $("players").replaceChildren(...seats);
+    $("noplayers").hidden = seats.length > 0;
+  }
+
+  // The house rules written here, then any the report found being said at the table.
+  function drawRules(state) {
     const bare = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
     const written = new Set(state.rules.map((rule) => bare(rule.text)));
     const found = (state.report && state.report.house_rules || []).filter((text) => !written.has(bare(text)));
@@ -288,21 +356,23 @@
     $("norules").hidden = all.length > 0;
   }
 
-  function drawVoices(state) {
-    const now = JSON.stringify(state.players.map((p) => [p.speaker, p.name]));
-    if (now === voices) return;
-    voices = now;
-    $("voices").replaceChildren(...state.players.map((p) => {
-      const tag = el("button", undefined, "voice");
-      tag.type = "button";
-      tag.title = "Rename this speaker";
-      tag.style.setProperty("--c", colour(p.speaker));
-      const face = el("span", initial(p.name), "face");
-      face.setAttribute("aria-hidden", "true");
-      tag.append(face, p.name);
-      tag.onclick = () => rename(p.speaker, p.name);
-      return tag;
-    }));
+  // The ticker: the last moves and rulings, written twice so that the loop has no seam.
+  function drawNews(state) {
+    const now = JSON.stringify(state.news);
+    if (now === told) return;
+    told = now;
+    let items = state.news.length ? state.news : [{ who: "Table Judge", text: "The latest moves will run here.", when: null, verdict: "" }];
+    while (items.length < 4) items = [...items, ...items];
+    const item = (x) => {
+      const span = el("span", undefined, "item");
+      if (x.verdict) span.append(el("em", { yes: "Yes", no: "No", unclear: "Can't tell" }[x.verdict], x.verdict));
+      span.append(el("b", x.who), x.text);
+      if (x.when) span.append(el("small", at(x.when)));
+      return span;
+    };
+    const track = $("news");
+    track.replaceChildren(...[...items, ...items].map(item));
+    track.style.animationDuration = `${Math.round(items.reduce((n, x) => n + x.text.length + x.who.length + 12, 0) / 7)}s`;
   }
 
   function drawNumbers() {
@@ -364,10 +434,19 @@
       thinking.append(gavel(), words);
       return box.replaceChildren(thinking);
     }
-    const players = el("div", undefined, "players");
+    const stars = el("div", undefined, "stars");
+    for (const s of r.stars || []) {
+      const card = el("article", undefined, "star");
+      card.append(el("small", s.award), el("h3", s.who), el("p", s.why));
+      if (s.quote) card.append(el("q", s.quote));
+      stars.append(card);
+    }
+    const players = el("div", undefined, "cards");
     for (const p of r.players) {
       const card = el("article", undefined, "player");
+      card.style.setProperty("--c", byName.has(p.name.toLowerCase()) ? colour(byName.get(p.name.toLowerCase())) : "var(--band)");
       card.append(el("h3", p.name));
+      if (p.highlight) card.append(el("p", p.highlight, "highlight"));
       for (const [label, text] of [["Tonight", p.did], ["Has left", p.left]]) {
         const line = el("p");
         line.append(el("small", label), text);
@@ -376,10 +455,11 @@
       players.append(card);
     }
     const parts = el("div", undefined, "parts");
-    parts.append(part("Tonight", r.tonight, true), part("Next time", r.remember, true), part("House rules", r.house_rules, false));
-    const foot = el("p", `Written by SubQ Savant after reading ${r.tokens ? `${amount(r.tokens)} tokens` : "the whole game"}`
+    parts.append(part("Tonight", r.tonight, true), part("House rules", r.house_rules, false));
+    const foot = el("p", r.sample ? "Mock data, made up to show the layout. SubQ Savant did not write this."
+      : `Written by SubQ Savant after reading ${r.tokens ? `${amount(r.tokens)} tokens` : "the whole game"}`
       + `${r.seconds ? `, in ${Math.round(r.seconds)} seconds` : ""}. It can be wrong: check what matters.`, "foot");
-    box.replaceChildren(el("p", r.summary, "summary"), players, parts, foot);
+    box.replaceChildren(el("p", r.summary, "summary"), stars, players, parts, foot);
   }
 
   // Load rules or a session, and say in words how it went.
@@ -402,6 +482,7 @@
     if (!file) return;
     const data = (await read(file, "readAsDataURL")).split(",")[1] || "";
     event.target.value = "";
+    $("gamedialog").close();
     change("/rules", { name: file.name, data }, `Reading ${file.name}…`);
   };
   $("sessionfile").onchange = async (event) => {
@@ -413,10 +494,25 @@
   };
   $("link").onsubmit = (event) => {
     event.preventDefault();
-    if ($("url").value) change("/rules", { url: $("url").value }, "Reading that page…");
+    if ($("url").value) {
+      $("gamedialog").close();
+      change("/rules", { url: $("url").value }, "Reading that page…");
+    }
     $("url").value = "";
   };
-  $("games").onchange = () => change("/rules", { title: $("games").value }, "");
+  $("changegame").onclick = () => $("gamedialog").showModal();
+  $("addplayer").onclick = () => $("playerdialog").showModal();
+  for (const button of document.querySelectorAll("dialog .close")) button.onclick = () => button.closest("dialog").close();
+  $("player").onsubmit = (event) => {
+    event.preventDefault();
+    change("/player", { name: $("playername").value, role: $("playerrole").value }, "");
+    $("player").reset();
+    $("playerdialog").close();
+  };
+  $("voicename").onsubmit = (event) => {
+    event.preventDefault();
+    heardAs($("voicetext").value);
+  };
   $("rule").onsubmit = (event) => {
     event.preventDefault();
     if ($("ruletext").value.trim()) change("/rule", { text: $("ruletext").value }, "");
@@ -430,10 +526,6 @@
     root.dataset.theme = dark ? "light" : "dark";
     try { localStorage.setItem("theme", root.dataset.theme); } catch {}
   };
-  // What it does, running across the page: written twice so that the loop has no seam.
-  const DOES = ["Reads the whole rulebook", "Remembers every session", "Knows who said it", "Quotes word for word",
-    "Writes your game report"];
-  $("band").append(...[...DOES, ...DOES].map((text) => el("span", text)));
   $("ask").onsubmit = (event) => {
     event.preventDefault();
     post("/ask", { question: $("question").value });

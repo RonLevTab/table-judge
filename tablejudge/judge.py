@@ -48,10 +48,13 @@ what was used since the rest that gives it back.
 Answer with JSON:
 summary: three or four plain sentences: where the game stands and what happened tonight;
 tonight: what happened tonight, in order, one short sentence each (at most 8);
-players: each player character, with "name", "did" (what they did tonight, one sentence) and "left" \
-(spell slots, features, items and conditions as they stand now, one or two sentences);
-house_rules: the house rules in force, one sentence each;
-remember: what to pick up next time (at most 5).
+players: each player character, with "name", "highlight" (their best or most memorable moment, from tonight if \
+they had one and otherwise from earlier play, one vivid sentence), "did" (what they did tonight, one sentence) and \
+"left" (spell slots, features, items and conditions as they stand now, one or two sentences);
+stars: three awards, with winners you pick among the player characters: "Star of the night", "Boldest move" and \
+"Best line". Each has "award", "who", "why" (one sentence) and "quote" (words that winner said, copied exactly \
+from one log line);
+house_rules: the house rules in force, one sentence each.
 No line numbers in any of the text."""
 
 ANY_GAME_REPORT = REPORT.replace(
@@ -59,13 +62,16 @@ ANY_GAME_REPORT = REPORT.replace(
     "spell slots, features, items and conditions", "what they hold, what they have used up and what affects them")
 
 _STRINGS = {"type": "array", "items": {"type": "string"}}
-_PLAYER = {"type": "object", "additionalProperties": False, "required": ["name", "did", "left"],
-           "properties": {key: {"type": "string"} for key in ("name", "did", "left")}}
+def _each(*keys: str) -> dict:
+    return {"type": "array", "items": {"type": "object", "additionalProperties": False, "required": list(keys),
+                                       "properties": {key: {"type": "string"} for key in keys}}}
+
+
 REPORT_SCHEMA = {"type": "json_schema", "json_schema": {"name": "report", "strict": True, "schema": {
     "type": "object", "additionalProperties": False,
-    "required": ["summary", "tonight", "players", "house_rules", "remember"],
-    "properties": {"summary": {"type": "string"}, "tonight": _STRINGS, "players": {"type": "array", "items": _PLAYER},
-                   "house_rules": _STRINGS, "remember": _STRINGS}}}}
+    "required": ["summary", "tonight", "players", "stars", "house_rules"],
+    "properties": {"summary": {"type": "string"}, "tonight": _STRINGS, "players": _each("name", "highlight", "did", "left"),
+                   "stars": _each("award", "who", "why", "quote"), "house_rules": _STRINGS}}}}
 
 
 def numbered(log: list[str]) -> str:
@@ -107,6 +113,11 @@ def report(client, log: list[str], first: int, book: rules.Book | None = None, *
         written = json.loads(out["content"])
     except json.JSONDecodeError as exc:
         raise ValueError("the answer could not be read") from exc
+    lines = [rules.flatten(line) for line in log]
+    for star in written.get("stars", []):  # a quote is shown only if the table really said it
+        quote = star.get("quote", "").strip(" \"'\u201c\u201d")
+        wanted = rules.flatten(quote).strip(" .")
+        star["quote"] = quote if len(wanted) >= 8 and any(wanted in line for line in lines) else ""
     return written | {"seconds": out["seconds"], "tokens": out["usage"].get("prompt_tokens")}
 
 

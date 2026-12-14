@@ -237,8 +237,10 @@ def test_the_report_is_asked_for_after_the_whole_log(monkeypatch):
     class Client:
         def chat(self, messages, **how):
             asked.append(messages)
-            written = {"summary": "Fine.", "tonight": ["A fight."], "players": [{"name": "Theo", "did": "Web.", "left": "Nothing."}],
-                       "house_rules": [], "remember": ["The door."]}
+            written = {"summary": "Fine.", "tonight": ["A fight."], "house_rules": [],
+                       "players": [{"name": "Theo", "highlight": "The web.", "did": "Web.", "left": "Nothing."}],
+                       "stars": [{"award": "Best line", "who": "DM", "why": "Short.", "quote": "\u201cLast night.\u201d"},
+                                 {"award": "Boldest move", "who": "Theo", "why": "Brave.", "quote": "I never said this."}]}
             return {"content": json.dumps(written), "seconds": 3.0, "usage": {"prompt_tokens": 1000}}
 
     with pytest.raises(ValueError):
@@ -253,7 +255,38 @@ def test_the_report_is_asked_for_after_the_whole_log(monkeypatch):
     assert session.report["summary"] == "Fine." and session.report["tokens"] == 1000
     assert "1. DM: Old night." in asked[0][1]["content"]
     assert "from log line 2 on" in asked[0][2]["content"]  # nothing said tonight: the last night is reported
-    assert "### Theo" in session.report_text()
+    assert [s["quote"] for s in session.report["stars"]] == ["Last night.", ""]  # only words really said are quoted
+    text = session.report_text()
+    assert "### Theo" in text and "- Highlight: The web." in text and 'Best line: DM. Short. ("Last night.")' in text
+
+
+def test_players_are_listed_beside_the_log_and_saved_with_it():
+    session = Session(["[2026-09-03 19:00] DM: A night.", "At the table: Theo, wizard"])
+    assert session.roster == [{"name": "Theo", "role": "wizard"}] and len(session.log()) == 1
+    session.add_player(" Bram ", "fighter")
+    session.add_player("bram", "Fighter")  # the same player again: the character is corrected
+    with pytest.raises(ValueError):
+        session.add_player("  ")
+    assert [p["name"] for p in session.roster] == ["Theo", "bram"]
+    assert session.table_note() == ["At the table: Theo (wizard), bram (Fighter)."]
+    session.heard(1, 0, "I am Teo the wizard.")  # misheard, and snapped to the listed name
+    assert session.players()[0]["name"] == "Theo"
+    again = Session(session.saved())
+    assert again.roster == session.roster and again.log() == session.log()
+    session.remove_player("bram")
+    assert [p["name"] for p in session.roster] == ["Theo"]
+
+
+def test_the_ticker_runs_moves_and_rulings_not_questions_or_introductions():
+    session = Session(["[2026-09-03 19:00] DM: The old night ended."])
+    assert [x["text"] for x in session.news()] == ["The old night ended."]
+    session.heard(1, 0, "I am Theo the wizard.")
+    session.heard(2, 0, "Fireball on all of them.")
+    session.add_rule("Flanking gives advantage.")
+    session.rulings.append({"after": len(session.log()), "verdict": "no", "why": "No slot is left. It was used.", "waiting": False})
+    session.heard(3, 0, "Then I run.")
+    assert [(x["who"], x["verdict"]) for x in session.news()] == [("Theo", ""), ("New rule", ""), ("Judge", "no"), ("Theo", "")]
+    assert app.short("One. " + "word " * 40) == "One."
 
 
 def test_the_microphone_can_be_turned_off_and_on(monkeypatch):

@@ -54,6 +54,31 @@ RULE = "Table rule"  # who a rule written down by hand is from, in the log
 CHARS_PER_TOKEN = 3.73  # measured on the demonstration's requests
 
 
+SEAT = "At the table: "  # how a saved log names a player: "At the table: Theo, wizard"
+
+
+def seated(lines: list[str]) -> tuple[list[str], list[dict]]:
+    """A saved log's lines, and apart from them the players it names."""
+    said, players = [], []
+    for line in lines:
+        if line.startswith(SEAT):
+            name, _, role = line[len(SEAT):].partition(", ")
+            players.append({"name": name, "role": role})
+        else:
+            said.append(line)
+    return said, players
+
+
+def short(text: str, most: int = 90) -> str:
+    """The start of what was said, for the ticker: whole sentences while they fit."""
+    out = ""
+    for sentence in re.split(r"(?<=[.!?])\s+", text.strip()):
+        if len(out) + len(sentence) > most:
+            break
+        out += f"{sentence} "
+    return out.strip() or text[:most].rsplit(" ", 1)[0] + "…"
+
+
 def speakers_in(lines: list[str]) -> set[str]:
     return {line.split(":", 1)[0] for line in lines if ":" in line} - {RULE}
 
@@ -89,6 +114,7 @@ def now() -> str:
 class Session:
     def __init__(self, history: list[str], book: rules.Book | None = None):
         self.book = book or rules.dnd()
+        history, self.roster = seated(history)
         self.history, self.when = unstamped(history)
         # Players already named in earlier sessions, to catch a misheard name ("Bran" for Bram).
         self.known = speakers_in(self.history)
@@ -112,17 +138,20 @@ class Session:
         """Change games. Each game keeps its own log; a game not seen before starts with an empty one."""
         with self.lock:
             self.shelf[self.book.title] = (self.history, self.live, self.names, self.rulings, self.known, self.when,
-                                           self.report)
+                                           self.report, self.roster)
             self.books[book.title] = book
             self.book = book
-            self.history, self.live, self.names, self.rulings, self.known, self.when, self.report = self.shelf.pop(
-                book.title, ([], [], {}, [], set(), [], None))
+            (self.history, self.live, self.names, self.rulings, self.known, self.when, self.report,
+             self.roster) = self.shelf.pop(book.title, ([], [], {}, [], set(), [], None, []))
 
     def add_session(self, text: str) -> int:
         """Lines of an earlier session, one 'Name: words' each, placed before what has been said today."""
         lines = [line.strip() for line in text.splitlines() if line.strip()]
         if not lines:
             raise ValueError("That file has no lines in it.")
+        lines, players = seated(lines)
+        for player in players:
+            self.add_player(player["name"], player["role"])
         said, when = unstamped(lines)
         with self.lock:
             if sum(map(len, self.history)) + sum(map(len, said)) > rules.LIMIT:
@@ -163,6 +192,43 @@ class Session:
         lines = Counter(x["speaker"] for x in list(self.live) if x["speaker"] is not None)
         return [{"speaker": s, "name": self.name(s), "lines": n} for s, n in sorted(lines.items())]
 
+    def add_player(self, name: str, role: str = "") -> None:
+        """Put a player on the list. Adding the same name again corrects the character."""
+        name, role = " ".join(name.split()).replace(",", "")[:30], " ".join(role.split())[:40]
+        if not name:
+            raise ValueError("Write the player's name first.")
+        with self.lock:
+            others = [p for p in self.roster if p["name"].casefold() != name.casefold()]
+            self.roster = [*others, {"name": name, "role": role}]
+
+    def remove_player(self, name: str) -> None:
+        with self.lock:
+            self.roster = [p for p in self.roster if p["name"] != name]
+
+    def table_note(self) -> list[str]:
+        """The player list as the judge is told it, after the log so that no line number moves."""
+        listed = ", ".join(f"{p['name']} ({p['role']})" if p["role"] else p["name"] for p in self.roster)
+        return [f"{SEAT}{listed}."] if listed else []
+
+    def news(self) -> list[dict]:
+        """The last things that happened: tonight's moves and rulings, or else how the last night ended."""
+        history, items = self.history, []
+        with self.lock:
+            live, rulings = list(self.live), list(self.rulings)
+        for i, x in enumerate(live):
+            n = len(history) + i + 1
+            if not CALL.match(x["text"]) and not introduced(x["text"]):
+                who = "New rule" if x.get("who") == RULE else self.who(x)
+                items.append({"who": who, "text": short(x["text"]), "when": x["when"], "verdict": ""})
+            items += [{"who": "Judge", "text": short(r["why"]), "when": x["when"], "verdict": r["verdict"]}
+                      for r in rulings if r.get("after") == n and not r.get("waiting")]
+        if not items:
+            for line, when in zip(history[-12:], self.when[-12:]):
+                who, colon, said = line.partition(": ")
+                if colon and not introduced(said):
+                    items.append({"who": who, "text": short(said), "when": when, "verdict": ""})
+        return items[-8:]
+
     def add_rule(self, text: str) -> None:
         """A house rule written down by hand. It goes into the log, where the judge reads it like one said aloud."""
         text = " ".join(text.split())[:300]
@@ -188,7 +254,8 @@ class Session:
         # Read off the lines as they stand now: who is speaking gets revised as more of each voice is heard.
         for x in self.live:
             if x["speaker"] == speaker and (who := introduced(x["text"])):
-                return next(iter(difflib.get_close_matches(who, self.known, n=1, cutoff=0.7)), who)
+                known = self.known | {p["name"] for p in self.roster}
+                return next(iter(difflib.get_close_matches(who, known, n=1, cutoff=0.7)), who)
         return f"Speaker {speaker + 1}"
 
     def log(self) -> list[str]:
@@ -202,7 +269,8 @@ class Session:
 
     def saved(self) -> list[str]:
         """The log as it goes into a file, each line with its time."""
-        return [f"[{when}] {line}" if when else line for line, when in zip(self.log(), self.times())]
+        seats = [SEAT + ", ".join(filter(None, (p["name"], p["role"]))) for p in self.roster]
+        return [f"[{when}] {line}" if when else line for line, when in zip(self.log(), self.times())] + seats
 
     def loud(self, level: float) -> None:
         self.level = level
@@ -251,10 +319,11 @@ class Session:
                 self.client = self.client or SubQ(idle_s=180, total_s=600)
                 asked = ("Judge the question below. If it asks whether a move was allowed, 'yes' means allowed.\n"
                          + ruling["question"])
-                result = judge.ask(self.client, heard_log, asked, book=book)
+                result = judge.ask(self.client, heard_log + self.table_note(), asked, book=book)
                 result["tokens"] = result.pop("usage", {}).get("prompt_tokens")
-                result["evidence"] = [{"n": n, "text": heard_log[n - 1], "when": times[n - 1]} for n in result["lines"]]
-                if said_at := result.get("said_at"):
+                result["evidence"] = [{"n": n, "text": heard_log[n - 1], "when": times[n - 1]}
+                                      for n in result["lines"] if n <= len(heard_log)]
+                if (said_at := result.get("said_at")) and said_at <= len(heard_log):
                     result["said_when"] = times[said_at - 1]
                 ruling.update(result, waiting=False)
             except Exception as exc:
@@ -303,7 +372,7 @@ class Session:
         def work() -> None:
             try:
                 self.client = self.client or SubQ(idle_s=180, total_s=600)
-                report.update(judge.report(self.client, log, first, book), waiting=False)
+                report.update(judge.report(self.client, log + self.table_note(), first, book), waiting=False)
             except Exception as exc:
                 report.update(waiting=False, error=f"The report could not be written: {exc}"[:200])
 
@@ -317,9 +386,14 @@ class Session:
         out = [f"# {self.book.title}: game report", "", r["summary"], "", "## Tonight", *(f"- {x}" for x in r["tonight"]),
                "", "## Characters"]
         for p in r["players"]:
-            out += ["", f"### {p['name']}", f"- Tonight: {p['did']}", f"- Has left: {p['left']}"]
-        out += ["", "## House rules", *(f"- {x}" for x in r["house_rules"]), "", "## Next time",
-                *(f"- {x}" for x in r["remember"]), "", "Written by SubQ Savant from the whole game log."]
+            out += ["", f"### {p['name']}", f"- Highlight: {p.get('highlight', '')}", f"- Tonight: {p['did']}",
+                    f"- Has left: {p['left']}"]
+        out += ["", "## Stars"]
+        for s in r.get("stars", []):
+            said = f' ("{s["quote"]}")' if s.get("quote") else ""
+            out.append(f"- {s['award']}: {s['who']}. {s['why']}{said}")
+        out += ["", "## House rules", *(f"- {x}" for x in r["house_rules"]), "",
+                "Written by SubQ Savant from the whole game log."]
         return "\n".join(out) + "\n"
 
     def state(self) -> dict:
@@ -333,6 +407,7 @@ class Session:
                 "lines": live, "rulings": rulings, "listening": self.listening,
                 "characters": len(self.book.text) + sum(map(len, self.history)),
                 "games": list(self.books), "rules": self.rules_written(), "stats": self.stats(),
+                "roster": list(self.roster), "news": self.news(),
                 "starting": self.starting, "mic_error": self.mic_error, "players": self.players(),
                 "report": self.report.copy() if self.report else None}
 
@@ -349,6 +424,12 @@ def change(session: Session, path: str, body: dict) -> str:
         return ""
     if path == "/name":
         session.names[int(body["speaker"])] = str(body["name"])[:30]
+        return ""
+    if path == "/player":
+        if body.get("remove"):
+            session.remove_player(str(body["remove"]))
+            return ""
+        session.add_player(str(body.get("name") or ""), str(body.get("role") or ""))
         return ""
     if path == "/mic":
         session.switch_mic(bool(body.get("on")))

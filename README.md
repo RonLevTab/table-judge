@@ -25,14 +25,18 @@ The test results below are for D&D only. Other games have not been measured.
 
 ## On the page
 
-- **Game and rules first:** choose the game, upload its rulebook, or write a house rule for the session. A written
-  rule goes into the log, where the judge reads it like one said aloud.
+- **Game and players first:** change the game or upload its rulebook.
+- **Rules for tonight:** write a house rule under the table. It goes into the log, where the judge reads it like one
+  said aloud.
+- **Players:** add each player and their character. When a player says who they are, their voice is matched to
+  that name; click it to correct it.
 - **At the table:** turn the microphone on or off. It is the computer's default microphone, one for the whole
-  table. The voices heard so far are listed; click a name to correct it.
+  table. A band under the table runs the latest moves and rulings.
 - **The game in numbers:** game nights, hours of play, tokens read for each question, who did the talking and how
   the judge ruled.
-- **Game report:** SubQ Savant reads the whole game and writes what happened, what each character has left and what
-  to pick up next time, and you can download it. On the demonstration game it read 508K tokens in 101 seconds, for
+- **Game report:** SubQ Savant reads the whole game and writes what happened, each player's highlight, the stars it
+  picks and what each character has left, and you can download it. A star's quote is shown only if those words are in
+  the log. On the demonstration game it read 508K tokens in 101 seconds, for
   about 5 US cents. Its spell slot, feature and magic item counts matched the campaign's own; it could not name one
   spell a player was still concentrating on. That is one run, not a measurement.
 
