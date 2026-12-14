@@ -73,7 +73,7 @@ export SUBQ_API_KEY=your-key                          # your own key; it stays i
 Open http://127.0.0.1:8770. The first run downloads Moonshine's English models. `--no-mic` lets you type questions
 without a microphone. Leave out `--history` to start a new campaign.
 
-- Test the code: `python -m pytest tests`
+- Test the code: `pip install pytest`, then `python -m pytest tests`
 - Repeat the measurement: `python -m lawyer.run judge`, `python -m lawyer.run search`, then the same with `talk`
 - Rebuild the demo: `python -m lawyer.demo speak`, `python -m lawyer.demo rule`, `python -m lawyer.video plan`.
   The frames are then drawn in a browser by `web/video.html`, collected by `tools/frames_in.py` and joined with
