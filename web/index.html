@@ -130,6 +130,7 @@
         <figure>
           <figcaption>How the judge ruled tonight</figcaption>
           <ul id="calls"></ul>
+          <ul id="asked" aria-label="Questions asked tonight"></ul>
         </figure>
       </div>
       <figure class="memory">
@@ -154,7 +155,7 @@
       <p class="muted lead">SubQ Savant reads the rules and every session you have added, then writes up the night: each player&rsquo;s highlight, what each character has left, and the badges above.</p>
       <div class="row">
         <button class="btn primary" id="write" type="button">Write the report</button>
-        <a class="btn" id="download" href="/report" download="table-judge-report.md" hidden>Download the report</a>
+        <a class="btn" id="download" href="/report" target="_blank" hidden>Download as PDF</a>
       </div>
       <div id="written" aria-live="polite"></div>
     </div>

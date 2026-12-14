@@ -9,8 +9,8 @@ import types
 import pytest
 
 import tablejudge
-from tablejudge import app, judge, rules, subq
-from tablejudge.app import CALL, Session, introduced, local
+from tablejudge import app, judge, pdf, rules, subq
+from tablejudge.app import CALL, Session, introduced, local, basis
 
 
 def test_names_are_learned_from_introductions_only():
@@ -258,8 +258,29 @@ def test_the_report_is_asked_for_after_the_whole_log(monkeypatch):
     assert "3. The judge ruled 'no' on \"Was that legal?\": No slot." in asked[0][1]["content"]
     assert "from log line 2 on" in asked[0][2]["content"]  # nothing said tonight: the last night is reported
     assert [b["quote"] for b in session.report["badges"]] == ["Last night.", ""]  # only words really said are quoted
-    text = session.report_text()
-    assert "### Theo" in text and "- Highlight: The web." in text and "- Used so far: Web; Web" in text and 'Winner: DM. Short. ("Last night.")' in text
+    page = pdf.page(session.report_facts())
+    assert ">Theo</h3>" in page and "The web." in page and "Web; Web" in page and "Winner" in page and "“Last night.”" in page
+    assert "I never said this" not in page and "seconds" not in page  # the time taken is kept in the file, not shown
+
+
+def test_the_report_file_keeps_its_cost_as_a_property_and_escapes_what_was_said():
+    session = Session(["[2026-09-03 19:00] DM: A night."])
+    session.report = {"waiting": False, "summary": "<script>alert(1)</script>", "tonight": [], "players": [], "badges": [],
+                      "house_rules": [], "tokens": 1000, "seconds": 3.4}
+    assert "<script" not in pdf.page(session.report_facts())
+    plain = (b"%PDF-1.4\n3 0 obj\n<</Title (x)>>\nendobj\nxref\n0 1\ntrailer\n<</Size 4\n/Root 1 0 R\n/Info 3 0 R>>\n"
+             b"startxref\n40\n%%EOF\n")
+    kept = pdf.with_keywords(plain, "tokens read: 1000; seconds taken: 3")
+    assert kept.startswith(plain) and b"/Title (x)\n/Keywords (tokens read: 1000; seconds taken: 3)>>" in kept and b"/Prev 40" in kept
+    assert int(kept.rsplit(b"startxref\n", 1)[1].split()[0]) == kept.rindex(b"\nxref\n") + 1
+
+
+def test_a_ruling_says_what_decided_it():
+    house = ["Drinking a potion takes your whole action, not a bonus action."]
+    assert basis({"quoted": True, "page": 12}, house) == "Rulebook, page 12"
+    assert basis({"said_at": 3, "quote": "At this table drinking a potion takes your whole action, not a bonus action."}, house) == "A house rule"
+    assert basis({"said_at": 3, "quote": "I cast Fireball on all of them."}, house) == "Said at your table"
+    assert basis({"quote": "Made up."}, house) == "No matching sentence"
 
 
 def test_players_are_listed_beside_the_log_and_saved_with_it():

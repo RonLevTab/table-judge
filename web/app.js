@@ -23,7 +23,7 @@
   const gavel = () => $("gavel").content.firstElementChild.cloneNode(true);
   const post = (path, body) => fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   const rows = new Map();  // line number -> its item in the list
-  let seen = "", game = "", drawn = "", since = 0;
+  let seen = "", game = "", drawn = "";
 
   const BARS = 40;
   const bars = Array.from({ length: BARS }, (_, i) => {
@@ -175,13 +175,9 @@
   }
 
   function waiting(r) {
-    since = Date.now();
     const box = el("div", undefined, "thinking");
     const words = el("div");
-    const what = el("p", `About ${amount(stats.tokens)} tokens: the whole rulebook and your game so far · `, "muted");
-    const secs = el("span", "0 s", "secs");
-    secs.setAttribute("aria-hidden", "true");  // a screen reader should not count along
-    what.append(secs);
+    const what = el("p", `About ${amount(stats.tokens)} tokens: the whole rulebook and your game so far.`, "muted");
     words.append(el("p", "The judge is reading…", "reading"), what, el("div", undefined, "sweep"));
     box.append(gavel(), words);
     return [el("p", r.question, "muted question"), box];
@@ -219,7 +215,7 @@
       });
       parts.push(el("p", "From your game:", "muted from"), list);
     }
-    if (r.seconds) parts.push(el("p", `Answered in ${Math.round(r.seconds)} seconds.`, "muted took"));
+    if (r.seconds) ruled.dataset.seconds = Math.round(r.seconds);  // kept with the ruling, not shown
     return parts;
   }
 
@@ -281,6 +277,7 @@
     drawRules(state);
     drawNews(state);
     drawNumbers();
+    drawAsked(state);
     drawMemory(state.memory);
     drawBadges(state);
     drawReport(state);
@@ -399,6 +396,20 @@
     }));
   }
 
+  // Under the counts: each question of the night, how it went and what decided it. The newest is first.
+  function drawAsked(state) {
+    const done = state.rulings.filter((r) => !r.waiting).reverse();
+    const now = JSON.stringify(done.map((r) => [r.question, r.verdict, r.basis]));
+    if (now === $("asked").dataset.drawn) return;
+    $("asked").dataset.drawn = now;
+    $("asked").replaceChildren(...done.map((r) => {
+      const li = el("li", undefined, r.verdict), words = el("div");
+      words.append(el("p", r.question), el("small", r.basis ? `Decided by: ${r.basis}` : ""));
+      li.append($(`mark-${r.verdict}`).content.firstElementChild.cloneNode(true), words);
+      return li;
+    }));
+  }
+
   // How full the next question is, of all that SubQ Savant can read at once.
   const PARTS = [["rules", "Rulebook"], ["summary", "Summary notes"], ["earlier", "Earlier sessions"], ["tonight", "Tonight"]];
   function drawMemory(memory) {
@@ -502,8 +513,8 @@
       players.append(card);
     }
     const foot = el("p", r.sample ? "Mock data, made up to show the layout. SubQ Savant did not write this."
-      : `Written by SubQ Savant after reading ${r.tokens ? `${amount(r.tokens)} tokens` : "the whole game"}`
-      + `${r.seconds ? `, in ${Math.round(r.seconds)} seconds` : ""}. It can be wrong: check what matters.`, "foot");
+      : `Written by SubQ Savant after reading ${r.tokens ? `${amount(r.tokens)} tokens` : "the whole game"}. It can be wrong: check what matters.`, "foot");
+    if (r.seconds) foot.dataset.seconds = Math.round(r.seconds);  // kept with the report, not shown
     box.replaceChildren(el("p", r.summary, "summary"), players, foot);
   }
 
@@ -582,10 +593,6 @@
     post("/ask", { question: $("question").value });
     $("question").value = "";
   };
-  setInterval(() => {
-    const secs = document.querySelector("#ruling .secs");
-    if (secs) secs.textContent = `${Math.round((Date.now() - since) / 1000)} s`;
-  }, 500);
   const tick = () => refresh().catch(() => {});
   tick();
   setInterval(tick, 700);

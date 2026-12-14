@@ -172,7 +172,6 @@ button.off-list:hover { color: var(--danger); }
 .thinking { display: flex; align-items: center; gap: 16px; padding: 28px 0; }
 .thinking > div { flex: 1; min-width: 0; }
 .reading { font: 400 26px/1.2 var(--display); text-transform: uppercase; }
-.secs { font-variant-numeric: tabular-nums; }
 .sweep { height: 4px; margin-top: 10px; animation: sweep 1.4s linear infinite;
   background: linear-gradient(90deg, var(--surface-2) 30%, var(--accent) 50%, var(--surface-2) 70%) 0 0 / 250% 100%; }
 @keyframes sweep { from { background-position: 100% 0; } to { background-position: 0 0; } }
@@ -216,13 +215,11 @@ cite { display: block; margin-top: 6px; font-size: 13px; font-style: normal; col
 .evidence button { cursor: pointer; }
 .evidence button:hover { background: var(--marked); }
 .evidence b { color: var(--text); font-variant-numeric: tabular-nums; }
-.took { margin-top: 8px; }
 .fresh .why { animation: rise .35s var(--arrive) .5s backwards; }
 .fresh blockquote { animation: rise .35s var(--arrive) .65s backwards; }
 .fresh mark { animation: marker .8s ease-out 1s backwards; }
 .fresh .from { animation: rise .35s var(--arrive) .8s backwards; }
 .fresh .evidence li { animation: rise .35s var(--arrive) calc(.9s + var(--i) * .1s) backwards; }
-.fresh .took { animation: rise .35s var(--arrive) 1.35s backwards; }
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
 @keyframes marker { from { background-size: 0 100%; } }
 
@@ -267,6 +264,13 @@ figcaption { margin-bottom: 14px; }
 #calls li.no .mark { color: var(--danger); }
 #calls li.unclear .mark { color: var(--fall); }
 #calls b { margin-left: auto; font: 400 26px/1 var(--display); font-weight: 400; }
+#asked li { display: flex; gap: 12px; margin-top: 8px; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); }
+#asked .mark { flex: none; width: 20px; height: 20px; margin-top: 2px; }
+#asked li.yes .mark { color: var(--success); }
+#asked li.no .mark { color: var(--danger); }
+#asked li.unclear .mark { color: var(--fall); }
+#asked p { line-height: 1.4; }
+#asked small { display: block; margin-top: 2px; color: var(--text-3); }
 
 /* The report */
 #report { padding-bottom: 56px; }

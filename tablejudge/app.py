@@ -20,7 +20,7 @@ from collections import Counter
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from . import judge, rules
+from . import judge, pdf, rules
 from .subq import SubQ
 
 WEB = Path(__file__).resolve().parent.parent / "web"
@@ -507,31 +507,44 @@ class Session:
 
         threading.Thread(target=work, daemon=True).start()
 
-    def report_text(self) -> str:
-        """The report as a file to keep."""
+    def report_facts(self) -> dict:
+        """What goes into the report file: the words Savant wrote, and the counts code makes itself."""
+        r, stats, state = self.report or {}, self.stats(), self.state()
+        said = [w for w in self.times() if w]
+        per_night = Counter(w[:10] for w in said)
+        day = lambda date: f"{time.strptime(date, '%Y-%m-%d').tm_mday} {time.strftime('%b %Y', time.strptime(date, '%Y-%m-%d'))}"
+        minutes = stats["earlier_minutes"] + stats["tonight_minutes"]
+        nights = stats["nights"] + bool(stats["tonight_minutes"] or state["lines"])
+        rulings = [x for x in state["rulings"] if not x.get("waiting")]
+        return {"title": self.book.title, "date": f"Written on {day(time.strftime('%Y-%m-%d'))}",
+                "stats": [(nights, "Game nights"), (round(minutes / 60) if minutes >= 90 else f"{minutes / 60:.1f}", "Hours of play"),
+                          (f"{stats['lines']:,}", "Lines written down"), (len(rulings), "Questions tonight")],
+                "talk": [(t["who"], t["share"]) for t in stats["talk"]], "rulings": rulings,
+                "per_night": [(day(date), n) for date, n in sorted(per_night.items())],
+                "colours": {x["who"].casefold(): pdf.COLOURS[x["speaker"] % len(pdf.COLOURS)]
+                            for x in state["lines"] if x["speaker"] is not None},
+                "summary": r.get("summary", ""), "players": r.get("players", []), "badges": r.get("badges", []),
+                "house_rules": r.get("house_rules", []), "tonight": r.get("tonight", []),
+                "credits": rules.ATTRIBUTION if self.book.builtin else ""}
+
+    def report_file(self) -> tuple[str, bytes | None]:
+        """The report as a page, and as a PDF where this computer can print one."""
         r = self.report or {}
-        if "summary" not in r:
-            return "No report has been written yet.\n"
-        out = [f"# {self.book.title}: game report", "", r["summary"], "", "## Tonight", *(f"- {x}" for x in r["tonight"]),
-               "", "## Characters"]
-        for p in r["players"]:
-            out += ["", f"### {p['name']}", f"- Highlight: {p.get('highlight', '')}", f"- Tonight: {p['did']}",
-                    f"- Used so far: {'; '.join(p.get('spent') or []) or 'nothing'}", f"- Has left: {p['left']}"]
-        out += ["", "## Badges"]
-        for b in r.get("badges", []):
-            said = f' ("{b["quote"]}")' if b.get("quote") else ""
-            out.append(f"- {b['title']}: {b['who']}. {b['why']}{said}")
-        out += ["", "## House rules", *(f"- {x}" for x in r["house_rules"]), "",
-                "Written by SubQ Savant from the whole game log."]
-        return "\n".join(out) + "\n"
+        page = pdf.page(self.report_facts())
+        data = pdf.printed(page)
+        # Kept in the file's properties, not shown on any page.
+        note = f"tokens read: {r.get('tokens', 0)}; seconds taken: {round(r.get('seconds') or 0)}"
+        return page, data and pdf.with_keywords(data, note)
 
     def state(self) -> dict:
         with self.lock:
             live = [{"n": len(self.history) + i + 1, "speaker": x["speaker"], "who": self.who(x),
                      "text": x["text"], "when": x["when"]} for i, x in enumerate(self.live)]
             spoken = {x["id"] for x in self.live}
+            house = [x["text"] for x in self.rules_written()] + list((self.report or {}).get("house_rules", []))
             rulings = [r | {"question": self.worded(r["line"], r["said"])} if r.get("line") in spoken else r
                        for r in self.rulings]
+            rulings = [r if r.get("waiting") else r | {"basis": basis(r, house)} for r in rulings]
         return {"book": {"title": self.book.title, "builtin": self.book.builtin}, "history": len(self.history),
                 "lines": live, "rulings": rulings, "listening": self.listening,
                 "characters": len(self.book.text) + sum(map(len, self.history)),
@@ -539,6 +552,21 @@ class Session:
                 "roster": list(self.roster), "news": self.news(), "memory": self.memory(),
                 "starting": self.starting, "mic_error": self.mic_error, "players": self.players(),
                 "report": self.report.copy() if self.report else None}
+
+
+def basis(ruling: dict, house: list[str]) -> str:
+    """What a ruling rests on, in a few words."""
+    if ruling.get("quoted"):
+        return f"Rulebook, page {ruling['page']}" if ruling.get("page") else "The rulebook"
+    if not ruling.get("said_at"):
+        return "No matching sentence"
+    words = lambda text: set(re.findall(r"[a-z0-9]+", text.lower())) - {"a", "an", "the", "you", "your", "at", "this", "table"}
+    quote = words(ruling.get("quote", ""))
+    # A rule is recognised in what was said even when the report words it a little differently.
+    ruled = "house rule" in ruling.get("quote", "").lower()
+    if ruled or any(len(words(h) & quote) >= 0.8 * len(words(h)) for h in house if words(h)):
+        return "A house rule"
+    return "Said at your table"
 
 
 def local(host: str, origin: str | None) -> bool:
@@ -614,8 +642,13 @@ def serve(session: Session, port: int) -> None:
             if self.path == "/credits":
                 return self._reply(200, "text/plain; charset=utf-8", CREDITS.encode("utf-8"))
             if self.path == "/report":
-                return self._reply(200, "text/markdown; charset=utf-8", session.report_text().encode("utf-8"),
-                                   {"Content-Disposition": 'attachment; filename="table-judge-report.md"'})
+                if not (session.report or {}).get("summary"):
+                    return self._reply(200, "text/plain; charset=utf-8", b"No report has been written yet.\n")
+                page, data = session.report_file()
+                if data:
+                    return self._reply(200, "application/pdf", data,
+                                       {"Content-Disposition": 'attachment; filename="table-judge-report.pdf"'})
+                return self._reply(200, "text/html; charset=utf-8", page.encode("utf-8"))  # print it from the browser
             return super().do_GET()
 
         def do_POST(self):

@@ -93,8 +93,9 @@ those words in the log. The badges are Savant's opinion: code does not check the
 
 ![Game nights, hours, lines written down, who talked, how the judge ruled, and a meter of what Savant reads](docs/images/numbers.png)
 
-Below the counts, **Game memory** shows how much of Savant's 4M-token window the next question will take, split into
-the rulebook, earlier sessions and tonight.
+Under the ruling counts, each question of the night is listed with what decided it: the rulebook (with its page), a house
+rule, or something else said at your table. Below that, **Game memory** shows how much of Savant's 4M-token window the
+next question will take, split into the rulebook, earlier sessions and tonight.
 
 **SubQ:** the counts need no request. Past 90% full, and before the next question, Savant writes notes on the older
 sessions: house rules in their own words, everything each character has used up, and open threads. The notes are then
@@ -108,7 +109,9 @@ and the potion house rule, were answered correctly. Two questions are a check, n
 
 ![The report: each player's highlight, and what each character has left](docs/images/report.png)
 
-A summary of where the game stands, each player's highlight and what their character has left. The download also holds what happened tonight, in order, the house rules and everything each player has used up.
+A summary of where the game stands, each player's highlight and what their character has left. **Download as PDF** gives the whole night as a document with charts (who did the talking, how the judge ruled, lines
+written down night by night), the rulings, the characters, the badges and the house rules. Chrome or Edge on your
+computer prints it; without them it opens as a page you can print to PDF. `TABLEJUDGE_BROWSER` names another browser.
 
 **SubQ:** one request with the same rulebook and log, asking for a fixed JSON shape and more reasoning than a ruling
 gets. It is told what the judge already ruled tonight, and to list every spell and feature used before counting what is
