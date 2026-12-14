@@ -6,7 +6,7 @@ Halfway through a session someone casts a spell, and nobody can remember whether
 house rule you agreed on weeks ago. Table Judge has been listening. It answers **Yes**, **No** or **Can't tell**,
 says why, quotes the rule with its page number, and points to the moments in your own game that decide it.
 
-**[Watch the two-minute demo (voices: elevenlabs.io)](web/media/table-judge.mp4)** (sound on; every voice is AI-generated).
+**[Watch the 47-second demo (voices: elevenlabs.io)](web/media/table-judge.mp4)** (sound on; the people and voices in it are AI-generated).
 
 Built for the SubQ Contextmaxxing contest. Plays with Dungeons & Dragons' free rules (SRD 5.2.1).
 
@@ -33,7 +33,7 @@ The pictures show the demonstration game: a made-up campaign, spoken by computer
 | At the table | Reads the rulebook and the whole log, and rules on your question |
 | Rules for tonight | Reads written and spoken house rules, and lists those it finds in the log |
 | Latest | Nothing: built from the log and the rulings already made |
-| Badges | Picks three of them: the stars in the game report |
+| Badges | Picks who earned what, from the whole game |
 | The game in numbers, and game memory | Writes notes on older sessions when the game grows too long to send whole |
 | Game report | Reads everything and writes the night up |
 
@@ -41,8 +41,8 @@ The pictures show the demonstration game: a made-up campaign, spoken by computer
 
 ![The game's name, a Change game button, and the players at the table](docs/images/setup.png)
 
-Choose the game or upload its rulebook (**Change game**), bring in earlier sessions, and add each player and their
-character. When a player says who they are ("I am Theo, the wizard"), their voice is matched to that name.
+**Change game** switches between your games and adds another from its rulebook. Here you also bring in earlier sessions,
+and add each player and their character. When a player says who they are ("I am Theo, the wizard"), their voice is matched to that name.
 
 **SubQ:** nothing is sent from here. The chosen rulebook goes into every later request, and the player list is put
 after the log, so the judge knows who plays what.
@@ -51,7 +51,7 @@ after the log, so the judge knows who plays what.
 
 ![The microphone, what was said, and the judge's ruling with its proof](docs/images/table.png)
 
-Moonshine listens on your computer and writes down who said what. Say "Judge, ...?" or type the question. The answer is
+Press the microphone, and Moonshine writes down who said what, on your computer. Say "Judge, ...?" or type the question. The answer is
 **Yes**, **No** or **Can't tell**, with the reason, the sentence that decides it and the moments in your game behind it.
 
 **SubQ:** one request to `subq-savant-1.4`, holding the whole rulebook, every line of the log with its number, and the
@@ -79,23 +79,24 @@ The last moves and rulings run across the page, so someone who stepped out can c
 
 ### Badges
 
-![One row of badges for each player, collected or still to get](docs/images/badges.png)
+![Awards Savant handed out, each with who earned it and why](docs/images/badges.png)
 
-Each player collects badges as the game goes: **Rules hawk** (asked the judge), **Sharp eye** (asked about a move that
-turned out not to be allowed), **Regular** (played five game nights), and three awards: **Star of the night**,
-**Boldest move** and **Best line**. Badges not yet collected show how to get them.
+Awards from your own game, picked by Savant: **Winner** (in a game nobody wins, whoever did the most for the table),
+**Most aggressive**, **Best spell**, **Most healing**, and a few of its own to fit the game. Each says who earned it and
+why, and often quotes what that player said.
 
-**SubQ:** the first three are counted by the app's own code from the log and the rulings. The three awards are the
-stars Savant picks when it writes the game report.
+**SubQ:** the badges come with the game report, in the same request; **Hand out the badges** writes it. Savant reads the
+whole game, not only tonight, and counts what it compares before naming a winner. A quote is shown only if the code finds
+those words in the log. The badges are Savant's opinion: code does not check the counts behind them.
 
 ### The game in numbers, and game memory
 
-![Game nights, hours, badges, who talked, how the judge ruled, and a meter of what Savant reads](docs/images/numbers.png)
+![Game nights, hours, lines written down, who talked, how the judge ruled, and a meter of what Savant reads](docs/images/numbers.png)
 
 Below the counts, **Game memory** shows how much of Savant's 4M-token window the next question will take, split into
 the rulebook, earlier sessions and tonight.
 
-**SubQ:** the counts need no request. Past 80% full, and before the next question, Savant writes notes on the older
+**SubQ:** the counts need no request. Past 90% full, and before the next question, Savant writes notes on the older
 sessions: house rules in their own words, everything each character has used up, and open threads. The notes are then
 sent in place of those lines. The latest two game nights are always sent word for word, and the whole log is still
 kept and saved. You can also do it by hand with **Summarize older sessions now**, and go back with **Send the whole log
@@ -105,14 +106,13 @@ and the potion house rule, were answered correctly. Two questions are a check, n
 
 ### Game report
 
-![The report: stars, each player's highlight, and what each character has left](docs/images/report.png)
+![The report: each player's highlight, and what each character has left](docs/images/report.png)
 
-A summary of where the game stands, three stars Savant picks, each player's highlight and what their character has
-left. The download also holds what happened tonight, in order, the house rules and everything each player has used up.
+A summary of where the game stands, each player's highlight and what their character has left. The download also holds what happened tonight, in order, the house rules and everything each player has used up.
 
 **SubQ:** one request with the same rulebook and log, asking for a fixed JSON shape and more reasoning than a ruling
 gets. It is told what the judge already ruled tonight, and to list every spell and feature used before counting what is
-left. A star's quote is shown only if the code finds those words in the log. On the demonstration game it read 508K tokens;
+left. On the demonstration game it read 508K tokens;
 our runs took 100 to 340 seconds, and cost about 1 US cent with the rules and log already in SubQ's cache (about 6
 cents without). The last run's spell slot, feature and magic item counts matched the campaign's own records. An earlier
 version of the instructions got a count wrong, so check what matters.
@@ -131,12 +131,27 @@ version of the instructions got a count wrong, so check what matters.
 
 Every question goes to `subq-savant-1.4` as **one request of about half a million tokens**: the 364-page rulebook (1.4 million
 characters) plus every line said so far (about 750,000 characters in the tests). Nothing is searched or ranked
-beforehand, and nothing is summarized until a game has filled 80% of the 4M-token window. An answer such as "you have no third-level slot left" comes from counting what was used since
+beforehand, and nothing is summarized until a game has filled 90% of the 4M-token window. An answer such as "you have no third-level slot left" comes from counting what was used since
 the last time you slept, somewhere among thousands of lines, and a house rule said once on the first night has to
 beat the printed rule.
 
 The rulebook and earlier lines come first and never change, so they are cached: after the first question of a
 session (about 5 US cents), each one costs under a cent.
+
+### Three years of play in one request
+
+We also made up a campaign of 156 weekly game nights (157,000 lines) and added one more evening on top. With the
+rulebook that is **3.5M tokens**, sent whole. It is the campaign in the video.
+
+- **The ruling was right.** A player drank a potion as a bonus action. The judge said no and quoted a house rule said
+  once, on the first night, 156 game nights earlier. It took 304 seconds and cost about 32 US cents, with only the
+  rulebook cached.
+- **The report's highlights, badges and house rules arrived** (409 seconds, about 31 US cents).
+- **The counting did not hold up.** The report could not say how many spell slots or feature uses the three characters
+  had left, although the log records every one. It said it was not sure. At half a million tokens the same report
+  counted them correctly. On a long campaign, check counts yourself.
+
+This is one ruling and one report: a check, not a measurement. `python -m tablejudge.demo long 156` writes the log.
 
 ## Does it need the long context? Measured, not assumed
 
@@ -198,9 +213,9 @@ accident. The app stops after $1.90 of use; set `TABLEJUDGE_BUDGET` to change th
   SubQ, which may keep requests for up to 60 days.
 - **A rulebook you load goes to SubQ too,** with every question. Use only books you are allowed to share this way.
 - **Rulings are written by AI and can be wrong.** Your game master decides.
-- **It is not instant.** A ruling usually takes half a minute to a minute, sometimes longer.
+- **It is not instant.** A ruling usually takes half a minute to a minute, sometimes longer. With years of play in the log, expect about five minutes.
 - **Hearing is not perfect.** Words get misheard and two similar voices can be taken for one.
-- Every voice in the demo video is **AI-generated**; no person was recorded. They are ElevenLabs voices
+- The people and voices in the demo video are **AI-generated**; no real person was filmed or recorded. They are ElevenLabs voices
   (elevenlabs.io), made on the free plan for non-commercial use, so the code licence does not cover them. The replay
   page in `site/` is silent. The app itself speaks with a free Kokoro voice through Moonshine.
 
@@ -209,6 +224,8 @@ accident. The app stops after $1.90 of use; set `TABLEJUDGE_BUDGET` to change th
 This work includes material from the System Reference Document 5.2.1 ("SRD 5.2.1") by Wizards of the Coast LLC,
 available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0
 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.
+
+Music in the demo video: Sascha Ende (ende.app), CC BY 4.0.
 
 Speech recognition, speaker identification and voices: Moonshine Voice by Moonshine AI (MIT licence). Not affiliated
 with or endorsed by Wizards of the Coast, Moonshine AI or Subquadratic. Code: MIT licence. The app's page uses the

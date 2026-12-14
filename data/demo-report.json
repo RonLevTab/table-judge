@@ -1,79 +1,118 @@
 {
  "waiting": false,
+ "badges": [
+  {
+   "icon": "crown",
+   "quote": "I attack with my longsword, then attack again.",
+   "tally": "Bram: front-line attacks and Action Surges; Mira: healing and support spells; Theo: high-level spells. Winner: Bram.",
+   "title": "Winner",
+   "who": "Bram",
+   "why": "Bram was the steady front-line presence in fight after fight."
+  },
+  {
+   "icon": "sword",
+   "quote": "Action Surge! I swing again.",
+   "tally": "Bram: constant melee attacks; Theo: frequent spell attacks; Mira: more defensive turns. Winner: Bram.",
+   "title": "Most aggressive",
+   "who": "Bram",
+   "why": "Bram charged into nearly every fight and often swung twice."
+  },
+  {
+   "icon": "wand",
+   "quote": "I cast Spirit Guardians.",
+   "tally": "Mira: Spirit Guardians; Theo: Fireball and Fly; Bram: no spells. Winner: Mira.",
+   "title": "Best spell",
+   "who": "Mira",
+   "why": "Mira's Spirit Guardians was the standout spell of the recorded fights."
+  },
+  {
+   "icon": "heart",
+   "quote": "Cure Wounds, right on them.",
+   "tally": "Mira: Cure Wounds, Aid, Bless; Bram: Second Wind; Theo: none. Winner: Mira.",
+   "title": "Most healing",
+   "who": "Mira",
+   "why": "Mira was the only one regularly healing and buffing the party."
+  },
+  {
+   "icon": "speech",
+   "quote": "Judge, is Bram allowed to do that?",
+   "tally": "",
+   "title": "Rules watchdog",
+   "who": "Mira",
+   "why": "Mira caught the bonus-action potion attempt and asked the judge."
+  },
+  {
+   "icon": "shield",
+   "quote": "I have a sword, a shield, and no patience for locked doors.",
+   "tally": "",
+   "title": "Front-line anchor",
+   "who": "Bram",
+   "why": "Bram was the party's shield-and-sword fighter through every skirmish."
+  },
+  {
+   "icon": "dice",
+   "quote": "Fireball on all of them. I am using a third level spell slot.",
+   "tally": "",
+   "title": "Slot spender",
+   "who": "Theo",
+   "why": "Theo kept reaching for big spells and ran out of third-level slots."
+  }
+ ],
  "house_rules": [
-  "At this table, drinking a potion takes your whole action, not a bonus action.",
-  "Flanking an enemy gives you advantage on melee attacks."
+  "Drinking a potion takes a character's whole action, not a bonus action.",
+  "Flanking an enemy grants advantage on melee attacks."
  ],
  "players": [
   {
-   "did": "Put the question of Theo's remaining third-level slot to the judge, then tried to drink a healing potion as a bonus action before attacking twice.",
-   "highlight": "He challenged a teammate's spell and then immediately tried a stunt of his own that the house rule shut down, taking both rulings with good humour.",
-   "left": "Second Wind and Action Surge are both available again after the last Short Rest, and his healing potion is still undrunk. He still wears three attuned items: a Cloak of Protection, Bracers of Archery, and an Amulet of Health.",
+   "did": "Bram questioned Theo's third-level slot, then tried a bonus-action healing potion and two attacks; the potion was ruled out.",
+   "highlight": "Bram challenged Theo's slot count, then tried to quaff a healing potion as a bonus action before swinging twice.",
+   "left": "Second Wind and Action Surge are available after the last Short Rest, and his Cloak of Protection, Bracers of Archery, and Amulet of Health remain attuned. The healing potion was not drunk because the bonus-action attempt was ruled invalid.",
    "name": "Bram",
    "spent": []
   },
   {
-   "did": "Asked the judge whether Bram could drink a potion as a bonus action.",
-   "highlight": "She kept the table honest by making the potion house rule a live question rather than letting it slide.",
-   "left": "She has two 1st-level spell slots left and nothing at 2nd or 3rd level. The log never records her spending Channel Divinity, so it appears unspent.",
+   "did": "Mira asked the judge whether Bram could drink a potion as a bonus action.",
+   "highlight": "Mira caught Bram's bonus-action potion attempt and asked the judge whether it was legal.",
+   "left": "She has two first-level spell slots left; all second- and third-level slots are spent. No Channel Divinity use is recorded.",
    "name": "Mira",
    "spent": [
-    "3rd-level slot: Aid",
-    "3rd-level slot: Spirit Guardians",
-    "2nd-level slot: Hold Person",
-    "2nd-level slot: Hold Person",
-    "2nd-level slot: Spiritual Weapon",
-    "1st-level slot: Bless",
-    "1st-level slot: Guiding Bolt"
+    "Aid (level 3 slot)",
+    "Spirit Guardians (level 3 slot)",
+    "Hold Person (level 2 slot)",
+    "Hold Person (level 2 slot)",
+    "Spiritual Weapon (level 2 slot)",
+    "Bless (level 1 slot)",
+    "Guiding Bolt (level 1 slot)"
    ]
   },
   {
-   "did": "Opened on the ghoul with a declared third-level Fireball, which the judge disallowed because no third-level slot remained.",
-   "highlight": "He called down a Fireball on the ghouls with both third-level slots already gone, and the ruling landed instead of the fire.",
-   "left": "He has no spell slots left at any level and is down to cantrips and his staff. The log never records Arcane Recovery, so it isn't counted, and the split of his Magic Missiles and Sleep into 1st-level slots is an inference, since the log doesn't name the slot for each cast.",
+   "did": "Theo tried to cast Fireball with a third-level slot but was ruled to have none left.",
+   "highlight": "Theo tried to end the ghoul fight with a Fireball, only to be told both third-level slots were already gone.",
+   "left": "No spell slots remain: both third-level slots went to Fireball and Fly, and his first- and second-level slots are also spent. No Arcane Recovery is recorded, and tonight's attempted Fireball did not happen.",
    "name": "Theo",
    "spent": [
-    "3rd-level slot: Fireball",
-    "3rd-level slot: Fly",
-    "2nd-level slot: Web",
-    "2nd-level slot: Web",
-    "2nd-level slot: Web",
-    "1st-level slot: Magic Missile",
-    "1st-level slot: Magic Missile",
-    "1st-level slot: Magic Missile",
-    "1st-level slot: Sleep"
+    "Fireball (level 3 slot)",
+    "Fly (level 3 slot)",
+    "Web (level 2 slot)",
+    "Web (level 2 slot)",
+    "Web (level 2 slot)",
+    "Magic Missile (level 1 slot)",
+    "Magic Missile (level 1 slot)",
+    "Magic Missile (level 1 slot)",
+    "Sleep (level 1 slot)"
    ]
   }
  ],
- "stars": [
-  {
-   "award": "Star of the night",
-   "quote": "Judge, is Bram allowed to do that?",
-   "who": "Mira",
-   "why": "She made sure the potion house rule was actually checked instead of quietly ignored."
-  },
-  {
-   "award": "Boldest move",
-   "quote": "Fireball on all of them. I am using a third level spell slot.",
-   "who": "Theo",
-   "why": "He tried to open the ghoul fight with a third-level Fireball despite having none left."
-  },
-  {
-   "award": "Best line",
-   "quote": "This is Bram the Fighter. I have a sword, a shield, and no patience for locked doors.",
-   "who": "Bram",
-   "why": "It summed up his fighter in one breath during the roll call."
-  }
- ],
- "summary": "The party is in the middle of a fight with a big ghoul, and the table has paused twice for rules checks. A new table rule makes flanking grant advantage on melee attacks. Theo tried to open with a third-level Fireball, but the judge confirmed he had already spent both third-level slots since the last Long Rest. Bram's attempt to quaff a healing potion as a bonus action was also denied under the potion house rule, though his two attacks stood.",
+ "summary": "The party is still level 5 and deep in a dungeon crawl, now in a ghoul fight. Tonight the table added a flanking house rule and confirmed the roster: Bram the fighter, Mira the cleric, and Theo the wizard. Theo tried to cast Fireball, but the judge ruled he had already spent both third-level slots since the last Long Rest. Bram's attempt to drink a healing potion as a bonus action was also ruled out, though his two attacks were allowed.",
  "tonight": [
-  "The table agreed a new rule: flanking an enemy gives advantage on melee attacks.",
-  "The group did a roll call: Mira the Cleric, Theo the Wizard, and Bram the Fighter.",
-  "A big ghoul lunged at the party, and Theo's turn came up.",
-  "Theo called a third-level Fireball, but Bram asked the judge and the answer was that he had no third-level slot left.",
+  "The table agreed that flanking an enemy gives advantage on melee attacks.",
+  "Roll call confirmed the DM, Mira the cleric, Theo the wizard, and Bram the fighter.",
+  "A big ghoul lunged, and Theo tried to cast Fireball with a third-level slot.",
+  "Bram challenged whether Theo still had a third-level slot, and the judge ruled he did not.",
   "Bram then tried to drink a healing potion as a bonus action and attack twice.",
-  "Mira asked the judge, who ruled the bonus-action potion out under the house rule while allowing the two attacks from Extra Attack."
+  "Mira challenged the potion timing, and the judge ruled it out because potions take a whole action here.",
+  "The judge confirmed Bram's two attacks were fine as a level 5 Fighter, but the potion was not drunk."
  ],
- "seconds": 185.9,
- "tokens": 508586
+ "seconds": 145.2,
+ "tokens": 508759
 }
