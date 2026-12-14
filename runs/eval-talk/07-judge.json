@@ -1,0 +1,26 @@
+{
+ "kind": "slots",
+ "question": "Does Mira still have a level 3 spell slot to spend?",
+ "truth": "no",
+ "at": 6013,
+ "verdict": "unclear",
+ "why": "Since the last long rest, Mira has spent two level 3 slots: Spirit Guardians and Aid cast at third level. The log doesn't state Mira's level or how many level 3 slots she has, so whether one remains can't be determined.",
+ "quote": "You regain all expended slots when you finish a Long Rest.",
+ "lines": [
+  4050,
+  4217,
+  4376
+ ],
+ "page": 32,
+ "quoted": true,
+ "said_at": null,
+ "seconds": 102.2,
+ "calls": [
+  {
+   "prompt_tokens": 472023,
+   "cached_tokens": 471936,
+   "completion_tokens": 5896,
+   "reasoning_tokens": 5794
+  }
+ ]
+}

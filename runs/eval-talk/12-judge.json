@@ -1,0 +1,25 @@
+{
+ "kind": "concentration",
+ "question": "Leaving its time limit aside, has Theo kept concentration on Web?",
+ "truth": "no",
+ "at": 8252,
+ "verdict": "no",
+ "why": "Theo last cast Web at line 6461, but he later cast Sleep, another concentration spell, so concentration on Web ended.",
+ "quote": "You lose Concentration on an effect the moment you start casting a spell that requires Concentration or activate another effect that requires Concentration.",
+ "lines": [
+  6461,
+  6788
+ ],
+ "page": 179,
+ "quoted": true,
+ "said_at": null,
+ "seconds": 43.2,
+ "calls": [
+  {
+   "prompt_tokens": 515667,
+   "cached_tokens": 493824,
+   "completion_tokens": 1838,
+   "reasoning_tokens": 1765
+  }
+ ]
+}

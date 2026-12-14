@@ -1,0 +1,27 @@
+{
+ "kind": "concentration",
+ "question": "Leaving its time limit aside, has Mira kept concentration on Spiritual Weapon?",
+ "truth": "no",
+ "at": 5006,
+ "verdict": "no",
+ "why": "Mira cast Spiritual Weapon in the flooded mine fight, then took 12 damage and failed her Constitution save to keep concentration, so the spell ended.",
+ "quote": "Damage. If you take damage, you must succeed on a Constitution saving throw to maintain Concentration.",
+ "lines": [
+  4367,
+  4369,
+  4370,
+  4371
+ ],
+ "page": 179,
+ "quoted": true,
+ "said_at": null,
+ "seconds": 24.0,
+ "calls": [
+  {
+   "prompt_tokens": 451854,
+   "cached_tokens": 354560,
+   "completion_tokens": 1075,
+   "reasoning_tokens": 998
+  }
+ ]
+}

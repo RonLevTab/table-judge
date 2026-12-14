@@ -1,0 +1,26 @@
+{
+ "kind": "slots",
+ "question": "Does Theo still have a level 2 spell slot to spend?",
+ "truth": "yes",
+ "at": 9140,
+ "verdict": "yes",
+ "why": "The party's last long rest restored Theo's spell slots, and since then he has only spent level 3 slots on Haste and Fly, not any level 2 slots.",
+ "quote": "Finishing a Long Rest restores any expended spell slots.",
+ "lines": [
+  8390,
+  8627,
+  8838
+ ],
+ "page": 104,
+ "quoted": true,
+ "said_at": null,
+ "seconds": 59.2,
+ "calls": [
+  {
+   "prompt_tokens": 532875,
+   "cached_tokens": 532736,
+   "completion_tokens": 2971,
+   "reasoning_tokens": 2885
+  }
+ ]
+}

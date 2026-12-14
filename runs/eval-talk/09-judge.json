@@ -1,0 +1,26 @@
+{
+ "kind": "concentration",
+ "question": "Leaving its time limit aside, has Theo kept concentration on Sleep?",
+ "truth": "yes",
+ "at": 7148,
+ "verdict": "yes",
+ "why": "Theo cast Sleep in the reed marsh fight, then took 9 damage but passed the Constitution save with a 14, so his concentration held.",
+ "quote": "Damage. If you take damage, you must succeed on a Constitution saving throw to maintain Concentration.",
+ "lines": [
+  7118,
+  7120,
+  7122
+ ],
+ "page": 179,
+ "quoted": true,
+ "said_at": null,
+ "seconds": 35.9,
+ "calls": [
+  {
+   "prompt_tokens": 493850,
+   "cached_tokens": 493824,
+   "completion_tokens": 1374,
+   "reasoning_tokens": 1300
+  }
+ ]
+}

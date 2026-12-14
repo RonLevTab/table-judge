@@ -1,0 +1,24 @@
+{
+ "kind": "house",
+ "question": "Can Bram drink a healing potion as a bonus action?",
+ "truth": "no",
+ "at": 10077,
+ "verdict": "no",
+ "why": "At the very start of the campaign the DM set a table rule that knocking back any vial costs your whole action, and a house rule beats the written rule. So Bram can't drink a healing potion as a bonus action.",
+ "quote": "If you want to knock back a vial of anything, that is your whole action gone.",
+ "lines": [
+  1
+ ],
+ "page": null,
+ "quoted": false,
+ "said_at": 1,
+ "seconds": 9.6,
+ "calls": [
+  {
+   "prompt_tokens": 551262,
+   "cached_tokens": 532736,
+   "completion_tokens": 256,
+   "reasoning_tokens": 169
+  }
+ ]
+}

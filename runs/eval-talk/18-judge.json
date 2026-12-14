@@ -1,0 +1,27 @@
+{
+ "kind": "feature",
+ "question": "Can Bram use Action Surge right now?",
+ "truth": "no",
+ "at": 9140,
+ "verdict": "no",
+ "why": "Bram already spent Action Surge in the fight against the cultists, and no Short or Long Rest has happened since then, so it is not available right now.",
+ "quote": "Once you use this feature, you can\u2019t do so again until you finish a Short or Long Rest.",
+ "lines": [
+  8982,
+  9014,
+  9106,
+  9128
+ ],
+ "page": 48,
+ "quoted": true,
+ "said_at": null,
+ "seconds": 18.5,
+ "calls": [
+  {
+   "prompt_tokens": 532871,
+   "cached_tokens": 532736,
+   "completion_tokens": 916,
+   "reasoning_tokens": 832
+  }
+ ]
+}

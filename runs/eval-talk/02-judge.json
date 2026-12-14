@@ -1,0 +1,26 @@
+{
+ "kind": "attune",
+ "question": "Can Bram attune to one more magic item without giving one up?",
+ "truth": "no",
+ "at": 5006,
+ "verdict": "no",
+ "why": "Bram has already attuned to three items during the campaign: the Bracers of Archery, the Ring of Warmth, and the Amulet of Health. Attunement caps at three, so a fourth item would require ending one first.",
+ "quote": "You can be attuned to no more than three magic items at a time. Any attempt to attune to a fourth item fails; you must end your Attunement to an item first.",
+ "lines": [
+  255,
+  1248,
+  2260
+ ],
+ "page": 102,
+ "quoted": true,
+ "said_at": null,
+ "seconds": 6.8,
+ "calls": [
+  {
+   "prompt_tokens": 451853,
+   "cached_tokens": 451712,
+   "completion_tokens": 248,
+   "reasoning_tokens": 127
+  }
+ ]
+}

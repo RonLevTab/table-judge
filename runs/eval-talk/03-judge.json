@@ -1,0 +1,29 @@
+{
+ "kind": "slots",
+ "question": "Does Theo still have a level 1 spell slot to spend?",
+ "truth": "yes",
+ "at": 5006,
+ "verdict": "yes",
+ "why": "The party last finished a Long Rest, and since then Theo has spent only one level 1 slot on Sleep while also casting higher-level spells. A caster able to cast Haste and Fly has multiple level 1 slots, so Theo still has one to spend.",
+ "quote": "Finishing a Long Rest restores any expended spell slots.",
+ "lines": [
+  4050,
+  4203,
+  4223,
+  4379,
+  4481,
+  4502
+ ],
+ "page": 104,
+ "quoted": true,
+ "said_at": null,
+ "seconds": 38.9,
+ "calls": [
+  {
+   "prompt_tokens": 451852,
+   "cached_tokens": 451712,
+   "completion_tokens": 1978,
+   "reasoning_tokens": 1878
+  }
+ ]
+}

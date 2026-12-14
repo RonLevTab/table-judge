@@ -1,0 +1,28 @@
+{
+ "kind": "feature",
+ "question": "Can Bram use Action Surge right now?",
+ "truth": "yes",
+ "at": 10077,
+ "verdict": "yes",
+ "why": "Bram last spent Action Surge in the watchtower bandit fight, then the party took a Short Rest, and he hasn't used it again in the fights since.",
+ "quote": "Once you use this feature, you can\u2019t do so again until you finish a Short or Long Rest.",
+ "lines": [
+  9534,
+  9718,
+  10046,
+  10048,
+  10057
+ ],
+ "page": 48,
+ "quoted": true,
+ "said_at": null,
+ "seconds": 42.6,
+ "calls": [
+  {
+   "prompt_tokens": 551259,
+   "cached_tokens": 551168,
+   "completion_tokens": 2235,
+   "reasoning_tokens": 2146
+  }
+ ]
+}

@@ -1,0 +1,27 @@
+{
+ "kind": "concentration",
+ "question": "Leaving its time limit aside, has Theo kept concentration on Sleep?",
+ "truth": "no",
+ "at": 8252,
+ "verdict": "yes",
+ "why": "Theo cast Sleep in the skeleton fight in the reed marsh, and when he took 9 damage he made the Constitution save and kept concentration on a 14 (the DC was only 10). Nothing in the log since then shows that concentration being broken.",
+ "quote": "Damage. If you take damage, you must succeed on a Constitution saving throw to maintain Concentration. The DC equals 10 or half the damage taken (round down), whichever number is higher, up to a maximum DC of 30.",
+ "lines": [
+  7118,
+  7120,
+  7121,
+  7122
+ ],
+ "page": 179,
+ "quoted": true,
+ "said_at": null,
+ "seconds": 39.2,
+ "calls": [
+  {
+   "prompt_tokens": 515667,
+   "cached_tokens": 515584,
+   "completion_tokens": 1766,
+   "reasoning_tokens": 1631
+  }
+ ]
+}

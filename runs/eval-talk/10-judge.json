@@ -1,0 +1,27 @@
+{
+ "kind": "feature",
+ "question": "Can Bram use Action Surge right now?",
+ "truth": "no",
+ "at": 7148,
+ "verdict": "no",
+ "why": "Bram already used Action Surge in the animated-armour fight in the salt road, and no short or long rest has happened since then.",
+ "quote": "Once you use this feature, you can\u2019t do so again until you finish a Short or Long Rest.",
+ "lines": [
+  6935,
+  6946,
+  6987,
+  7094
+ ],
+ "page": 48,
+ "quoted": true,
+ "said_at": null,
+ "seconds": 23.5,
+ "calls": [
+  {
+   "prompt_tokens": 493845,
+   "cached_tokens": 493824,
+   "completion_tokens": 1023,
+   "reasoning_tokens": 944
+  }
+ ]
+}

@@ -1,0 +1,27 @@
+{
+ "kind": "slots",
+ "question": "Does Theo still have a level 2 spell slot to spend?",
+ "truth": "no",
+ "at": 6013,
+ "verdict": "no",
+ "why": "The last Long Rest was a while back, and since then Theo has cast Mirror Image twice and Web once. Those three level 2 spells use up the three level 2 slots available, and the short rests in between don't restore spell slots.",
+ "quote": "Finishing a Long Rest restores any expended spell slots.",
+ "lines": [
+  4050,
+  4203,
+  4481,
+  5259
+ ],
+ "page": 104,
+ "quoted": true,
+ "said_at": null,
+ "seconds": 68.7,
+ "calls": [
+  {
+   "prompt_tokens": 472023,
+   "cached_tokens": 471936,
+   "completion_tokens": 4110,
+   "reasoning_tokens": 4020
+  }
+ ]
+}

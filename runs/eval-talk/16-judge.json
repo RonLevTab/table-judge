@@ -1,0 +1,28 @@
+{
+ "kind": "concentration",
+ "question": "Leaving its time limit aside, has Mira kept concentration on Hold Person?",
+ "truth": "no",
+ "at": 9140,
+ "verdict": "no",
+ "why": "Mira cast Hold Person more than once, but each time she took damage she failed the Constitution save to hold it. Most recently she cast Hold Person in the fight against the bandits, then took 12 damage from a Guiding Bolt turn and rolled a 2, losing concentration.",
+ "quote": "Damage. If you take damage, you must succeed on a Constitution saving throw to maintain Concentration. The DC equals 10 or half the damage taken (round down), whichever number is higher, up to a maximum DC of 30.",
+ "lines": [
+  6445,
+  6449,
+  6599,
+  6613,
+  6615
+ ],
+ "page": 179,
+ "quoted": true,
+ "said_at": null,
+ "seconds": 30.9,
+ "calls": [
+  {
+   "prompt_tokens": 532877,
+   "cached_tokens": 515584,
+   "completion_tokens": 1235,
+   "reasoning_tokens": 1099
+  }
+ ]
+}

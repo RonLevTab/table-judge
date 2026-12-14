@@ -1,0 +1,28 @@
+{
+ "kind": "slots",
+ "question": "Does Mira still have a level 1 spell slot to spend?",
+ "truth": "no",
+ "at": 7148,
+ "verdict": "no",
+ "why": "Since the last long rest, Mira has cast Guiding Bolt, Healing Word, Cure Wounds, and Healing Word again, using all four of her level 1 spell slots. The short rests afterward don\u2019t restore spell slots.",
+ "quote": "Finishing a Long Rest restores any expended spell slots.",
+ "lines": [
+  6141,
+  6611,
+  6776,
+  6970,
+  6979
+ ],
+ "page": 104,
+ "quoted": true,
+ "said_at": null,
+ "seconds": 41.2,
+ "calls": [
+  {
+   "prompt_tokens": 493849,
+   "cached_tokens": 471936,
+   "completion_tokens": 1786,
+   "reasoning_tokens": 1696
+  }
+ ]
+}

@@ -1,0 +1,27 @@
+{
+ "kind": "slots",
+ "question": "Does Theo still have a level 2 spell slot to spend?",
+ "truth": "no",
+ "at": 8252,
+ "verdict": "no",
+ "why": "Since the last long rest, Theo has cast three level 2 spells: Misty Step, Mirror Image, and Web. That uses up the level 2 spell slots a full caster of his level has.",
+ "quote": "When you cast a spell, you expend a slot of that spell\u2019s level or higher, effectively \u201cfilling\u201d a slot with the spell.",
+ "lines": [
+  6141,
+  6244,
+  6432,
+  6461
+ ],
+ "page": 104,
+ "quoted": true,
+ "said_at": null,
+ "seconds": 48.6,
+ "calls": [
+  {
+   "prompt_tokens": 515666,
+   "cached_tokens": 515584,
+   "completion_tokens": 2478,
+   "reasoning_tokens": 2363
+  }
+ ]
+}

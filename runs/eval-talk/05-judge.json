@@ -1,0 +1,27 @@
+{
+ "kind": "concentration",
+ "question": "Leaving its time limit aside, has Theo kept concentration on Sleep?",
+ "truth": "yes",
+ "at": 6013,
+ "verdict": "yes",
+ "why": "Theo cast Sleep at line 5836, and when he later took 3 damage he made his Constitution save with a 13 and kept concentration.",
+ "quote": "Damage. If you take damage, you must succeed on a Constitution saving throw to maintain Concentration.",
+ "lines": [
+  5836,
+  5989,
+  5990,
+  5991
+ ],
+ "page": 179,
+ "quoted": true,
+ "said_at": null,
+ "seconds": 20.9,
+ "calls": [
+  {
+   "prompt_tokens": 472024,
+   "cached_tokens": 471936,
+   "completion_tokens": 1121,
+   "reasoning_tokens": 1043
+  }
+ ]
+}

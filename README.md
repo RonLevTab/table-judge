@@ -37,9 +37,27 @@ Code invents a campaign and keeps the true count of everything. The same questio
 the whole rulebook and log, and to the same model with only a search box (keyword search and a line reader, up to 25
 tool calls). Code does the scoring.
 
-RESULTS_TABLE
+| | The judge: whole rulebook and log | Same model with a search box |
+|---|---|---|
+| Tidy log (`I cast Web.`) | 21 of 24 | 21 of 24 |
+| Natural talk (`You know what? Web.`) | **22 of 24** | 19 of 24 |
+| Typical wait | about 40 seconds | about 70 seconds |
+| Cost per question | under 1 US cent | about half a cent |
 
-RESULTS_WORDS
+On the tidy log the two tie. The second test was added after that tie: the same kind of game, told the way people
+talk. Spells are named without "I cast", players mention spells they are not using, and rests and the house rule are
+put in other words. The questions about concentration now say to leave time limits aside, and the only change to
+either method's instructions was how the judge words its explanation.
+
+**The whole difference is one house rule**, asked about at three different moments. The table agreed that "if you want
+to knock back a vial of anything, that is your whole action gone". Asked whether a healing potion is a bonus action,
+the judge said no all three times. Search said yes all three times: the rulebook says bonus action, and nothing in the
+question leads to a line about vials. On the other 21 questions both got 19.
+
+So the long context earns its place when what decides a call was said in words nobody would think to search for. For
+counting spell slots, search does as well, only more slowly. The judge's own mistakes were in long counts (a spell
+missed or given to the wrong player, or not knowing how many slots a character has), plus one that was the test's
+fault: a spell had run past its time limit, which the judge noticed and the test did not.
 
 Both logs are machine-written games, not recordings of real tables. Every answer is saved in `runs/eval*/`.
 

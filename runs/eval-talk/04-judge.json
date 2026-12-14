@@ -1,0 +1,24 @@
+{
+ "kind": "house",
+ "question": "Can Bram drink a healing potion as a bonus action?",
+ "truth": "no",
+ "at": 6013,
+ "verdict": "no",
+ "why": "The DM set a house rule at the start: drinking a vial of anything mid-fight costs your whole action, so a healing potion can't be a bonus action at this table.",
+ "quote": "Drinking a potion or administering it to another creature requires a Bonus Action.",
+ "lines": [
+  1
+ ],
+ "page": 204,
+ "quoted": true,
+ "said_at": null,
+ "seconds": 4.7,
+ "calls": [
+  {
+   "prompt_tokens": 472022,
+   "cached_tokens": 451712,
+   "completion_tokens": 95,
+   "reasoning_tokens": 18
+  }
+ ]
+}

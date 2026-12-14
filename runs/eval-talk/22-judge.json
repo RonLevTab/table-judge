@@ -1,0 +1,27 @@
+{
+ "kind": "slots",
+ "question": "Does Mira still have a level 3 spell slot to spend?",
+ "truth": "no",
+ "at": 10077,
+ "verdict": "no",
+ "why": "The last long rest restored her spell slots, but since then Mira has cast Spiritual Weapon at 3rd level twice - once against the goblins and once against the wolves - spending both of her level 3 slots, and she is out of the good stuff afterwards.",
+ "quote": "When you cast a spell, you expend a slot of that spell\u2019s level or higher, effectively \u201cfilling\u201d a slot with the spell.",
+ "lines": [
+  8390,
+  9262,
+  9395,
+  9948
+ ],
+ "page": 104,
+ "quoted": true,
+ "said_at": null,
+ "seconds": 228.4,
+ "calls": [
+  {
+   "prompt_tokens": 551263,
+   "cached_tokens": 551168,
+   "completion_tokens": 15483,
+   "reasoning_tokens": 15370
+  }
+ ]
+}

@@ -1,0 +1,27 @@
+{
+ "kind": "slots",
+ "question": "Does Theo still have a level 1 spell slot to spend?",
+ "truth": "yes",
+ "at": 10077,
+ "verdict": "yes",
+ "why": "The last long rest restored everyone's slots, and since then Theo has spent only two 1st-level slots (Magic Missile twice) while also casting 3rd-level spells like Haste, so at that level he has four 1st-level slots and still has some left.",
+ "quote": "Finishing a Long Rest restores any expended spell slots.",
+ "lines": [
+  8390,
+  8627,
+  9934,
+  10051
+ ],
+ "page": 104,
+ "quoted": true,
+ "said_at": null,
+ "seconds": 57.5,
+ "calls": [
+  {
+   "prompt_tokens": 551263,
+   "cached_tokens": 551168,
+   "completion_tokens": 5093,
+   "reasoning_tokens": 4981
+  }
+ ]
+}

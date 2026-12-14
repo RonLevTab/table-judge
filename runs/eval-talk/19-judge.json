@@ -1,0 +1,28 @@
+{
+ "kind": "slots",
+ "question": "Does Mira still have a level 1 spell slot to spend?",
+ "truth": "yes",
+ "at": 9140,
+ "verdict": "yes",
+ "why": "Mira last finished a Long Rest at line 8390. Since then she spent only one level 1 slot on Guiding Bolt, while her other spells used level 2 slots, so she still has level 1 slots left.",
+ "quote": "Finishing a Long Rest restores any expended spell slots.",
+ "lines": [
+  8390,
+  8487,
+  8497,
+  9006,
+  9114
+ ],
+ "page": 104,
+ "quoted": true,
+ "said_at": null,
+ "seconds": 53.0,
+ "calls": [
+  {
+   "prompt_tokens": 532875,
+   "cached_tokens": 532736,
+   "completion_tokens": 3061,
+   "reasoning_tokens": 2970
+  }
+ ]
+}

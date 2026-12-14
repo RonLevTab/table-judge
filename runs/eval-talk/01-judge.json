@@ -1,0 +1,25 @@
+{
+ "kind": "feature",
+ "question": "Can Bram use Second Wind right now?",
+ "truth": "yes",
+ "at": 5006,
+ "verdict": "yes",
+ "why": "Bram last used Second Wind in the earlier ghoul fight, then the party took a short rest, which gives him one use back, and he hasn't used it since.",
+ "quote": "You regain one expended use when you finish a Short Rest, and you regain all expended uses when you finish a Long Rest.",
+ "lines": [
+  4199,
+  4515
+ ],
+ "page": 28,
+ "quoted": true,
+ "said_at": null,
+ "seconds": 29.8,
+ "calls": [
+  {
+   "prompt_tokens": 451847,
+   "cached_tokens": 451712,
+   "completion_tokens": 1608,
+   "reasoning_tokens": 1525
+  }
+ ]
+}
