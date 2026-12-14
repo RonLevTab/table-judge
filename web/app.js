@@ -341,9 +341,11 @@
 
   // The house rules written here, then any the report found being said at the table.
   function drawRules(state) {
-    const bare = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-    const written = new Set(state.rules.map((rule) => bare(rule.text)));
-    const found = (state.report && state.report.house_rules || []).filter((text) => !written.has(bare(text)));
+    // The report words a rule its own way ("gives advantage" for "gives you advantage"): nearly the same words is the same rule.
+    const words = (text) => new Set(text.toLowerCase().match(/[a-z0-9]+/g).filter((w) => !/^(a|an|the|you|your|at|this|table)$/.test(w)));
+    const same = (a, b) => [...a].filter((w) => b.has(w)).length >= 0.7 * new Set([...a, ...b]).size;
+    const written = state.rules.map((rule) => words(rule.text));
+    const found = (state.report && state.report.house_rules || []).filter((text) => !written.some((w) => same(w, words(text))));
     const all = [...state.rules.map((rule) => [rule.text, at(rule.when)]), ...found.map((text) => [text, "said at the table"])];
     $("rules").replaceChildren(...all.map(([text, from], i) => {
       const li = el("li");
