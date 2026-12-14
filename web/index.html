@@ -106,9 +106,9 @@
   <section class="zone zone-badges" id="badges">
     <div class="wrap">
       <p class="eyebrow">Badges</p>
-      <h2 class="big">Collect them at the table.</h2>
-      <div class="shelf"><table id="collection"></table></div>
-      <p class="muted" id="nobadges">Add a player to start collecting.</p>
+      <h2 class="big">Who earned what.</h2>
+      <div id="collection" aria-live="polite"></div>
+      <div class="row"><button class="btn primary" id="award" type="button">Hand out the badges</button></div>
     </div>
   </section>
   <div class="divider"></div>
@@ -120,7 +120,7 @@
       <dl class="stats">
         <div><dt>Game nights</dt><dd id="s-nights">0</dd></div>
         <div><dt>Hours of play</dt><dd id="s-hours">0</dd></div>
-        <div><dt>Badges collected</dt><dd id="s-badges">0</dd></div>
+        <div><dt>Lines written down</dt><dd id="s-lines">0</dd></div>
       </dl>
       <div class="charts">
         <figure>
@@ -152,7 +152,7 @@
     <div class="wrap">
       <p class="eyebrow">Game report</p>
       <h2 class="big">Where does the game stand?</h2>
-      <p class="muted lead">SubQ Savant reads the rules and every session you have added, then writes up the night: each player&rsquo;s highlight, the stars it picks, and what each character has left.</p>
+      <p class="muted lead">SubQ Savant reads the rules and every session you have added, then writes up the night: each player&rsquo;s highlight, what each character has left, and the badges above.</p>
       <div class="row">
         <button class="btn primary" id="write" type="button">Write the report</button>
         <a class="btn" id="download" href="/report" download="table-judge-report.md" hidden>Download the report</a>
@@ -164,11 +164,14 @@
 
 <dialog id="gamedialog" aria-labelledby="gametitle">
   <h3 id="gametitle">Change game</h3>
+  <p class="eyebrow">Your games</p>
   <ul id="games"></ul>
-  <label class="btn">Upload a rulebook<input class="unseen" type="file" id="rulesfile" accept=".pdf,.txt,.md,.html,.htm"></label>
+  <p class="eyebrow">Add another game</p>
+  <p class="muted">Give the judge its rulebook: a PDF or text file, or a link to the rules on the web.</p>
+  <label class="btn primary">Upload a rulebook<input class="unseen" type="file" id="rulesfile" accept=".pdf,.txt,.md,.html,.htm"></label>
   <form id="link">
     <input id="url" type="url" placeholder="Or paste a link to the rules" aria-label="Link to the rules">
-    <button class="btn">Load</button>
+    <button class="btn">Add game</button>
   </form>
   <button class="btn close" type="button">Close</button>
 </dialog>

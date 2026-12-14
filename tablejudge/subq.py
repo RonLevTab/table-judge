@@ -100,7 +100,10 @@ class SubQ:
         raise SubQError(f"gave up after {self.attempts} attempts: {problem}")
 
     def _stream(self, body: dict, started: float) -> dict:
-        timeout = httpx.Timeout(self.idle_s, connect=30.0, write=180.0)
+        # A very long game takes minutes to read before the first word comes back: wait longer for a longer request.
+        size = sum(len(m.get("content") or "") for m in body["messages"])
+        total_s = max(self.total_s, size / 3000)
+        timeout = httpx.Timeout(max(self.idle_s, size / 10_000), connect=30.0, write=180.0)
         headers = {"Authorization": f"Bearer {self.key}", "User-Agent": "table-judge/0.1"}
         content: list[str] = []
         calls: dict[int, dict] = {}
@@ -114,7 +117,7 @@ class SubQ:
                     raise _Retry(f"HTTP {response.status_code}: {text[:160]}")
                 raise SubQError(f"HTTP {response.status_code}: {text}")
             for line in response.iter_lines():
-                if time.monotonic() - started > self.total_s:
+                if time.monotonic() - started > total_s:
                     raise _Retry("took too long")
                 if not line.startswith("data:"):
                     continue

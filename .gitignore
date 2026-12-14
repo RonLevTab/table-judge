@@ -14,3 +14,4 @@ site/*.mp4
 
 # Launch video working files (hold free-plan voice clips)
 brag-output/
+data/long-history.txt

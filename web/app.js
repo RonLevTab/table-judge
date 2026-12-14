@@ -7,11 +7,12 @@
   const still = window.matchMedia("(prefers-reduced-motion: reduce)");
   const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   let tonight = "";  // the day of the game being played
-  // When a line was said ("2026-09-03 19:00"): the time alone tonight, the date as well for another day.
+  // When a line was said ("2026-09-03 19:00"): the time alone tonight, the date for another day, the year if it was another year.
   function at(when) {
     if (!when) return "earlier";
     const [day, time] = when.split(" ");
-    return day === tonight ? time : `${Number(day.slice(8))} ${MONTHS[day.slice(5, 7) - 1]}, ${time}`;
+    const year = day.slice(0, 4) === tonight.slice(0, 4) ? "" : ` ${day.slice(0, 4)}`;
+    return day === tonight ? time : `${Number(day.slice(8))} ${MONTHS[day.slice(5, 7) - 1]}${year}, ${time}`;
   }
   const el = (tag, text, cls) => {
     const node = document.createElement(tag);
@@ -279,7 +280,7 @@
     drawNews(state);
     drawNumbers();
     drawMemory(state.memory);
-    drawBadges(state.badges);
+    drawBadges(state);
     drawReport(state);
   }
 
@@ -371,6 +372,7 @@
 
   function drawNumbers() {
     const calls = stats.rulings;
+    $("s-lines").textContent = stats.lines.toLocaleString("en");
     $("s-nights").textContent = stats.nights + (stats.tonight_minutes || $("lines").children.length ? 1 : 0);
     const minutes = stats.earlier_minutes + stats.tonight_minutes;
     $("s-hours").textContent = minutes >= 90 ? Math.round(minutes / 60) : (minutes / 60).toFixed(1);
@@ -424,50 +426,45 @@
       : share > memory.full ? `This is a long game: Savant's memory is ${percent} full. Older sessions will be summarized before the next question.` : "";
   }
 
-  // Each player's badges, one column per badge: collected, or still to get.
+  // The badges Savant hands out with the game report: one for each thing somebody stood out in.
   const ICONS = {
-    hawk: "M14 4l6 6M12 6l6 6M9 9l6 6M12 12l-8 8",
-    eye: "M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z",
-    regular: "M4 6h16v14H4zM4 10h16M9 3v5M15 3v5",
+    crown: "M3 8l5 4 4-7 4 7 5-4-2 11H5z",
+    sword: "M14 4h6v6L9 21l-6-6zM6 12l6 6M3 21l3-3",
+    wand: "M4 20L15 9M17 3v4M15 5h4M20 11v3M18.5 12.5h3M9 3v3M7.500 4.5h3",
+    heart: "M12 20S3 14.500 3 8.500A4.5 4.500 0 0 1 12 6a4.500 4.500 0 0 1 9 2.500C21 14.500 12 20 12 20z",
+    shield: "M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z",
     star: "M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17l-5.4 2.8 1.1-6.1-4.5-4.3 6.1-.8z",
-    bold: "M13 2L5 14h6l-1 8 9-13h-6z",
-    line: "M4 5h16v11H10l-5 4v-4H4z",
+    speech: "M4 5h16v11H10l-5 4v-4H4z",
+    dice: "M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8.500 8.500h.01M12 12h.01M15.500 15.500h.01",
   };
-  function icon(badge) {
+  function icon(name) {
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     const path = document.createElementNS(svg.namespaceURI, "path");
-    path.setAttribute("d", ICONS[badge]);
+    path.setAttribute("d", ICONS[name] || ICONS.star);
     svg.setAttribute("viewBox", "0 0 24 24");
     svg.setAttribute("aria-hidden", "true");
     svg.append(path);
     return svg;
   }
-  function drawBadges(badges) {
-    $("s-badges").textContent = badges.players.reduce((n, p) => n + p.earned.length, 0);
-    const now = JSON.stringify(badges);
+  function drawBadges(state) {
+    const r = state.report, badges = (r && r.badges) || [], waiting = !!r && r.waiting;
+    const now = `${state.book.title}|${waiting}|${JSON.stringify(badges)}|${JSON.stringify([...byName])}`;
+    $("award").disabled = waiting;
+    $("award").textContent = waiting ? "Savant is picking…" : badges.length ? "Hand them out again" : "Hand out the badges";
     if (now === collected) return;
     collected = now;
-    $("nobadges").hidden = badges.players.length > 0;
-    $("collection").hidden = !badges.players.length;
-    const head = el("tr"), first = el("th", "Player");
-    first.scope = "col";
-    head.append(first, ...badges.kinds.map((kind) => {
-      const th = el("th");
-      th.scope = "col";
-      th.append(el("b", kind.name), el("small", kind.how));
-      return th;
-    }));
-    $("collection").replaceChildren(head, ...badges.players.map((player) => {
-      const tr = el("tr"), name = el("th", player.name);
-      name.scope = "row";
-      tr.append(name, ...badges.kinds.map((kind) => {
-        const got = player.earned.includes(kind.id), cell = el("td"), mark = el("span", undefined, got ? "badge got" : "badge");
-        mark.title = `${player.name}: ${kind.name}, ${got ? "collected" : "not yet"}`;
-        mark.append(icon(kind.id), el("span", got ? "Collected" : "Not yet", "unseen"));
-        cell.append(mark, el("small", kind.name));
-        return cell;
-      }));
-      return tr;
+    if (!badges.length) {
+      $("collection").replaceChildren(el("p", waiting ? "Savant is reading your game and picking the winners. This takes a few minutes."
+        : "Savant reads the whole game and picks who earned what: the winner, the boldest, the best healer.", "muted"));
+      return;
+    }
+    $("collection").replaceChildren(...badges.map((b) => {
+      const card = el("article", undefined, "medal"), mark = el("span", undefined, "mark-of"), who = el("p", b.who, "who");
+      mark.append(icon(b.icon));
+      who.style.setProperty("--c", byName.has(b.who.toLowerCase()) ? colour(byName.get(b.who.toLowerCase())) : "var(--accent)");
+      card.append(mark, el("h3", b.title), who, el("p", b.why));
+      if (b.quote) card.append(el("q", b.quote));
+      return card;
     }));
   }
 
@@ -489,13 +486,6 @@
       thinking.append(gavel(), words);
       return box.replaceChildren(thinking);
     }
-    const stars = el("div", undefined, "stars");
-    for (const s of r.stars || []) {
-      const card = el("article", undefined, "star");
-      card.append(el("small", s.award), el("h3", s.who), el("p", s.why));
-      if (s.quote) card.append(el("q", s.quote));
-      stars.append(card);
-    }
     const players = el("div", undefined, "cards");
     for (const p of r.players) {
       const card = el("article", undefined, "player");
@@ -510,7 +500,7 @@
     const foot = el("p", r.sample ? "Mock data, made up to show the layout. SubQ Savant did not write this."
       : `Written by SubQ Savant after reading ${r.tokens ? `${amount(r.tokens)} tokens` : "the whole game"}`
       + `${r.seconds ? `, in ${Math.round(r.seconds)} seconds` : ""}. It can be wrong: check what matters.`, "foot");
-    box.replaceChildren(el("p", r.summary, "summary"), stars, players, foot);
+    box.replaceChildren(el("p", r.summary, "summary"), players, foot);
   }
 
   // Load rules or a session, and say in words how it went.
@@ -551,7 +541,10 @@
     }
     $("url").value = "";
   };
-  $("changegame").onclick = () => $("gamedialog").showModal();
+  $("changegame").onclick = () => {
+    $("gamedialog").showModal();
+    $("games").querySelector('[aria-pressed="true"]')?.focus();  // only the game being played is marked
+  };
   $("addplayer").onclick = () => $("playerdialog").showModal();
   for (const button of document.querySelectorAll("dialog .close")) button.onclick = () => button.closest("dialog").close();
   $("player").onsubmit = (event) => {
@@ -570,6 +563,7 @@
     $("ruletext").value = "";
   };
   $("mic").onclick = () => post("/mic", { on: !listening });
+  $("award").onclick = () => $("write").onclick();
   $("summarize").onclick = () => change("/summarize", {}, "");
   $("whole").onclick = () => change("/summarize", { undo: true }, "");
   $("write").onclick = () => change("/report", {}, "");

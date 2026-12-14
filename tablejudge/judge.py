@@ -54,15 +54,22 @@ they had one and otherwise from earlier play, one vivid sentence), "did" (what t
 a thing used three times is three entries; first find the latest rest or refill that gives it back, and list nothing \
 from before it) and "left" (what remains after everything in "spent": spell slots, \
 features, items and conditions as they stand now, one or two sentences);
-stars: three awards, with winners you pick among the player characters: "Star of the night", "Boldest move" and \
-"Best line". Each has "award", "who", "why" (one sentence) and "quote" (words that winner said, copied exactly \
-from one log line);
+badges: five to seven badges for the player characters, from what really happened over the whole log, not only \
+tonight. Start with these, titled exactly so and in this order, each only if the log supports it: "Winner" (who won; in \
+a game nobody wins, who did the most for the table), "Most aggressive", "Best spell" (name the spell in "why"), "Most \
+healing". Then add up to three of your own that fit this game. Give every player character at least one. Each has \
+"title" (two or three words), "tally" (for a badge that compares the players, first write what you counted for each of \
+them, then name the winner from those counts; otherwise empty), "who", "why" (one plain sentence saying what earned it, \
+without numbers), "icon" (crown for winning, sword for fighting, wand for a spell, heart for healing only, shield for \
+protecting others, star for a standout moment, speech for something said, dice for a risk or a gamble) and "quote" \
+(words that player said, copied exactly from one log line, or empty);
 house_rules: the house rules in force, one sentence each.
 No line numbers in any of the text."""
 
 ANY_GAME_REPORT = REPORT.replace(
     "counting only what was used since the rest that gives it back", "counting what has been used up").replace(
-    "spell slots, features, items and conditions", "what they hold, what they have used up and what affects them")
+    "spell slots, features, items and conditions", "what they hold, what they have used up and what affects them").replace(
+    '"Best spell" (name the spell in "why"), "Most healing"', '"Best move"')
 
 _STRINGS = {"type": "array", "items": {"type": "string"}}
 def _each(*keys: str, lists: tuple[str, ...] = ()) -> dict:
@@ -70,11 +77,15 @@ def _each(*keys: str, lists: tuple[str, ...] = ()) -> dict:
                                        "properties": {key: _STRINGS if key in lists else {"type": "string"} for key in keys}}}
 
 
+ICONS = ["crown", "sword", "wand", "heart", "shield", "star", "speech", "dice"]
+_BADGE = _each("title", "tally", "who", "why", "icon", "quote")
+_BADGE["items"]["properties"]["icon"] = {"type": "string", "enum": ICONS}
+
 REPORT_SCHEMA = {"type": "json_schema", "json_schema": {"name": "report", "strict": True, "schema": {
     "type": "object", "additionalProperties": False,
-    "required": ["summary", "tonight", "players", "stars", "house_rules"],
+    "required": ["summary", "tonight", "players", "badges", "house_rules"],
     "properties": {"summary": {"type": "string"}, "tonight": _STRINGS, "players": _each("name", "highlight", "did", "spent", "left", lists=("spent",)),
-                   "stars": _each("award", "who", "why", "quote"), "house_rules": _STRINGS}}}}
+                   "badges": _BADGE, "house_rules": _STRINGS}}}}
 
 
 # Asked when a game has grown too long to send whole: the notes then stand in for the older part.
@@ -138,10 +149,10 @@ def report(client, log: list[str], first: int, book: rules.Book | None = None, *
     except json.JSONDecodeError as exc:
         raise ValueError("the answer could not be read") from exc
     lines = [rules.flatten(line) for line in log]
-    for star in written.get("stars", []):  # a quote is shown only if the table really said it
-        quote = star.get("quote", "").strip(" \"'\u201c\u201d")
+    for badge in written.get("badges", []):  # a quote is shown only if the table really said it
+        quote = badge.get("quote", "").strip(" \"'\u201c\u201d")
         wanted = rules.flatten(quote).strip(" .")
-        star["quote"] = quote if len(wanted) >= 8 and any(wanted in line for line in lines) else ""
+        badge["quote"] = quote if len(wanted) >= 8 and any(wanted in line for line in lines) else ""
     return written | {"seconds": out["seconds"], "tokens": out["usage"].get("prompt_tokens")}
 
 

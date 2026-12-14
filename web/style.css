@@ -269,14 +269,7 @@ figcaption { margin-bottom: 14px; }
 #report { padding-bottom: 56px; }
 .lead { max-width: 62ch; margin: 10px 0 18px; }
 .summary { margin: 30px 0 0; padding: 22px 0; border-block: 1px solid var(--line); font-size: 21px; line-height: 1.55; max-width: 74ch; }
-.stars { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 30px; }
-.stars:empty { display: none; }
-.star { padding: 18px 20px 20px; border-radius: var(--round); color: #0c0e1f;
-  background: linear-gradient(135deg, #ffe08a, var(--gold) 55%, #ffab4c); }
-.star small { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .2em; }
-.star h3 { margin: 6px 0; font: 400 44px/1.05 var(--display); text-transform: uppercase; }
-.star q { display: block; margin-top: 10px; font-weight: 600; }
-.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 16px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 30px; }
 .highlight { font-size: 17px; font-weight: 600; line-height: 1.45; }
 .player { border: 1px solid var(--line); border-radius: var(--round); background: var(--surface); overflow: hidden; }
 .player h3 { margin: 0; padding: 12px 16px; color: #fff; font: 400 28px/1.1 var(--display); text-transform: uppercase;
@@ -321,11 +314,13 @@ dialog h3 { margin: 4px 0; font: 400 28px/1.1 var(--display); text-transform: up
 #games, #choices { display: flex; flex-wrap: wrap; gap: 8px; }
 #games li { flex: 1 1 100%; }
 #games button { width: 100%; text-align: left; white-space: normal; }
-#games button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 4px 0 0 var(--accent); }
+#games button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 4px 0 0 var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
 dialog > label.btn { text-align: center; }
 #player { flex-direction: column; }
 #player input { flex: none; }
-.close { align-self: flex-end; }
+.close { align-self: center; min-width: 140px; margin-top: 6px; }
+dialog .muted { font-size: 14px; }
 
 /* Game memory: how full the next question is */
 .memory { margin-top: 34px; padding: 22px 24px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--round); }
@@ -346,29 +341,18 @@ dialog > label.btn { text-align: center; }
 .legend b { font-variant-numeric: tabular-nums; }
 .memory > .muted { margin: 12px 0; font-size: 14px; }
 
-/* Badges: one row for each player, one column for each badge */
+/* Badges: what Savant says somebody earned */
 .zone-badges { background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 16%, var(--bg)), var(--bg)); padding-block: 40px 44px; }
-.shelf { margin-top: 22px; }
-#collection { width: 100%; border-collapse: collapse; table-layout: fixed; }
-#collection th, #collection td { padding: 10px 6px; border-bottom: 1px solid var(--line); text-align: center; vertical-align: middle; }
-#collection tr:first-child th { vertical-align: baseline; overflow-wrap: break-word; }  /* names on one line */
-#collection th:first-child { width: 120px; text-align: left; }
-#collection th b { display: block; font: 400 17px/1.15 var(--display); text-transform: uppercase; }
-#collection th small { display: block; margin-top: 4px; font-size: 11.5px; font-weight: 400; line-height: 1.3; color: var(--text-3); }
-#collection th[scope="row"] { font: 400 24px/1.2 var(--display); text-transform: uppercase; }
-#collection tr:first-child th:first-child { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .18em; color: var(--text-3); }
-.badge { display: inline-grid; place-items: center; width: 46px; height: 46px; border: 1.5px dashed var(--line-2); border-radius: var(--round); color: var(--line-2); }
-.badge svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.badge.got { border: 0; color: #0c0e1f; background: linear-gradient(135deg, #ffe08a, var(--gold) 55%, #ffab4c); animation: rise .5s var(--arrive); }
-#collection td small { display: none; }
-@media (max-width: 720px) {  /* too narrow for columns: each player's badges in a block, each with its name */
-  #collection { display: block; }
-  #collection tr:first-child { display: none; }
-  #collection tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 12px 0; border-bottom: 1px solid var(--line); }
-  #collection th, #collection td { padding: 8px 2px; border: 0; }
-  #collection th[scope="row"] { grid-column: 1 / -1; width: auto; }
-  #collection td small { display: block; margin-top: 6px; font-size: 12px; line-height: 1.3; color: var(--text-2); }
-}
+#collection { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; margin: 24px 0 20px; }
+#collection > p { grid-column: 1 / -1; max-width: 60ch; }
+.medal { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 20px; background: var(--surface);
+  border: 1px solid var(--line); border-radius: var(--round); animation: rise .5s var(--arrive); }
+.mark-of { display: grid; place-items: center; width: 52px; height: 52px; border-radius: var(--round); color: #0c0e1f;
+  background: linear-gradient(135deg, #ffe08a, var(--gold) 55%, #ffab4c); }
+.mark-of svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.medal h3 { margin-top: 6px; font: 400 28px/1.1 var(--display); text-transform: uppercase; }
+.medal .who { padding: 3px 10px; border-radius: var(--round); color: #fff; font-weight: 700; background: var(--c); }
+.medal q { font-weight: 600; font-size: 14px; color: var(--text-2); }
 
 /* For people who ask for less motion, everything appears where it ends up. */
 @media (prefers-reduced-motion: reduce) {

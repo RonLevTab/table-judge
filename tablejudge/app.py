@@ -58,16 +58,6 @@ KEPT_NIGHTS = 2  # the latest game nights are never summarized
 HISTORY_LIMIT = 3 * rules.LIMIT  # characters of earlier sessions that can be added to one game
 CHUNK = 2 * rules.LIMIT  # characters summarized in one request, so that rules and lines fit the window
 
-# What a player can collect: (id, name, how). The last three are picked by SubQ Savant in the game report.
-AWARDS = ["Star of the night", "Boldest move", "Best line"]
-BADGES = [("hawk", "Rules hawk", "Ask the judge a question"),
-          ("eye", "Sharp eye", "Ask about a move that is not allowed"),
-          ("regular", "Regular", "Play 5 game nights"),
-          ("star", AWARDS[0], "Picked by Savant in the report"),
-          ("bold", AWARDS[1], "Picked by Savant in the report"),
-          ("line", AWARDS[2], "Picked by Savant in the report")]
-
-
 SEAT = "At the table: "  # how a saved log names a player: "At the table: Theo, wizard"
 
 
@@ -110,6 +100,8 @@ def speakers_in(lines: list[str]) -> set[str]:
 
 
 def amount(tokens: float) -> str:
+    if tokens >= 1_000_000:
+        return f"{tokens / 1_000_000:.1f}M"
     return f"{tokens / 1000:.0f}K" if tokens >= 1000 else f"{tokens:.0f}"
 
 
@@ -280,17 +272,15 @@ class Session:
                       "earlier": sum(map(len, old)), "tonight": sum(len(x["text"]) for x in list(self.live))}
         return {part: round(n / CHARS_PER_TOKEN) for part, n in characters.items()}
 
-    def earlier(self) -> tuple[Counter, dict[str, set], int]:
-        """Of the earlier sessions: words said by each, the nights each spoke, and where the latest nights begin."""
+    def earlier(self) -> tuple[Counter, int, tuple[int, int], list[dict]]:
+        """Of the earlier sessions: words said by each, where the latest nights begin, time played, rules written."""
         history = self.history
         if self.counted[0] is not history:  # they change rarely and are long: count them once
-            words, nights = Counter(), {}
-            for line, when in zip(history, self.when):
+            words = Counter()
+            for line in history:
                 who, colon, said = line.partition(": ")
                 if colon:
                     words[who] += len(said.split())
-                    if when:
-                        nights.setdefault(who.casefold(), set()).add(when[:10])
             dates = sorted({w[:10] for w in self.when if w})
             if not dates:  # no times: keep the last quarter
                 cut = len(history) * 3 // 4
@@ -298,16 +288,18 @@ class Session:
                 cut = 0
             else:
                 cut = next(i for i, w in enumerate(self.when) if w and w[:10] >= dates[-KEPT_NIGHTS])
-            self.counted = (history, words, nights, cut)
+            rules_said = [{"text": line.partition(": ")[2], "when": when}
+                          for line, when in zip(history, self.when) if line.startswith(f"{RULE}: ")]
+            self.counted = (history, words, cut, played(self.when), rules_said)
         return self.counted[1:]
 
     def can_summarize(self) -> bool:
-        return self.earlier()[2] > (self.summary or {}).get("covers", 0)
+        return self.earlier()[1] > (self.summary or {}).get("covers", 0)
 
     def summarize(self) -> None:
         """Have SubQ write notes to send in place of all but the latest nights. The whole log is kept."""
         with self.shrink_lock:
-            book, history, before, cut = self.book, self.history, self.summary, self.earlier()[2]
+            book, history, before, cut = self.book, self.history, self.summary, self.earlier()[1]
             covers = before["covers"] if before else 0
             if cut <= covers:
                 return
@@ -358,33 +350,6 @@ class Session:
                 "error": self.shrink_error, "can": self.can_summarize(),
                 "summarized": {"notes": len(s["lines"]), "replaced": s["covers"]} if s else None}
 
-    def badges(self) -> dict:
-        """What each player has collected: from the log and the rulings, and the awards in the report."""
-        _, nights, _ = self.earlier()
-        history = self.history
-        with self.lock:
-            live, rulings = list(self.live), list(self.rulings)
-        names = [p["name"] for p in self.roster]
-        listed = {n.casefold() for n in names}
-        names += [v["name"] for v in self.players() if v["name"].casefold() not in listed | {"dm"}
-                  and not v["name"].startswith("Speaker ")]
-        who = [self.who(x).casefold() for x in live]
-        stars = {(s["award"], s["who"].casefold()) for s in (self.report or {}).get("stars", [])}
-        players = []
-        for name in names:
-            me = name.casefold()
-            asked = {i for i, x in enumerate(live) if who[i] == me and CALL.match(x["text"])}
-            earned = ["hawk"] if asked else []
-            if any(r.get("verdict") == "no" and r.get("after", 0) - len(history) - 1 in asked for r in rulings):
-                earned.append("eye")
-            mine = {x["when"][:10] for i, x in enumerate(live) if who[i] == me}
-            if len(nights.get(me, set()) | mine) >= 5:
-                earned.append("regular")
-            earned += [badge for badge, award, _ in BADGES if (award, me) in stars]
-            players.append({"name": name, "earned": earned})
-        return {"kinds": [{"id": badge, "name": label, "how": how} for badge, label, how in BADGES],
-                "players": players}
-
     def add_rule(self, text: str) -> None:
         """A house rule written down by hand. It goes into the log, where the judge reads it like one said aloud."""
         text = " ".join(text.split())[:300]
@@ -395,9 +360,7 @@ class Session:
             self.live.append({"id": -self.written, "speaker": None, "who": RULE, "text": text, "when": now()})
 
     def rules_written(self) -> list[dict]:
-        earlier = [{"text": line.partition(": ")[2], "when": when}
-                   for line, when in zip(self.history, self.when) if line.startswith(f"{RULE}: ")]
-        return earlier + [{"text": x["text"], "when": x["when"]} for x in self.live if x.get("who") == RULE]
+        return self.earlier()[3] + [{"text": x["text"], "when": x["when"]} for x in self.live if x.get("who") == RULE]
 
     def who(self, x: dict) -> str:
         return x.get("who") or self.name(x["speaker"])
@@ -504,8 +467,9 @@ class Session:
         top = words.most_common(5)
         if len(words) > 5:
             top.append(("Others", total - sum(n for _, n in top)))
-        nights, earlier = played(self.when)
+        nights, earlier = self.earlier()[2]
         return {"nights": nights, "earlier_minutes": earlier, "tonight_minutes": played([x["when"] for x in live])[1],
+                "lines": len(self.history) + len(live),
                 "tokens": sum(self.parts().values()),
                 "talk": [{"who": who, "share": n / total} for who, n in top],
                 "rulings": Counter(r["verdict"] for r in self.rulings if not r.get("waiting"))}
@@ -521,7 +485,7 @@ class Session:
         if not self.live:  # nothing said tonight: report on the last night of earlier play
             last = next((w for w in reversed(self.when) if w), None)
             first = next((i + 1 for i, w in enumerate(self.when) if last and w and w[:10] == last[:10]), 1)
-        report = self.report = {"waiting": True}
+        report = self.report = {"waiting": True, "badges": (self.report or {}).get("badges", [])}
         notes = self.table_note() + self.ruled_note()  # after the log, so that no line number moves
 
         def work() -> None:
@@ -548,10 +512,10 @@ class Session:
         for p in r["players"]:
             out += ["", f"### {p['name']}", f"- Highlight: {p.get('highlight', '')}", f"- Tonight: {p['did']}",
                     f"- Used so far: {'; '.join(p.get('spent') or []) or 'nothing'}", f"- Has left: {p['left']}"]
-        out += ["", "## Stars"]
-        for s in r.get("stars", []):
-            said = f' ("{s["quote"]}")' if s.get("quote") else ""
-            out.append(f"- {s['award']}: {s['who']}. {s['why']}{said}")
+        out += ["", "## Badges"]
+        for b in r.get("badges", []):
+            said = f' ("{b["quote"]}")' if b.get("quote") else ""
+            out.append(f"- {b['title']}: {b['who']}. {b['why']}{said}")
         out += ["", "## House rules", *(f"- {x}" for x in r["house_rules"]), "",
                 "Written by SubQ Savant from the whole game log."]
         return "\n".join(out) + "\n"
@@ -567,7 +531,7 @@ class Session:
                 "lines": live, "rulings": rulings, "listening": self.listening,
                 "characters": len(self.book.text) + sum(map(len, self.history)),
                 "games": list(self.books), "rules": self.rules_written(), "stats": self.stats(),
-                "roster": list(self.roster), "news": self.news(), "memory": self.memory(), "badges": self.badges(),
+                "roster": list(self.roster), "news": self.news(), "memory": self.memory(),
                 "starting": self.starting, "mic_error": self.mic_error, "players": self.players(),
                 "report": self.report.copy() if self.report else None}
 

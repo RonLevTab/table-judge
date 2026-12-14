@@ -146,7 +146,7 @@ def load(name: str, data: bytes, content_type: str = "") -> Book:
         words = data.decode("utf-8-sig", "replace").replace("\r", "")
     words = words.strip()
     if len(words) < 200:
-        raise ValueError("Hardly any text was found there. A scanned book cannot be read.")
+        raise ValueError("Hardly any text was found there. A rulebook needs at least a few paragraphs, and scanned pages cannot be read.")
     if len(words) > LIMIT:
         raise ValueError(f"That is too long: {len(words):,} characters, and the limit is {LIMIT:,}.")
     return Book(title[:80], words)

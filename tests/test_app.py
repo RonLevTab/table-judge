@@ -239,8 +239,8 @@ def test_the_report_is_asked_for_after_the_whole_log(monkeypatch):
             asked.append(messages)
             written = {"summary": "Fine.", "tonight": ["A fight."], "house_rules": [],
                        "players": [{"name": "Theo", "highlight": "The web.", "did": "Web.", "spent": ["Web", "Web"], "left": "Nothing."}],
-                       "stars": [{"award": "Best line", "who": "DM", "why": "Short.", "quote": "\u201cLast night.\u201d"},
-                                 {"award": "Boldest move", "who": "Theo", "why": "Brave.", "quote": "I never said this."}]}
+                       "badges": [{"title": "Winner", "who": "DM", "why": "Short.", "quote": "\u201cLast night.\u201d"},
+                                  {"title": "Best spell", "who": "Theo", "why": "Brave.", "quote": "I never said this."}]}
             return {"content": json.dumps(written), "seconds": 3.0, "usage": {"prompt_tokens": 1000}}
 
     with pytest.raises(ValueError):
@@ -257,9 +257,9 @@ def test_the_report_is_asked_for_after_the_whole_log(monkeypatch):
     assert "1. DM: Old night." in asked[0][1]["content"]
     assert "3. The judge ruled 'no' on \"Was that legal?\": No slot." in asked[0][1]["content"]
     assert "from log line 2 on" in asked[0][2]["content"]  # nothing said tonight: the last night is reported
-    assert [s["quote"] for s in session.report["stars"]] == ["Last night.", ""]  # only words really said are quoted
+    assert [b["quote"] for b in session.report["badges"]] == ["Last night.", ""]  # only words really said are quoted
     text = session.report_text()
-    assert "### Theo" in text and "- Highlight: The web." in text and "- Used so far: Web; Web" in text and 'Best line: DM. Short. ("Last night.")' in text
+    assert "### Theo" in text and "- Highlight: The web." in text and "- Used so far: Web; Web" in text and 'Winner: DM. Short. ("Last night.")' in text
 
 
 def test_players_are_listed_beside_the_log_and_saved_with_it():
@@ -341,14 +341,18 @@ def test_a_nearly_full_game_is_summarized_before_the_next_question(monkeypatch):
     assert app.chunks(["abc", "de", "f"], 4) == [["abc"], ["de", "f"]]
 
 
-def test_badges_are_earned_at_the_table():
-    session = Session(nights(1, 2, 3, 4) + ["At the table: Theo, wizard", "At the table: Bram, fighter"])
-    session.heard(1, 0, "I am Theo the wizard.")
-    session.live.append({"id": 2, "speaker": 0, "text": "Judge, can I cast that?", "when": "2026-09-05 19:00"})
-    session.rulings.append({"verdict": "no", "after": len(session.log()), "waiting": False})
-    session.report = {"stars": [{"award": "Best line", "who": "bram"}]}
-    earned = {p["name"]: p["earned"] for p in session.badges()["players"]}
-    assert earned == {"Theo": ["hawk", "eye", "regular"], "Bram": ["line"]}
+def test_badges_stay_up_while_the_report_is_written_again(monkeypatch):
+    held = threading.Event()
+    monkeypatch.setattr(judge, "report", lambda *a, **k: held.wait(5) and {"badges": []})
+    session = Session(nights(1))
+    session.client = object()
+    session.report = {"badges": [{"title": "Winner", "who": "Theo"}], "waiting": False}
+    session.write_report()
+    assert session.state()["report"]["badges"] == [{"title": "Winner", "who": "Theo"}] and session.report["waiting"]
+    held.set()
+    waited(lambda: not session.report["waiting"])
+    assert session.report["badges"] == []
+    assert set(judge._BADGE["items"]["required"]) >= {"title", "who", "why", "quote", "icon", "tally"}
 
 
 def test_the_microphone_can_be_turned_off_and_on(monkeypatch):
