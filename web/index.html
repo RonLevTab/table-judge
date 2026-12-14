@@ -5,79 +5,133 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Table Judge: a judge that listens to your D&amp;D game</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='13' font-size='13'>&#x2696;</text></svg>">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Onest:wght@400;500;600;700&amp;display=swap">
 <link rel="stylesheet" href="style.css">
+<script>try { const chosen = localStorage.getItem("theme"); if (chosen) document.documentElement.dataset.theme = chosen; } catch {}</script>
 </head>
 <body>
 <header class="strip">
-  <div class="inner">
-    <span class="brand">
+  <div class="wrap">
+    <a class="brand" href="#top">
       <svg viewBox="0 0 64 64" fill="currentColor" aria-hidden="true"><rect x="4" y="52" width="34" height="8" rx="3"/><g transform="rotate(28 56 39)"><rect x="22" y="36.5" width="36" height="5" rx="2.5"/><rect x="11" y="26" width="14" height="26" rx="4"/></g></svg>
       Table Judge
-    </span>
-    <span class="end">Ears: Moonshine, on this computer. Judge: subq-savant-1.4.</span>
+    </a>
+    <nav aria-label="Parts of the page">
+      <a href="#table">At the table</a>
+      <a href="#numbers">Numbers</a>
+      <a href="#report">Report</a>
+    </nav>
+    <button class="theme" id="theme" type="button" aria-label="Switch between light and dark">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
+    </button>
   </div>
 </header>
 
-<section class="hero">
-  <h1><span>Current game:</span> <span id="game">Dungeons &amp; Dragons</span></h1>
-  <p class="lead" id="lead">It listens to your game, then answers from the whole rulebook and everything said so far.</p>
-  <div class="ears off" id="ears">
-    <div class="voice" aria-hidden="true">
-      <span class="orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>
-      <span class="wave" id="wave"></span>
-    </div>
-    <p class="saying" id="saying"></p>
-  </div>
-  <a class="change" href="#setup">Change game, or add an earlier session</a>
-</section>
-
-<main>
-  <div class="columns">
-    <section class="card">
-      <h2>What was said</h2>
-      <p class="muted" id="earlier" hidden></p>
-      <ol id="lines" aria-live="polite"></ol>
-      <p class="muted" id="quiet">Nothing heard yet. Click a speaker's name to rename them.</p>
-    </section>
-    <section class="card" aria-live="polite">
-      <h2>The judge</h2>
-      <div id="ruling"></div>
-      <form id="ask">
-        <input id="question" placeholder="Or type a question" autocomplete="off">
-        <button class="btn primary">Ask the judge</button>
-      </form>
-    </section>
-  </div>
-  <section class="card setup" id="setup">
+<main class="wrap" id="top">
+  <section class="setup" aria-label="Your game and its rules">
     <div>
-      <h2>Game rules</h2>
-      <p id="book">Dungeons &amp; Dragons, the free rules. Built in.</p>
+      <p class="eyebrow">Tonight&rsquo;s game</p>
+      <h1 id="game">Dungeons &amp; Dragons</h1>
       <div class="row">
-        <label class="btn">Use another game&rsquo;s rulebook<input class="unseen" type="file" id="rulesfile" accept=".pdf,.txt,.md,.html,.htm"></label>
-        <button class="btn" id="builtin" type="button" hidden>Back to D&amp;D</button>
+        <select id="games" aria-label="Choose the game"></select>
+        <label class="btn">Upload a rulebook<input class="unseen" type="file" id="rulesfile" accept=".pdf,.txt,.md,.html,.htm"></label>
+        <form id="link">
+          <input id="url" type="url" placeholder="Or paste a link to the rules" aria-label="Link to the rules">
+          <button class="btn">Load</button>
+        </form>
       </div>
-      <form id="link">
-        <input id="url" type="url" placeholder="Or paste a link to the rules" aria-label="Link to the rules">
-        <button class="btn">Load</button>
-      </form>
+      <div class="row">
+        <p class="history" id="past">No earlier sessions yet.</p>
+        <label class="btn small">Add an earlier session<input class="unseen" type="file" id="sessionfile" accept=".txt,.md"></label>
+        <a class="btn small" href="/log" download="table-judge-log.txt">Save the log</a>
+      </div>
     </div>
-    <div>
-      <h2>Your game so far</h2>
-      <p id="past">No earlier sessions yet.</p>
-      <div class="row">
-        <label class="btn">Add an earlier session<input class="unseen" type="file" id="sessionfile" accept=".txt,.md"></label>
-        <a class="btn" href="/log" download="table-judge-log.txt">Save the log</a>
-      </div>
-      <p class="muted small">A session is a text file with one &ldquo;Name: words&rdquo; line for each thing said. Save the log after a game, add it next time.</p>
+    <div class="house">
+      <p class="eyebrow">Rules for tonight</p>
+      <ol id="rules"></ol>
+      <p class="muted" id="norules">No house rules written yet. Write one here, or just say it at the table.</p>
+      <form id="rule">
+        <input id="ruletext" placeholder="Write a house rule for this session" aria-label="A house rule" maxlength="300" autocomplete="off">
+        <button class="btn primary">Add rule</button>
+      </form>
     </div>
     <p class="note" id="note" role="status"></p>
   </section>
+
+  <section id="table" aria-label="At the table">
+    <div class="ears off" id="ears">
+      <span class="orb" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>
+      <div class="hearing">
+        <span class="wave" id="wave" aria-hidden="true"></span>
+        <p class="saying" id="saying"></p>
+      </div>
+      <button class="btn" id="mic" type="button">Turn on microphone</button>
+    </div>
+    <div class="voices">
+      <span class="eyebrow">Voices heard</span>
+      <span id="voices"></span>
+      <span class="muted">Each player says once: &ldquo;I am Theo, the wizard.&rdquo; Click a name to correct it.</span>
+    </div>
+    <div class="columns">
+      <section class="card">
+        <h2>What was said</h2>
+        <p class="muted" id="earlier" hidden></p>
+        <ol id="lines" aria-live="polite"></ol>
+        <p class="muted" id="quiet">Nothing heard yet.</p>
+      </section>
+      <section class="card" aria-live="polite">
+        <h2>The judge</h2>
+        <div id="ruling"></div>
+        <form id="ask">
+          <input id="question" placeholder="Or type a question" aria-label="Your question" autocomplete="off">
+          <button class="btn primary">Ask the judge</button>
+        </form>
+      </section>
+    </div>
+  </section>
 </main>
-<footer>
-  Rulings are written by AI and can be wrong; your game master decides. This work includes material from the System
-  Reference Document 5.2.1 (&ldquo;SRD 5.2.1&rdquo;) by Wizards of the Coast LLC, available at
-  https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International
-  License, available at https://creativecommons.org/licenses/by/4.0/legalcode.
+
+<div class="band" aria-hidden="true"><div class="track" id="band"></div></div>
+
+<div class="wrap">
+  <section id="numbers">
+    <p class="eyebrow">The game in numbers</p>
+    <h2 class="big">So far, at your table.</h2>
+    <dl class="stats">
+      <div><dt>Game nights</dt><dd id="s-nights">0</dd></div>
+      <div><dt>Hours of play</dt><dd id="s-hours">0</dd></div>
+      <div><dt>Tokens read for each question</dt><dd id="s-tokens">0</dd></div>
+      <div><dt>Rulings tonight</dt><dd id="s-rulings">0</dd></div>
+    </dl>
+    <div class="charts">
+      <figure>
+        <figcaption>Who did the talking</figcaption>
+        <ul id="talk"></ul>
+        <p class="muted" id="notalk">Nothing said yet.</p>
+      </figure>
+      <figure>
+        <figcaption>How the judge ruled tonight</figcaption>
+        <ul id="calls"></ul>
+      </figure>
+    </div>
+  </section>
+
+  <section id="report">
+    <p class="eyebrow">Game report</p>
+    <h2 class="big">Where does the game stand?</h2>
+    <p class="muted lead">SubQ Savant reads the rules and every session you have added, then writes up tonight: what happened, what each character has left, and what to pick up next time.</p>
+    <div class="row">
+      <button class="btn primary" id="write" type="button">Write the report</button>
+      <a class="btn" id="download" href="/report" download="table-judge-report.md" hidden>Download the report</a>
+    </div>
+    <div id="written" aria-live="polite"></div>
+  </section>
+</div>
+
+<footer class="wrap">
+  <span>Ears: Moonshine, on this computer. Judge: SubQ Savant.</span>
+  <a href="/credits">Credits</a>
 </footer>
 
 <template id="gavel">

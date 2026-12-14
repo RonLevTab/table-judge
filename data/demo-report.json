@@ -1,0 +1,43 @@
+{
+ "waiting": false,
+ "house_rules": [
+  "At this table, drinking a potion takes your whole action, not a bonus action.",
+  "Flanking an enemy gives you advantage on melee attacks."
+ ],
+ "players": [
+  {
+   "did": "Mira asked whether Bram could drink the potion as a bonus action.",
+   "left": "Mira has two level 1 spell slots left; her level 2 and level 3 slots are spent. She kept concentration after taking damage in the current fight, but the log does not identify the spell.",
+   "name": "Mira"
+  },
+  {
+   "did": "Theo cast Fireball at the ghouls using a third-level spell slot.",
+   "left": "Theo has no level 1 or level 2 spell slots left, and both level 3 slots were already spent on Fireball and Fly since the last long rest. No Arcane Recovery is recorded, so the level 3 slot for tonight's Fireball is not accounted for.",
+   "name": "Theo"
+  },
+  {
+   "did": "Bram declared drinking a healing potion as a bonus action and then made two longsword attacks.",
+   "left": "After the last Short Rest, Bram has all three Second Wind uses and his Action Surge available. He remains attuned to the Cloak of Protection, Bracers of Archery, and Amulet of Health; his potion use conflicts with the table's house rule that potions take a whole action.",
+   "name": "Bram"
+  }
+ ],
+ "remember": [
+  "Resolve Mira's question about Bram's potion: under the table house rule, it should take Bram's whole action, not a bonus action.",
+  "Check Theo's third-level slot: the log shows both were already used since the last long rest unless Arcane Recovery was used.",
+  "Continue the ghoul fight and track concentration saves for anyone damaged.",
+  "Keep the two house rules in force: potions cost an action, and flanking grants advantage on melee attacks.",
+  "Bram is attuned to three magic items, so any new attunement would require dropping one."
+ ],
+ "summary": "The party is level 5 and still in the dungeon. Tonight a ghoul lunged at Theo, Theo cast Fireball with a third-level slot, Bram declared a bonus-action healing potion and two longsword attacks, and Mira questioned the potion. The table has two house rules: potions take a whole action, and flanking grants advantage on melee attacks. Theo's remaining slot and Bram's potion use need to be resolved against those rules.",
+ "tonight": [
+  "The table agreed that flanking grants advantage on melee attacks and did a quick roll call.",
+  "The DM had a large ghoul lunge at Theo.",
+  "Theo cast Fireball on the ghouls using a third-level spell slot.",
+  "Bram asked whether Theo still had a third-level slot.",
+  "The DM moved on to Bram's turn.",
+  "Bram declared drinking a healing potion as a bonus action and making two longsword attacks.",
+  "Mira asked whether Bram was allowed to do that."
+ ],
+ "seconds": 100.7,
+ "tokens": 508279
+}

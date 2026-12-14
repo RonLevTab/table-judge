@@ -48,6 +48,8 @@ def introduced(text: str) -> str | None:
     return None
 
 
+CREDITS = (f"{rules.ATTRIBUTION}\n\nSpeech recognition and speaker identification: Moonshine Voice by Moonshine AI "
+           "(MIT licence).\nNot affiliated with or endorsed by Wizards of the Coast, Moonshine AI or Subquadratic.\n")
 RULE = "Table rule"  # who a rule written down by hand is from, in the log
 CHARS_PER_TOKEN = 3.73  # measured on the demonstration's requests
 
@@ -94,7 +96,9 @@ class Session:
         self.names: dict[int, str] = {}  # names typed in by hand
         self.rulings: list[dict] = []
         self.report: dict | None = None
-        self.books = {self.book.title: self.book}  # every game loaded, for the menu
+        self.books = {b.title: b for b in (rules.dnd(), self.book)}  # every game loaded, for the menu
+        self.mic = None  # Moonshine's microphone, once it has been turned on
+        self.starting, self.mic_error = False, ""
         self.written = 0  # rules written by hand, to number them
         self.counted: tuple = (None, Counter())  # words said by each speaker in earlier sessions
         self.shelf: dict[str, tuple] = {}  # the games put away, so that switching back loses nothing
@@ -127,6 +131,37 @@ class Session:
             self.when = self.when + when
             self.known = self.known | speakers_in(said)
         return len(lines)
+
+    def switch_mic(self, on: bool) -> None:
+        """Turn the listening on or off. The first time, Moonshine's models are loaded, which takes a while."""
+        with self.lock:
+            if self.starting or on == self.listening:
+                return
+            self.starting, self.mic_error = on, ""
+        if not on:
+            self.mic.pause()
+            self.listening, self.level, self.saying = False, 0.0, ""
+            return
+
+        def work() -> None:
+            try:
+                if self.mic is None:
+                    from . import listen
+                    self.mic = listen.microphone(self.heard, saying=self.hearing, level=self.loud)
+                else:
+                    self.mic.resume()
+                self.listening = True
+            except Exception as exc:
+                self.mic_error = f"The microphone could not be started: {exc}"[:200]
+            finally:
+                self.starting = False
+
+        threading.Thread(target=work, daemon=True).start()
+
+    def players(self) -> list[dict]:
+        """Whose voices have been heard tonight."""
+        lines = Counter(x["speaker"] for x in list(self.live) if x["speaker"] is not None)
+        return [{"speaker": s, "name": self.name(s), "lines": n} for s, n in sorted(lines.items())]
 
     def add_rule(self, text: str) -> None:
         """A house rule written down by hand. It goes into the log, where the judge reads it like one said aloud."""
@@ -298,6 +333,7 @@ class Session:
                 "lines": live, "rulings": rulings, "listening": self.listening,
                 "characters": len(self.book.text) + sum(map(len, self.history)),
                 "games": list(self.books), "rules": self.rules_written(), "stats": self.stats(),
+                "starting": self.starting, "mic_error": self.mic_error, "players": self.players(),
                 "report": self.report.copy() if self.report else None}
 
 
@@ -313,6 +349,9 @@ def change(session: Session, path: str, body: dict) -> str:
         return ""
     if path == "/name":
         session.names[int(body["speaker"])] = str(body["name"])[:30]
+        return ""
+    if path == "/mic":
+        session.switch_mic(bool(body.get("on")))
         return ""
     if path == "/rule":
         session.add_rule(str(body.get("text") or ""))
@@ -359,6 +398,8 @@ def serve(session: Session, port: int) -> None:
             if self.path == "/log":
                 return self._reply(200, "text/plain; charset=utf-8", ("\n".join(session.saved()) + "\n").encode("utf-8"),
                                    {"Content-Disposition": 'attachment; filename="table-judge-log.txt"'})
+            if self.path == "/credits":
+                return self._reply(200, "text/plain; charset=utf-8", CREDITS.encode("utf-8"))
             if self.path == "/report":
                 return self._reply(200, "text/markdown; charset=utf-8", session.report_text().encode("utf-8"),
                                    {"Content-Disposition": 'attachment; filename="table-judge-report.md"'})
@@ -411,7 +452,7 @@ def main() -> None:
     session = Session(history, book)
     if not args.no_mic:
         from . import listen
-        listen.microphone(session.heard, saying=session.hearing, level=session.loud)
+        session.mic = listen.microphone(session.heard, saying=session.hearing, level=session.loud)
         session.listening = True
         print("Listening. Say 'Judge, ...' to ask.", flush=True)
     serve(session, args.port)

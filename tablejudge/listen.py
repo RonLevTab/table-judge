@@ -58,6 +58,19 @@ class _Measured(MicTranscriber):
 
         return super()._open_input_stream(samplerate, both)
 
+    def pause(self) -> None:
+        """Let go of the microphone, keeping the voices learnt so far."""
+        self._should_listen = False
+        if self._sd_stream is not None:
+            self._sd_stream.stop()
+            self._sd_stream.close()
+            self._sd_stream = None
+
+    def resume(self) -> None:
+        if self._sd_stream is None:
+            self._start_listening()
+        self._should_listen = True
+
 
 def load() -> Transcriber:
     path, arch = get_model_for_language("en", ModelArch.MEDIUM_STREAMING)
@@ -66,7 +79,7 @@ def load() -> Transcriber:
 
 
 def microphone(heard, saying=None, level=None) -> MicTranscriber:
-    mic = _Measured(level) if level else MicTranscriber()
+    mic = _Measured(level or (lambda _: None))
     mic.model_arch(ModelArch.MEDIUM_STREAMING).options({"identify_speakers": "true"})
     mic.add_listener(_listener(heard, saying))
     mic.load()

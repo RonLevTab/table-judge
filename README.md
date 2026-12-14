@@ -23,6 +23,19 @@ D&D's free rules are built in. In the app you can also:
 
 The test results below are for D&D only. Other games have not been measured.
 
+## On the page
+
+- **Game and rules first:** choose the game, upload its rulebook, or write a house rule for the session. A written
+  rule goes into the log, where the judge reads it like one said aloud.
+- **At the table:** turn the microphone on or off. It is the computer's default microphone, one for the whole
+  table. The voices heard so far are listed; click a name to correct it.
+- **The game in numbers:** game nights, hours of play, tokens read for each question, who did the talking and how
+  the judge ruled.
+- **Game report:** SubQ Savant reads the whole game and writes what happened, what each character has left and what
+  to pick up next time, and you can download it. On the demonstration game it read 508K tokens in 101 seconds, for
+  about 5 US cents. Its spell slot, feature and magic item counts matched the campaign's own; it could not name one
+  spell a player was still concentrating on. That is one run, not a measurement.
+
 ## How it works
 
 1. **It listens on your computer.** [Moonshine Voice](https://github.com/moonshine-ai/moonshine) turns speech into
@@ -117,4 +130,5 @@ available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the 
 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.
 
 Speech recognition, speaker identification and voices: Moonshine Voice by Moonshine AI (MIT licence). Not affiliated
-with or endorsed by Wizards of the Coast, Moonshine AI or Subquadratic. Code: MIT licence.
+with or endorsed by Wizards of the Coast, Moonshine AI or Subquadratic. Code: MIT licence. The app's page uses the
+Anton and Onest fonts (SIL Open Font License), loaded from Google Fonts.

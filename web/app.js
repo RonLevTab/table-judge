@@ -1,7 +1,7 @@
 "use strict";
 (() => {
   const $ = (id) => document.getElementById(id);
-  const COLOURS = ["var(--accent)", "var(--history)", "var(--directory)", "var(--fall)"];
+  const COLOURS = ["var(--who-1)", "var(--who-2)", "var(--who-3)", "var(--who-4)"];
   // The opening words the app listens for, so that a question stands out among the lines.
   const CALL = /^\W*(?:hey |okay |ok |so )?judge\b/i;
   const still = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -31,10 +31,15 @@
     return bar;
   });
   let listening = null, target = 0, level = 0, words = "";  // null until the app has said
+  let starting = false, micError = "", stats = null, voices = "", reported = "";
+  // "34 minutes" or "30 hours", and "508K"
+  const lasting = (minutes) => minutes >= 90 ? `${Math.round(minutes / 60)} hours` : `${minutes} minutes`;
+  const amount = (n) => n >= 1000 ? `${Math.round(n / 1000)}K` : `${n}`;
 
   function say() {
     if (listening === null) return;
-    const now = !listening ? "Microphone off. Type your question below."
+    const now = micError ? micError : starting ? "Starting the microphone. The first time can take a minute."
+      : !listening ? "Microphone off. Turn it on, or type your question."
       : words ? `“${words}”` : target > 0.3 ? "Hearing you…" : "Listening. Say “Judge, …” to ask.";
     if ($("saying").textContent !== now) $("saying").textContent = now;
   }
@@ -88,17 +93,20 @@
   }
 
   // Lines are updated where they are: who spoke can be corrected, and only a new line should move.
+  const colour = (speaker) => speaker === null ? "var(--text-3)" : COLOURS[speaker % COLOURS.length];
+  function rename(speaker, was) {
+    const name = window.prompt("Who is this?", was);
+    if (name && speaker !== null) post("/name", { speaker, name });
+  }
+
   function fill(li, x) {
     const who = li.querySelector(".who");
-    li.style.setProperty("--c", x.speaker === null ? "var(--text-3)" : COLOURS[x.speaker % COLOURS.length]);
+    li.style.setProperty("--c", colour(x.speaker));
     li.classList.toggle("asked", CALL.test(x.text));
     li.querySelector(".face").textContent = initial(x.who);
     li.querySelector(".said").textContent = x.text;
     who.textContent = x.who;
-    who.onclick = () => {
-      const name = window.prompt("Who is this?", x.who);
-      if (name && x.speaker !== null) post("/name", { speaker: x.speaker, name });
-    };
+    who.onclick = () => rename(x.speaker, x.who);
   }
 
   // Run a class's animation again from the start, then take the class off.
@@ -153,7 +161,7 @@
     since = Date.now();
     const box = el("div", undefined, "thinking");
     const words = el("div");
-    const what = el("p", `The whole rulebook and ${r.after.toLocaleString("en-US")} lines of your game · `, "muted");
+    const what = el("p", `About ${amount(stats.tokens)} tokens: the whole rulebook and your whole game · `, "muted");
     const secs = el("span", "0 s", "secs");
     secs.setAttribute("aria-hidden", "true");  // a screen reader should not count along
     what.append(secs);
@@ -222,6 +230,11 @@
     const landed = drawn.endsWith("waiting") && !!r && !r.waiting;  // only a ruling that has just arrived moves
     drawn = now;
     card.classList.toggle("busy", !!r && r.waiting);
+    // A question was just put to the judge: bring the table into sight, wherever on the page one was.
+    const { top, bottom } = card.getBoundingClientRect();
+    if (r && r.waiting && (top > window.innerHeight * 0.45 || bottom <= 0)) {
+      $("table").scrollIntoView({ behavior: still.matches ? "auto" : "smooth" });
+    }
     box.classList.toggle("fresh", landed);
     box.replaceChildren(...(!r ? idle() : r.waiting ? waiting(r) : verdict(r)));
     cite(r, landed);
@@ -232,20 +245,141 @@
     const now = JSON.stringify(state);
     if (now === seen) return;
     seen = now;
-    $("book").textContent = state.book.builtin ? "Dungeons & Dragons, the free rules. Built in." : state.book.title;
-    $("game").textContent = state.book.builtin ? "Dungeons & Dragons" : state.book.title;
-    $("builtin").hidden = state.book.builtin;
-    $("past").textContent = state.history ? `${state.history.toLocaleString("en-US")} lines from earlier sessions.` : "No earlier sessions yet.";
-    $("earlier").hidden = !state.history;
-    $("earlier").textContent = `${state.history.toLocaleString("en-US")} lines from earlier sessions, then:`;
     const last = state.lines[state.lines.length - 1];
     tonight = last && last.when ? last.when.split(" ")[0] : new Date().toLocaleDateString("sv-SE");  // "sv-SE" writes 2026-12-14
-    listening = state.listening;
+    ({ listening, starting, mic_error: micError, stats } = state);
     $("ears").classList.toggle("off", !listening);
+    $("mic").disabled = starting;
+    $("mic").textContent = starting ? "Starting…" : listening ? "Turn off microphone" : "Turn on microphone";
     say();
     $("quiet").hidden = state.lines.length > 0;
+    drawSetup(state);
     drawLines(state);
+    drawVoices(state);
     drawRuling(state);
+    drawNumbers();
+    drawReport(state);
+  }
+
+  function drawSetup(state) {
+    const games = $("games");
+    if (games.dataset.all !== state.games.join("|")) {
+      games.dataset.all = state.games.join("|");
+      games.replaceChildren(...state.games.map((title) => new Option(title, title)));
+    }
+    games.value = state.book.title;
+    $("game").textContent = state.book.title;
+    const { nights, earlier_minutes: minutes } = state.stats;
+    $("past").textContent = !state.history ? "No earlier sessions yet."
+      : minutes ? `${lasting(minutes)} of earlier play, over ${nights} game night${nights === 1 ? "" : "s"}.`
+        : "Earlier sessions added.";
+    $("earlier").hidden = !state.history;
+    $("earlier").textContent = minutes ? `${lasting(minutes)} of earlier play, then tonight:` : "Earlier sessions, then tonight:";
+    // The rules written here, then any the report found being said at the table.
+    const bare = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    const written = new Set(state.rules.map((rule) => bare(rule.text)));
+    const found = (state.report && state.report.house_rules || []).filter((text) => !written.has(bare(text)));
+    const all = [...state.rules.map((rule) => [rule.text, at(rule.when)]), ...found.map((text) => [text, "said at the table"])];
+    $("rules").replaceChildren(...all.map(([text, from], i) => {
+      const li = el("li");
+      li.append(el("i", String(i + 1).padStart(2, "0")), el("span", text), el("small", from));
+      return li;
+    }));
+    $("norules").hidden = all.length > 0;
+  }
+
+  function drawVoices(state) {
+    const now = JSON.stringify(state.players.map((p) => [p.speaker, p.name]));
+    if (now === voices) return;
+    voices = now;
+    $("voices").replaceChildren(...state.players.map((p) => {
+      const tag = el("button", undefined, "voice");
+      tag.type = "button";
+      tag.title = "Rename this speaker";
+      tag.style.setProperty("--c", colour(p.speaker));
+      const face = el("span", initial(p.name), "face");
+      face.setAttribute("aria-hidden", "true");
+      tag.append(face, p.name);
+      tag.onclick = () => rename(p.speaker, p.name);
+      return tag;
+    }));
+  }
+
+  function drawNumbers() {
+    const calls = stats.rulings, total = (calls.yes || 0) + (calls.no || 0) + (calls.unclear || 0);
+    $("s-nights").textContent = stats.nights + (stats.tonight_minutes || $("lines").children.length ? 1 : 0);
+    const minutes = stats.earlier_minutes + stats.tonight_minutes;
+    $("s-hours").textContent = minutes >= 90 ? Math.round(minutes / 60) : (minutes / 60).toFixed(1);
+    $("s-tokens").textContent = amount(stats.tokens);
+    $("s-rulings").textContent = total;
+    const most = Math.max(...stats.talk.map((t) => t.share), 0);
+    const talk = $("talk");
+    stats.talk.forEach((t, i) => {
+      let li = talk.children[i];
+      if (!li) li = talk.appendChild(el("li")), li.append(el("b"), document.createElement("div"), el("span")), li.children[1].append(el("i"));
+      li.children[0].textContent = t.who;
+      li.children[1].firstChild.style.setProperty("--w", `${(t.share / most) * 100}%`);
+      li.children[2].textContent = `${Math.round(t.share * 100)}%`;
+      li.title = `${t.who}: ${Math.round(t.share * 100)}% of all the words said`;
+    });
+    while (talk.children.length > stats.talk.length) talk.lastChild.remove();
+    $("notalk").hidden = stats.talk.length > 0;
+    $("calls").replaceChildren(...[["yes", "Yes"], ["no", "No"], ["unclear", "Can't tell"]].map(([verdict, word]) => {
+      const li = el("li", undefined, verdict);
+      li.append($(`mark-${verdict}`).content.firstElementChild.cloneNode(true), el("span", word), el("b", String(calls[verdict] || 0)));
+      return li;
+    }));
+  }
+
+  const listed = (items, numbered) => {
+    const list = el("ol");
+    items.forEach((text, i) => {
+      const li = el("li");
+      li.append(el("i", numbered ? String(i + 1).padStart(2, "0") : "\u25aa"), el("span", text));
+      list.append(li);
+    });
+    return list;
+  };
+  const part = (title, items, numbered) => {
+    const box = el("div");
+    box.append(el("h3", title), items.length ? listed(items, numbered) : el("p", "Nothing to note.", "muted"));
+    return box;
+  };
+
+  function drawReport(state) {
+    const r = state.report;
+    const now = `${state.book.title}|${r ? JSON.stringify(r) : ""}`;
+    if (now === reported) return;
+    reported = now;
+    const box = $("written"), done = !!r && !r.waiting && !r.error;
+    $("write").disabled = !!r && r.waiting;
+    $("write").textContent = done ? "Write it again" : "Write the report";
+    $("download").hidden = !done;
+    if (!r) return box.replaceChildren();
+    if (r.error) return box.replaceChildren(el("p", r.error, "wrong"));
+    if (r.waiting) {
+      const thinking = el("div", undefined, "thinking"), words = el("div");
+      words.append(el("p", "Savant is reading your game…", "reading"),
+        el("p", `About ${amount(state.stats.tokens)} tokens. This takes a minute or so.`, "muted"), el("div", undefined, "sweep"));
+      thinking.append(gavel(), words);
+      return box.replaceChildren(thinking);
+    }
+    const players = el("div", undefined, "players");
+    for (const p of r.players) {
+      const card = el("article", undefined, "player");
+      card.append(el("h3", p.name));
+      for (const [label, text] of [["Tonight", p.did], ["Has left", p.left]]) {
+        const line = el("p");
+        line.append(el("small", label), text);
+        card.append(line);
+      }
+      players.append(card);
+    }
+    const parts = el("div", undefined, "parts");
+    parts.append(part("Tonight", r.tonight, true), part("Next time", r.remember, true), part("House rules", r.house_rules, false));
+    const foot = el("p", `Written by SubQ Savant after reading ${r.tokens ? `${amount(r.tokens)} tokens` : "the whole game"}`
+      + `${r.seconds ? `, in ${Math.round(r.seconds)} seconds` : ""}. It can be wrong: check what matters.`, "foot");
+    box.replaceChildren(el("p", r.summary, "summary"), players, parts, foot);
   }
 
   // Load rules or a session, and say in words how it went.
@@ -282,7 +416,24 @@
     if ($("url").value) change("/rules", { url: $("url").value }, "Reading that page…");
     $("url").value = "";
   };
-  $("builtin").onclick = () => change("/rules", { builtin: true }, "");
+  $("games").onchange = () => change("/rules", { title: $("games").value }, "");
+  $("rule").onsubmit = (event) => {
+    event.preventDefault();
+    if ($("ruletext").value.trim()) change("/rule", { text: $("ruletext").value }, "");
+    $("ruletext").value = "";
+  };
+  $("mic").onclick = () => post("/mic", { on: !listening });
+  $("write").onclick = () => change("/report", {}, "");
+  $("theme").onclick = () => {
+    const root = document.documentElement;
+    const dark = root.dataset.theme ? root.dataset.theme === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark";
+    try { localStorage.setItem("theme", root.dataset.theme); } catch {}
+  };
+  // What it does, running across the page: written twice so that the loop has no seam.
+  const DOES = ["Reads the whole rulebook", "Remembers every session", "Knows who said it", "Quotes word for word",
+    "Writes your game report"];
+  $("band").append(...[...DOES, ...DOES].map((text) => el("span", text)));
   $("ask").onsubmit = (event) => {
     event.preventDefault();
     post("/ask", { question: $("question").value });

@@ -1,10 +1,14 @@
 """What the app makes of what it hears, and what the quote check accepts."""
 
+import json
+import sys
 import threading
 import time
+import types
 
 import pytest
 
+import tablejudge
 from tablejudge import app, judge, rules, subq
 from tablejudge.app import CALL, Session, introduced, local
 
@@ -203,3 +207,92 @@ def test_the_dnd_pdf_reads_like_the_built_in_text():
         pytest.skip("the PDF is not part of the repository")
     book = rules.load(pdf.name, pdf.read_bytes())
     assert book.find("On a turn, you can expend only one spell slot to cast a spell.") == (True, 105)
+
+
+def test_a_written_house_rule_goes_into_the_log_and_is_not_a_player():
+    session = Session(["[2026-09-03 19:00] Theo: I cast Web."])
+    with pytest.raises(ValueError):
+        session.add_rule("   ")
+    session.add_rule("  Flanking   gives advantage. ")
+    assert session.log()[-1] == "Table rule: Flanking gives advantage."
+    assert [r["text"] for r in session.state()["rules"]] == ["Flanking gives advantage."]
+    assert session.players() == []
+    assert [t["who"] for t in session.stats()["talk"]] == ["Theo"]
+    again = Session(session.saved())
+    assert [r["text"] for r in again.rules_written()] == ["Flanking gives advantage."]
+    assert "Table rule" not in again.known
+
+
+def test_the_game_is_counted_in_nights_minutes_and_words():
+    session = Session(["[2026-09-03 19:00] DM: one two three", "[2026-09-03 20:30] Theo: four",
+                       "[2026-09-10 19:00] DM: five", "[2026-09-10 19:30] Bram: six"])
+    stats = session.stats()
+    assert (stats["nights"], stats["earlier_minutes"], stats["tonight_minutes"]) == (2, 120, 0)
+    assert [(t["who"], round(t["share"], 2)) for t in stats["talk"]] == [("DM", 0.67), ("Theo", 0.17), ("Bram", 0.17)]
+
+
+def test_the_report_is_asked_for_after_the_whole_log(monkeypatch):
+    asked = []
+
+    class Client:
+        def chat(self, messages, **how):
+            asked.append(messages)
+            written = {"summary": "Fine.", "tonight": ["A fight."], "players": [{"name": "Theo", "did": "Web.", "left": "Nothing."}],
+                       "house_rules": [], "remember": ["The door."]}
+            return {"content": json.dumps(written), "seconds": 3.0, "usage": {"prompt_tokens": 1000}}
+
+    with pytest.raises(ValueError):
+        Session([]).write_report()
+    session = Session(["[2026-09-03 19:00] DM: Old night.", "[2026-09-10 19:00] DM: Last night."])
+    session.client = Client()
+    session.write_report()
+    for _ in range(100):
+        if not session.report["waiting"]:
+            break
+        time.sleep(0.02)
+    assert session.report["summary"] == "Fine." and session.report["tokens"] == 1000
+    assert "1. DM: Old night." in asked[0][1]["content"]
+    assert "from log line 2 on" in asked[0][2]["content"]  # nothing said tonight: the last night is reported
+    assert "### Theo" in session.report_text()
+
+
+def test_the_microphone_can_be_turned_off_and_on(monkeypatch):
+    calls = []
+
+    class Mic:
+        def pause(self):
+            calls.append("pause")
+
+        def resume(self):
+            calls.append("resume")
+
+    fake = types.SimpleNamespace(microphone=lambda heard, saying=None, level=None: calls.append("open") or Mic())
+    monkeypatch.setitem(sys.modules, "tablejudge.listen", fake)
+    monkeypatch.setattr(tablejudge, "listen", fake, raising=False)
+    session = Session([])
+
+    def switch(on):
+        session.switch_mic(on)
+        for _ in range(100):
+            if not session.starting:
+                break
+            time.sleep(0.02)
+
+    switch(True)
+    assert session.listening
+    switch(False)
+    switch(True)
+    assert calls == ["open", "pause", "resume"] and session.listening
+
+
+def test_pausing_lets_go_of_the_device(monkeypatch):
+    listen = pytest.importorskip("tablejudge.listen")
+    done = []
+    stream = types.SimpleNamespace(stop=lambda: done.append("stop"), close=lambda: done.append("close"))
+    mic = listen._Measured(lambda level: None)
+    mic._sd_stream = stream
+    mic.pause()
+    assert done == ["stop", "close"] and mic._sd_stream is None
+    monkeypatch.setattr(mic, "_start_listening", lambda: done.append("open"))
+    mic.resume()
+    assert done[-1] == "open" and mic._should_listen
