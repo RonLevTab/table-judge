@@ -21,9 +21,9 @@ CACHE = Path("runs/audio/eleven")
 MODEL = "eleven_v3"
 KOKORO = {"DM": "kokoro_am_michael", "Mira": "kokoro_af_heart", "Theo": "kokoro_am_puck",
           "Bram": "kokoro_am_onyx", "Judge": "kokoro_af_bella"}
-# ElevenLabs' ready-made voices by their fixed ids: Eric, Laura, Liam, Bill, Jessica.
+# ElevenLabs' ready-made voices by their fixed ids: Eric, Laura, Liam, Will, Jessica.
 ELEVEN = {"DM": "cjVigY5qzO86Huf0OWal", "Mira": "FGY2WhTYpPnrIDTdsKH5", "Theo": "TX3LPaxmHKxFdv7VOQHJ",
-          "Bram": "pqHfZKP75CvOlQylNhV4", "Judge": "cgSgspJ2msm6clMCkdW9"}
+          "Bram": "bIHbv24MWmeRgasZH58o", "Judge": "cgSgspJ2msm6clMCkdW9"}
 # The listener has to tell the players apart, so two of them are moved a semitone further from each other.
 NUDGE = {"DM": 0, "Mira": 0, "Theo": 1, "Bram": -1}
 CREDIT = {"elevenlabs": "Demo voices by elevenlabs.io. The app itself speaks with a free local voice."}

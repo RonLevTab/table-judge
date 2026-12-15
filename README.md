@@ -6,7 +6,7 @@ Halfway through a session someone casts a spell, and nobody can remember whether
 house rule you agreed on weeks ago. Table Judge has been listening. It answers **Yes**, **No** or **Can't tell**,
 says why, quotes the rule with its page number, and points to the moments in your own game that decide it.
 
-**[Watch the 47-second demo (voices: elevenlabs.io)](web/media/table-judge.mp4)** (sound on; the people and voices in it are AI-generated).
+**[Watch the 74-second demo and tour (voices: elevenlabs.io)](web/media/table-judge.mp4)** (sound on; the people and voices in it are AI-generated).
 
 Built for the SubQ Contextmaxxing contest. Plays with Dungeons & Dragons' free rules (SRD 5.2.1).
 
