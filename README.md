@@ -10,6 +10,16 @@ says why, quotes the rule with its page number, and points to the moments in you
 
 Built for the SubQ Contextmaxxing contest. Plays with Dungeons & Dragons' free rules (SRD 5.2.1).
 
+## Why it needs a long context
+
+- **Everything goes in one request:** the whole 364-page rulebook and every line said at your table. No search, no
+  chunking, no RAG.
+- **3.5M tokens in our longest test:** 156 game nights, and the judge found a house rule said once, on the first night.
+- **Reading everything caught what search missed:** in our test, the same model with only a search box got a house rule
+  wrong all three times it was asked. The judge got it right all three times.
+
+[The numbers, and where long context did not help](#does-it-need-the-long-context-measured-not-assumed).
+
 ## Other games, and your earlier sessions
 
 D&D's free rules are built in. In the app you can also:
