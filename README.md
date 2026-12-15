@@ -2,7 +2,7 @@
 
 **A judge for your tabletop game that listens. Say "Judge, was that legal?"**
 
-![Table Judge answering at the table: Mira asks if Bram is allowed to do that, and the judge says no, quoting the house rule said 156 game nights earlier](docs/images/demo.jpg)
+![Table Judge in the browser: the game and its players, the microphone, what was said, and the judge answering No, with the house rule that decides it](docs/images/app.png)
 
 Halfway through a session someone casts a spell, and nobody can remember whether they still had a slot left, or what
 house rule you agreed on weeks ago. Table Judge has been listening. It answers **Yes**, **No** or **Can't tell**,
@@ -25,7 +25,7 @@ The test results below are for D&D only. Other games have not been measured.
 
 ## A tour of the page
 
-The pictures show the demonstration game: a made-up campaign.
+The pictures are of the app itself, running a made-up demonstration campaign. The one at the top shows the first two parts.
 
 | Part of the page | What SubQ Savant does there |
 | --- | --- |
@@ -39,8 +39,6 @@ The pictures show the demonstration game: a made-up campaign.
 
 ### Game and players
 
-![The game's name, a Change game button, and the players at the table](docs/images/setup.png)
-
 **Change game** switches between your games and adds another from its rulebook. Here you also bring in earlier sessions,
 and add each player and their character. Adding a player then asks them to say one sentence, and the voice that says it
 takes their name. A player who says who they are during play ("I am Theo, the wizard") is matched the same way.
@@ -49,8 +47,6 @@ takes their name. A player who says who they are during play ("I am Theo, the wi
 after the log, so the judge knows who plays what. With the microphone on, changing game has the new one read ahead.
 
 ### At the table
-
-![The microphone, what was said, and the judge's ruling with its proof](docs/images/table.png)
 
 Press the microphone, and Moonshine writes down who said what, on your computer. Say "Judge, ...?" or type the question. The answer is
 **Yes**, **No** or **Can't tell**, with the reason, the sentence that decides it and the moments in your game behind it.
@@ -150,7 +146,7 @@ session (about 5 US cents), each one costs under a cent.
 ### Three years of play in one request
 
 We also made up a campaign of 156 weekly game nights (157,000 lines) and added one more evening on top. With the
-rulebook that is **3.5M tokens**, sent whole. It is the campaign in the picture at the top.
+rulebook that is **3.5M tokens**, sent whole.
 
 - **The ruling was right.** A player drank a potion as a bonus action. The judge said no and quoted a house rule said
   once, on the first night, 156 game nights earlier. It took 304 seconds and cost about 32 US cents, with only the
