@@ -2,6 +2,8 @@
 
 **A judge for your tabletop game that listens. Say "Judge, was that legal?"**
 
+[![Table Judge answering at the table: Mira asks if Bram is allowed to do that, and the judge says no, quoting the house rule said 156 game nights earlier](docs/images/demo.jpg)](web/media/table-judge.mp4)
+
 Halfway through a session someone casts a spell, and nobody can remember whether they still had a slot left, or what
 house rule you agreed on weeks ago. Table Judge has been listening. It answers **Yes**, **No** or **Can't tell**,
 says why, quotes the rule with its page number, and points to the moments in your own game that decide it.
