@@ -10,6 +10,21 @@ says why, quotes the rule with its page number, and points to the moments in you
 
 Built for the SubQ Contextmaxxing contest. Plays with Dungeons & Dragons' free rules (SRD 5.2.1).
 
+## What it can do
+
+- **Knows who is who.** Each player says one sentence and their voice is learnt, so the log says who said what.
+  Saying "I am Theo, the wizard" during play works too.
+- **Answers when you call it.** Start a sentence with "Judge," and it rules, with the microphone on and nobody typing.
+- **Shows its proof.** The rule and its page, or the moment at your table that decides it, and the code checks that the
+  quoted words are really there.
+- **Remembers your table.** A house rule said nights ago still beats the printed one.
+- **Keeps the fun.** Badges for the winner, the most aggressive, the best spell and the most healing, and a report of
+  the night you can save as a PDF.
+- **Takes your game.** D&D's free rules are built in; add another rulebook or your earlier sessions.
+
+SubQ Savant does the thinking: every ruling, the badges, the report and, when a game outgrows its memory, the notes on
+older sessions.
+
 ## Why it needs a long context
 
 - **Everything goes in one request:** the whole 364-page rulebook and every line said at your table. No search, no
