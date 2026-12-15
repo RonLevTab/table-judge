@@ -2,6 +2,9 @@
 
 **A judge for your tabletop game that listens. Say "Judge, was that legal?"**
 
+SubQ Savant reads the whole rulebook and everything said at the table: up to 3.5M tokens in one request in testing, with
+no chunking and no retrieval.
+
 ![Table Judge in the browser: the game and its players, the microphone, what was said, and the judge answering No, with the house rule that decides it](docs/images/app.png)
 
 Halfway through a session someone casts a spell, and nobody can remember whether they still had a slot left, or what
