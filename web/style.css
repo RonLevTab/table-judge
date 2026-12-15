@@ -132,6 +132,8 @@ button.off-list:hover { color: var(--danger); }
 .card { min-width: 0; display: flex; flex-direction: column; min-height: 540px; padding: 22px; background: var(--surface);
   border: 1px solid var(--line); }
 .card h2 { margin-bottom: 14px; }
+/* SubQ's usage policy asks that players are told the rulings are written by AI. */
+.card h2 .ai { font-size: 12px; font-weight: 500; letter-spacing: normal; text-transform: none; color: var(--text-2); }
 .card > p { margin-bottom: 10px; }
 @media (max-width: 760px) { .columns { grid-template-columns: 1fr; } .card { min-height: 340px; } }
 

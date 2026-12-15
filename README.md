@@ -25,7 +25,8 @@ The test results below are for D&D only. Other games have not been measured.
 
 ## A tour of the page
 
-The pictures are of the app itself, running a made-up demonstration campaign. The one at the top shows the first two parts.
+The pictures are of the app itself; the one at the top shows the first two parts. The numbers, badges and report in the
+other pictures are sample data made up to show the page, not SubQ Savant's answers. Its measured results are further down.
 
 | Part of the page | What SubQ Savant does there |
 | --- | --- |
@@ -230,6 +231,7 @@ This work includes material from the System Reference Document 5.2.1 ("SRD 5.2.1
 available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0
 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.
 
-Speech recognition and speaker identification: Moonshine Voice by Moonshine AI (MIT licence). Not affiliated
+Speech recognition and speaker identification: Moonshine Voice by Moonshine AI (MIT licence). The app also uses httpx
+and NumPy (BSD licences) and python-sounddevice (MIT licence). Not affiliated
 with or endorsed by Wizards of the Coast, Moonshine AI or Subquadratic. Code: MIT licence. The app's page uses the
 Anton and Onest fonts (SIL Open Font License), loaded from Google Fonts.
