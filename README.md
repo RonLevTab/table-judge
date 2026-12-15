@@ -2,13 +2,11 @@
 
 **A judge for your tabletop game that listens. Say "Judge, was that legal?"**
 
-[![Table Judge answering at the table: Mira asks if Bram is allowed to do that, and the judge says no, quoting the house rule said 156 game nights earlier](docs/images/demo.jpg)](web/media/table-judge.mp4)
+![Table Judge answering at the table: Mira asks if Bram is allowed to do that, and the judge says no, quoting the house rule said 156 game nights earlier](docs/images/demo.jpg)
 
 Halfway through a session someone casts a spell, and nobody can remember whether they still had a slot left, or what
 house rule you agreed on weeks ago. Table Judge has been listening. It answers **Yes**, **No** or **Can't tell**,
 says why, quotes the rule with its page number, and points to the moments in your own game that decide it.
-
-**[Watch the 79-second demo and tour (voices: elevenlabs.io)](web/media/table-judge.mp4)** (sound on; the people and voices in it are AI-generated).
 
 Built for the SubQ Contextmaxxing contest. Plays with Dungeons & Dragons' free rules (SRD 5.2.1).
 
@@ -27,7 +25,7 @@ The test results below are for D&D only. Other games have not been measured.
 
 ## A tour of the page
 
-The pictures show the demonstration game: a made-up campaign, spoken by computer voices.
+The pictures show the demonstration game: a made-up campaign.
 
 | Part of the page | What SubQ Savant does there |
 | --- | --- |
@@ -152,7 +150,7 @@ session (about 5 US cents), each one costs under a cent.
 ### Three years of play in one request
 
 We also made up a campaign of 156 weekly game nights (157,000 lines) and added one more evening on top. With the
-rulebook that is **3.5M tokens**, sent whole. It is the campaign in the video.
+rulebook that is **3.5M tokens**, sent whole. It is the campaign in the picture at the top.
 
 - **The ruling was right.** A player drank a potion as a bonus action. The judge said no and quoted a house rule said
   once, on the first night, 156 game nights earlier. It took 304 seconds and cost about 32 US cents, with only the
@@ -218,9 +216,6 @@ accident. The app stops after $1.90 of use; set `TABLEJUDGE_BUDGET` to change th
 
 - Test the code: `pip install pytest`, then `python -m pytest tests`
 - Repeat the measurement: `python -m tablejudge.run judge`, `python -m tablejudge.run search`, then the same with `talk`
-- Rebuild the demo: `python -m tablejudge.demo speak`, `python -m tablejudge.demo rule`, `python -m tablejudge.video plan`.
-  The frames are then drawn in a browser by `web/video.html`, collected by `tools/frames_in.py` and joined with
-  ffmpeg. The voices are free Kokoro ones unless you set `TABLEJUDGE_VOICES=elevenlabs` and `ELEVENLABS_API_KEY`.
 
 ## Know before you use it
 
@@ -231,9 +226,7 @@ accident. The app stops after $1.90 of use; set `TABLEJUDGE_BUDGET` to change th
 - **Rulings are written by AI and can be wrong.** Your game master decides.
 - **It is not instant.** A ruling usually takes half a minute to a minute, sometimes longer. With years of play in the log, expect about five minutes.
 - **Hearing is not perfect.** Words get misheard and two similar voices can be taken for one.
-- The people and voices in the demo video are **AI-generated**; no real person was filmed or recorded. They are ElevenLabs voices
-  (elevenlabs.io), made on the free plan for non-commercial use, so the code licence does not cover them. The replay
-  page in `site/` is silent. The app itself speaks with a free Kokoro voice through Moonshine.
+- The demonstration game is made up. No real person was recorded.
 
 ## Credits
 
@@ -241,8 +234,6 @@ This work includes material from the System Reference Document 5.2.1 ("SRD 5.2.1
 available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0
 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.
 
-Music in the demo video: Sascha Ende (ende.app), CC BY 4.0.
-
-Speech recognition, speaker identification and voices: Moonshine Voice by Moonshine AI (MIT licence). Not affiliated
+Speech recognition and speaker identification: Moonshine Voice by Moonshine AI (MIT licence). Not affiliated
 with or endorsed by Wizards of the Coast, Moonshine AI or Subquadratic. Code: MIT licence. The app's page uses the
 Anton and Onest fonts (SIL Open Font License), loaded from Google Fonts.
